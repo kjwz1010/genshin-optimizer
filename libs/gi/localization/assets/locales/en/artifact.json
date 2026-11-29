@@ -130,5 +130,11 @@
   },
   "builds_one": "{{count}} Build",
   "builds_other": "{{count}} Builds",
-  "artifactUsage": "Artifact is used in the following character builds: "
+  "artifactUsage": "Artifact is used in the following character builds: ",
+  "confirm": {
+    "unequip": "Are you sure you want to unequip {{num}} artifacts currently equipped on characters?",
+    "delete": "Are you sure you want to delete {{num}} artifacts?",
+    "lock": "Are you sure you want to lock {{num}} artifacts?",
+    "unlock": "Are you sure you want to unlock {{num}} artifacts?"
+  }
 }

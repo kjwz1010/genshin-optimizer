@@ -224,7 +224,7 @@ export function WeaponEditor({
                   <ButtonGroup>
                     <Button color="info" onClick={onShowModal}>
                       {(key && <WeaponName weaponKey={key} />) ||
-                        'Select a Weapon'}
+                        t('ui:selectWeapon')}
                     </Button>
                     {key && weaponHasRefinement(key) && (
                       <RefinementDropdown

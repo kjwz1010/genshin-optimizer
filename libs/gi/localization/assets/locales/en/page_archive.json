@@ -8,5 +8,6 @@
   "rarity": "Rarity",
   "onePieceBonus": "1-piece Bonus",
   "twoPieceBonus": "2-piece Bonus",
-  "fourPieceBonus": "4-piece Bonus"
+  "fourPieceBonus": "4-piece Bonus",
+  "passive": "Passive"
 }

@@ -65,7 +65,9 @@ export function CustomMultiTargetModal({
       if (
         customMultiTargets[ind].targets.length &&
         !window.confirm(
-          `Are you sure you want to delete "${customMultiTargets[ind].name}"?`
+          t('multiTarget.deleteConfirm', {
+            name: customMultiTargets[ind].name,
+          })
         )
       )
         return

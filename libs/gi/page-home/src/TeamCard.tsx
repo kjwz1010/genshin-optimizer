@@ -27,77 +27,77 @@ const team = [
     name: 'frzyc',
     img: frzyc,
     title: (t) => t('teamCard.jobTitle.leadDev'),
-    subtitle: 'Insomniac in Chief',
+    subtitle: 'frzyc',
     url: process.env.NX_URL_GITHUB_FRZYC,
   },
   {
     name: 'Lantua',
     img: lantua,
     title: (t) => t('teamCard.jobTitle.dev'),
-    subtitle: 'Copium Calculator',
+    subtitle: 'lantua',
     url: process.env.NX_URL_GITHUB_LANTUA,
   },
   {
     name: 'Van',
     img: van,
     title: (t) => t('teamCard.jobTitle.dev'),
-    subtitle: 'Waverider Stowaway',
+    subtitle: 'van',
     url: process.env.NX_URL_GITHUB_VAN,
   },
   {
     name: '✦ Sin ✦',
     img: sin,
     title: (t) => t('teamCard.jobTitle.admin'),
-    subtitle: 'Ohh, shiny.',
+    subtitle: 'sin',
     url: '',
   },
   {
     name: 'Stain',
     img: stain,
     title: (t) => t('teamCard.jobTitle.admin'),
-    subtitle: 'Australia Man',
+    subtitle: 'stain',
     url: '',
   },
   {
     name: 'yae!',
     img: yae,
     title: (t) => t('teamCard.jobTitle.dev'),
-    subtitle: 'eeeqeee',
+    subtitle: 'yae',
     url: '',
   },
   {
     name: 'tooflesswulf',
     img: toofless,
     title: (t) => t('teamCard.jobTitle.dev'),
-    subtitle: 'Mad Mathematician',
+    subtitle: 'toofless',
     url: '',
   },
   {
     name: 'Qbe',
     img: qbe,
     title: (t) => t('teamCard.jobTitle.dev'),
-    subtitle: 'Irminsul Debugger',
+    subtitle: 'qbe',
     url: '',
   },
   {
     name: 'Polomo',
     img: polomo,
     title: (t) => t('teamCard.jobTitle.translator'),
-    subtitle: 'Director of Text',
+    subtitle: 'polomo',
     url: '',
   },
   {
     name: 'Vlad',
     img: vlad,
     title: (t) => t('teamCard.jobTitle.TC'),
-    subtitle: 'Spreadsheet Renegade',
+    subtitle: 'vlad',
     url: '',
   },
   {
     name: 'D1firehail',
     img: d1,
     title: (t) => t('teamCard.jobTitle.mod'),
-    subtitle: 'Scanner Spy',
+    subtitle: 'd1',
     url: '',
   },
 ] as const
@@ -169,7 +169,7 @@ export default function TeamCard() {
                           name === 'Stain' ? 'rotate(180deg)' : undefined,
                       }}
                     >
-                      {subtitle}
+                      {t(`teamCard.subtitle.${subtitle}`)}
                     </Typography>
                   </Box>
                 </CardContent>

@@ -432,7 +432,7 @@ export function ArtifactCardObj({
               }}
             >
               {(setKey && <ArtifactSetName setKey={setKey} />) ||
-                'Artifact Set'}{' '}
+                t('ui:artifactSet')}{' '}
               {setKey && (
                 <InfoTooltipInline
                   title={<ArtifactSetTooltipContent setKey={setKey} />}

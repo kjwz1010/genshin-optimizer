@@ -98,5 +98,15 @@
     "edit": "Edit Loadout",
     "name": "Loadout Name",
     "desc": "Loadout Description"
-  }
+  },
+  "buildAlert": {
+    "generating": "Generating and testing {{tested}}{{unskipped}} build configurations for",
+    "generated": "Generated and tested {{tested}} build configurations for",
+    "skipped": "({{num}} skipped)",
+    "elapsed": "Time elapsed: {{duration}} | {{testedPerSecond}} builds tested (+{{skippedPerSecond}} skipped) per second",
+    "average": "Total duration: {{duration}} | Average {{testedPerSecond}} builds tested (+{{skippedPerSecond}} skipped) per second"
+  },
+  "setNum": "{{num}}-set",
+  "newArtifactSet": "New Artifact Set",
+  "passive": "Passive"
 }

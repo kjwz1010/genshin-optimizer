@@ -49,7 +49,7 @@ const talentSpacing = {
 }
 
 export default function CharacterTalentPane() {
-  const { t } = useTranslation('sheet_gen')
+  const { t } = useTranslation(['sheet_gen', 'page_team'])
   // Load tooltip translations
   useTranslation('tooltips_gen')
   const {
@@ -171,7 +171,10 @@ export default function CharacterTalentPane() {
           )}
           {!!characterSheet.getTalentOfKey('passive') && (
             <Grid>
-              <SkillDisplayCard talentKey="passive" subtitle="Passive" />
+              <SkillDisplayCard
+                talentKey="passive"
+                subtitle={t('page_team:passive')}
+              />
             </Grid>
           )}
           {/* passives */}

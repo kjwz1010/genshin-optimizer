@@ -40,7 +40,7 @@ export function CharacterView({
   character: ICachedCharacter
   onClose?: () => void
 }) {
-  const { t } = useTranslation('sheet_gen')
+  const { t } = useTranslation(['sheet_gen', 'page_archive'])
   // Load tooltip translations
   useTranslation('tooltips_gen')
   const theme = useTheme()
@@ -155,7 +155,7 @@ export function CharacterView({
                   <SkillDisplayCard
                     characterKey={characterKey}
                     talentKey="passive"
-                    subtitle="Passive"
+                    subtitle={t('page_archive:passive')}
                   />
                 </Grid>
               )}

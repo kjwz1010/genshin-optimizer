@@ -29,5 +29,10 @@
     "bow": "Bow",
     "catalyst": "Catalyst"
   },
-  "tcBuild": "TC Build"
+  "tcBuild": "TC Build",
+  "confirm": {
+    "delete": "Are you sure you want to delete {{num}} weapons?",
+    "lock": "Are you sure you want to lock {{num}} weapons?",
+    "unlock": "Are you sure you want to unlock {{num}} weapons?"
+  }
 }

@@ -73,7 +73,7 @@
     "stamina_buffs": "体力buff",
     "misc": "杂项属性"
   },
-  "notActive": "（未激活）",
+  "notActive": "未激活",
   "statValue": "词条数值",
   "deleteStatConstraint": "删除词条限制",
   "sillyPageTitle": "Silly Optimizer",
@@ -156,5 +156,138 @@
   "statNames": {
     "stellarswirlVortex1": "星扩散涡旋 1 级伤害",
     "stellarswirlVortex2": "星扩散涡旋 2 级伤害"
+  },
+  "statTokens": {
+    "elements": {
+      "anemo": "风元素",
+      "geo": "岩元素",
+      "electro": "雷元素",
+      "hydro": "水元素",
+      "pyro": "火元素",
+      "cryo": "冰元素",
+      "dendro": "草元素",
+      "physical": "物理"
+    },
+    "moves": {
+      "normal": "普通攻击",
+      "charged": "重击",
+      "plunging": "下落攻击",
+      "plunging_collision": "下落碰撞",
+      "plunging_impact": "落地冲击",
+      "elemental": "元素攻击",
+      "skill": "元素战技",
+      "burst": "元素爆发"
+    },
+    "enemy": "敌人"
+  },
+  "elementSuffix": {
+    "res_": "抗性",
+    "dmgInc": "伤害提升",
+    "critRate_": "暴击率加成",
+    "critDMG_": "暴击伤害加成"
+  },
+  "moveSuffix": {
+    "dmg_": "伤害加成",
+    "dmgInc": "伤害提升",
+    "critRate_": "暴击率加成",
+    "critDMG_": "暴击伤害加成"
+  },
+  "statLabels": {
+    "base": "基础伤害",
+    "dmg_": "总伤害加成",
+    "dmgInc": "总伤害提升",
+    "all_dmg_": "通用伤害加成",
+    "all_dmgInc": "通用伤害提升",
+    "weakspotDMG_": "弱点伤害",
+    "incHeal_": "受治疗加成",
+    "shield_": "护盾强度",
+    "cdRed_": "冷却缩减",
+    "skillCDRed_": "元素战技冷却缩减",
+    "burstCDRed_": "元素爆发冷却缩减",
+    "moveSPD_": "移动速度",
+    "atkSPD_": "攻击速度",
+    "stamina": "体力",
+    "staminaDec_": "体力消耗降低",
+    "staminaSprintDec_": "冲刺体力消耗降低",
+    "staminaGlidingDec_": "滑翔体力消耗降低",
+    "staminaChargedDec_": "重击体力消耗降低",
+    "dmgRed_": "伤害减免",
+    "normalEle_dmg_": "普通攻击元素伤害加成",
+    "heal_multi": "治疗倍率",
+    "healInc": "治疗提升",
+    "transformative_level_multi": "剧变反应等级倍率",
+    "crystallize_level_multi_": "结晶反应等级倍率",
+    "amplificative_dmg_": "增幅反应伤害加成",
+    "transformative_dmg_": "剧变反应伤害加成",
+    "crystallize_dmg_": "结晶反应伤害加成",
+    "crystallize": "结晶",
+    "base_amplifying_multi_": "基础增幅倍率",
+    "base_transformative_multi_": "基础剧变倍率",
+    "base_crystallize_multi_": "基础结晶倍率",
+    "enemyLevel": "敌人等级",
+    "enemyLevel_multi_": "敌人等级抗性倍率",
+    "enemyDef_multi_": "敌人防御倍率",
+    "enemyDefRed_": "敌人防御力降低",
+    "enemyDefIgn_": "无视敌人防御",
+    "infusionSelf": "元素附魔",
+    "infusionAura": "元素附魔光环",
+    "autoBoost": "普通攻击等级提升",
+    "skillBoost": "元素战技等级提升",
+    "burstBoost": "元素爆发等级提升",
+    "base_atk": "基础攻击力",
+    "base_hp": "基础生命值",
+    "base_def": "基础防御力",
+    "level": "等级",
+    "ascension": "突破",
+    "constellation": "命座",
+    "auto": "普通攻击等级",
+    "skill": "元素战技等级",
+    "burst": "元素爆发等级"
+  },
+  "artifactSet": "圣遗物套装",
+  "selectWeapon": "选择武器",
+  "compareTo": "对比 {{value}}",
+  "buildAlert": {
+    "generating": "正在按以下角色的条件生成并测试 {{tested}} 套配装组合：",
+    "generated": "已按以下角色的条件生成并测试 {{tested}} 套配装组合：",
+    "skipped": "（已跳过 {{skipped}} 个）",
+    "timeElapsed": "已用时间：",
+    "totalDuration": "总耗时："
+  },
+  "databaseCard": {
+    "copiedToClipboard": "已复制数据库到剪贴板。",
+    "confirmDelete": "确定要删除“{{name}}”吗？"
+  },
+  "calcPrefix": {
+    "default": "默认",
+    "base": "基础",
+    "total": "总计",
+    "uncapped": "超过上限",
+    "custom": "自定义",
+    "char": "角色",
+    "art": "圣遗物",
+    "weapon": "武器",
+    "teamBuff": "队伍"
+  },
+  "artScanner": {
+    "unknown": "未知{{name}}：设为",
+    "ambiguous": "{{name}}不确定：",
+    "mayAlsoBe": "也可能是",
+    "detected": "已识别{{name}}：",
+    "inferred": "推测{{name}}：",
+    "star": "星",
+    "stars": "星",
+    "names": {
+      "set": "套装",
+      "rarity": "稀有度",
+      "slot": "部位",
+      "mainStat": "主词条",
+      "subStat": "副词条",
+      "unactivatedSubStat": "未激活副词条",
+      "level": "等级",
+      "mainStatVal": "主词条数值",
+      "lock": "锁定",
+      "location": "位置"
+    }
   }
 }

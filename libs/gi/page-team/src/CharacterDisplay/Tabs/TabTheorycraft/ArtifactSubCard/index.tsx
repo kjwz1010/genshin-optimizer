@@ -116,7 +116,7 @@ export function ArtifactSubCard({
               }}
             >
               <ColorText color={rolls > maxRolls ? 'error' : undefined}>
-                Rolls: <strong>{rolls.toFixed(0)}</strong>
+                {t('tabTheorycraft.rolls')} <strong>{rolls.toFixed(0)}</strong>
               </ColorText>
               <ColorText color={rolls > maxRolls ? 'error' : undefined}>
                 RV: <strong>{rv.toFixed()}%</strong>

@@ -34,7 +34,8 @@
     "title": "GO仓库"
   },
   "vidGuideCard": {
-    "title": "视频指南"
+    "title": "视频指南",
+    "iframeTitle": "Genshin Optimizer 使用指南"
   },
   "teamCard": {
     "title": "开发团队",
@@ -45,6 +46,19 @@
       "admin": "管理员",
       "translator": "翻译负责人",
       "TC": "理论分析专员"
+    },
+    "subtitle": {
+      "frzyc": "首席失眠者",
+      "lantua": "自欺计算器",
+      "van": "浪船偷渡客",
+      "sin": "哇，好闪。",
+      "stain": "澳大利亚人",
+      "yae": "eeeqeee",
+      "toofless": "疯狂数学家",
+      "qbe": "世界树调试员",
+      "polomo": "文案总监",
+      "vlad": "表格叛客",
+      "d1": "扫描器间谍"
     }
   }
 }

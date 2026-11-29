@@ -98,5 +98,15 @@
     "edit": "编辑配装",
     "name": "配装名称",
     "desc": "配装描述"
-  }
+  },
+  "buildAlert": {
+    "generating": "正在为以下角色生成并测试 {{tested}}{{unskipped}} 个配装配置：",
+    "generated": "已为以下角色生成并测试 {{tested}} 个配装配置：",
+    "skipped": "（已跳过 {{num}} 个）",
+    "elapsed": "已用时间：{{duration}} | 每秒测试 {{testedPerSecond}} 个配装（跳过 {{skippedPerSecond}} 个）",
+    "average": "总用时：{{duration}} | 每秒平均测试 {{testedPerSecond}} 个配装（跳过 {{skippedPerSecond}} 个）"
+  },
+  "setNum": "{{num}} 件套",
+  "newArtifactSet": "新增圣遗物套装",
+  "passive": "固有天赋"
 }

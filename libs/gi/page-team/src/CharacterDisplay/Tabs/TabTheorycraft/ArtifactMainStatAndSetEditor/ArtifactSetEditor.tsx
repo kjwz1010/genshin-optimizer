@@ -16,6 +16,7 @@ import ClearIcon from '@mui/icons-material/Clear'
 import InfoIcon from '@mui/icons-material/Info'
 import { Box, Button, ButtonGroup, MenuItem, Stack } from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../../BuildTcContext'
 
 export function ArtifactSetEditor({
@@ -33,6 +34,7 @@ export function ArtifactSetEditor({
     },
     setBuildTc,
   } = useContext(BuildTcContext)
+  const { t } = useTranslation('page_team')
   const value = sets[setKey]
   const setValue = useCallback(
     (value: 1 | 2 | 4) => {
@@ -95,7 +97,7 @@ export function ArtifactSetEditor({
                   whiteSpace: 'nowrap',
                 }}
               >
-                {value}-set
+                {t('setNum', { num: value })}
               </Box>
             }
             disabled={disabled}
@@ -110,7 +112,7 @@ export function ArtifactSetEditor({
                   }
                   onClick={() => setValue(setKey as 1 | 2 | 4)}
                 >
-                  {setKey}-set
+                  {t('setNum', { num: setKey })}
                 </MenuItem>
               ))}
           </DropdownButton>

@@ -29,5 +29,10 @@
     "bow": "弓",
     "catalyst": "法器"
   },
-  "tcBuild": "理论配装"
+  "tcBuild": "理论配装",
+  "confirm": {
+    "delete": "确定要删除 {{num}} 件武器吗？",
+    "lock": "确定要锁定 {{num}} 件武器吗？",
+    "unlock": "确定要解锁 {{num}} 件武器吗？"
+  }
 }

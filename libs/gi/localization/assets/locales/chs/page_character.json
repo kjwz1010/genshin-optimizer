@@ -25,7 +25,9 @@
     "swapWeapon": "交换武器",
     "swapArt": "交换圣遗物",
     "compare": "与当前搭配对比",
-    "unequipArts": "卸下所有圣遗物"
+    "unequipArts": "卸下所有圣遗物",
+    "unequipBuildConfirm": "要卸下此配装中的所有圣遗物吗？",
+    "moveToInvConfirm": "要将当前装备的所有圣遗物移入背包吗？"
   },
   "characterName": "角色名称",
   "teammate": "队友 {{count}}",
@@ -45,7 +47,8 @@
     "desc": "自定义多目标描述",
     "export": "导出",
     "confirm": "你确定要删除这个目标吗？",
-    "copyMsg": "已复制配置到剪贴板。"
+    "copyMsg": "已复制配置到剪贴板。",
+    "deleteConfirm": "确定要删除「{{name}}」吗？"
   },
   "addStats": {
     "title": "怪物配置与增益状态",
@@ -103,7 +106,8 @@
       "scalesWith": "所选的优化目标与限制条件会随以下词条提升：",
       "distribute": "。求解器只会向这些副词条分配词条。",
       "feasibilty": "可能还会有剩余的副词条需要分配给不影响优化目标的词条，以确保方案可行。"
-    }
+    },
+    "rolls": "词条："
   },
   "tabTeambuff": {
     "team_reso": "队伍共鸣",
@@ -118,5 +122,6 @@
     "loadoutsWith": "包含 <2/> 的队伍配装",
     "addLoAndTeam": "添加新配装+队伍",
     "addTeam": "添加新队伍"
-  }
+  },
+  "cancel": "取消"
 }

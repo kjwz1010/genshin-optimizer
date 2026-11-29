@@ -402,7 +402,7 @@ export default function TabTheorycraft() {
                   color="error"
                   startIcon={<CloseIcon />}
                 >
-                  Cancel
+                  {t('cancel')}
                 </Button>
               )}
             </Box>

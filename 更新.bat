@@ -38,10 +38,16 @@ if errorlevel 1 (
 
 set "BEHIND=0"
 for /f %%i in ('git rev-list --count HEAD..upstream/master') do set "BEHIND=%%i"
+set "TS="
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "TS=%%i"
+if not defined TS for /f %%i in ('git rev-parse --short HEAD') do set "TS=%%i"
+set "BACKUP_TAG=zh-backup-%TS%"
 if "%BEHIND%"=="0" (
   echo [INFO] 已是最新版本，跳过合并。
 ) else (
   echo [INFO] 上游有 %BEHIND% 个新提交，开始合并...
+  git tag -f "%BACKUP_TAG%" >nul 2>nul
+  echo [INFO] 已创建备份标签 %BACKUP_TAG%（如需回退：git reset --hard %BACKUP_TAG%）
   git merge --no-edit upstream/master
   set "CONFLICT="
   for /f %%i in ('git diff --name-only --diff-filter=U') do set "CONFLICT=1"

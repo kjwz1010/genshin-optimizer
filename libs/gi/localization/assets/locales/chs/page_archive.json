@@ -8,5 +8,6 @@
   "rarity": "稀有度",
   "onePieceBonus": "一件套效果",
   "twoPieceBonus": "两件套效果",
-  "fourPieceBonus": "四件套效果"
+  "fourPieceBonus": "四件套效果",
+  "passive": "固有天赋"
 }

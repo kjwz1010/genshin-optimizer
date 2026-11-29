@@ -58,7 +58,7 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
 
   const current = mainDB === database
   const [uploadOpen, onOpen, onClose] = useBoolState()
-  const { t } = useTranslation(['settings'])
+  const { t } = useTranslation(['settings', 'ui'])
   const numChar = useDataManagerKeys(database.chars).length
   const numArt = useDataManagerKeys(database.arts).length
   const numWeapon = useDataManagerKeys(database.weapons).length
@@ -72,16 +72,16 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
     () =>
       navigator.clipboard
         .writeText(JSON.stringify(database.exportGOOD()))
-        .then(() => alert('Copied database to clipboard.'))
+        .then(() => alert(t('ui:databaseCard.copiedToClipboard')))
         .catch(console.error),
-    [database]
+    [database, t]
   )
 
   const onDelete = useCallback(() => {
-    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return
+    if (!window.confirm(t('ui:databaseCard.confirmDelete', { name }))) return
     database.clear()
     database.toExtraLocalDB()
-  }, [database, name])
+  }, [database, name, t])
 
   const download = useCallback(() => {
     const date = new Date()

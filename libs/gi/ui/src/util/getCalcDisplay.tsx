@@ -10,7 +10,7 @@ import {
   allCharacterSheetKeys,
   allWeaponKeys,
 } from '@genshin-optimizer/gi/consts'
-import { Translate } from '@genshin-optimizer/gi/i18n'
+import { i18n, Translate } from '@genshin-optimizer/gi/i18n'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import type { Info, InfoExtra, KeyMapPrefix } from '@genshin-optimizer/gi/wr'
 import { type ReactNode, useContext } from 'react'
@@ -28,15 +28,15 @@ type CalcDisplay = {
 }
 
 const subKeyMap: Record<KeyMapPrefix, string> = {
-  default: 'Default',
-  base: 'Base',
-  total: 'Total',
-  uncapped: 'Uncapped',
-  custom: 'Custom',
-  char: 'Char.',
-  art: 'Art.',
-  weapon: 'Weapon',
-  teamBuff: 'Team',
+  default: 'calcPrefix.default',
+  base: 'calcPrefix.base',
+  total: 'calcPrefix.total',
+  uncapped: 'calcPrefix.uncapped',
+  custom: 'calcPrefix.custom',
+  char: 'calcPrefix.char',
+  art: 'calcPrefix.art',
+  weapon: 'calcPrefix.weapon',
+  teamBuff: 'calcPrefix.teamBuff',
 }
 
 const displayKey = Symbol()
@@ -101,7 +101,8 @@ function _getCalcDisplay(
   const { name, prefix, source, variant } = infoExtra
   const result = computeFormulaDisplay(node as CalcResult<number>, infoExtra)
   if (node.info.path) {
-    const prefixDisplay = prefix && !source ? <>{subKeyMap[prefix]} </> : null
+    const prefixDisplay =
+      prefix && !source ? <>{i18n.t(`ui:${subKeyMap[prefix]}`)} </> : null
     const sourceDisplay = <SourceDisplay source={source} />
     const nameVariant = variant && variant === 'invalid' ? undefined : variant
     result.name = (

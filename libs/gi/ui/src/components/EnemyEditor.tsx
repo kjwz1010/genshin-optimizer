@@ -5,8 +5,8 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
-import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
+import { StatDisplayName } from './StatDisplay'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -171,9 +171,9 @@ export function EnemyEditor({
       <Grid>
         <StatInput
           sx={{ bgcolor: (t) => t.palette.contentLight.main, width: '100%' }}
-          name={<b>{KeyMap.get('enemyLevel')}</b>}
+          name={<b><StatDisplayName statKey="enemyLevel" /></b>}
           value={eLvl}
-          placeholder={KeyMap.getStr('enemyLevel')}
+          placeholder={undefined}
           defaultValue={100}
           onValueChange={(value) =>
             database.teams.set(teamId, (team) => {
@@ -200,7 +200,7 @@ export function EnemyEditor({
               }}
               name={
                 <ColorText color={eleKey}>
-                  <b>{KeyMap.get(statKey)}</b>
+                  <b><StatDisplayName statKey={statKey} /></b>
                 </ColorText>
               }
               value={
@@ -210,7 +210,7 @@ export function EnemyEditor({
                     : val
                   : 10
               }
-              placeholder={elementImmunity ? '∞ ' : KeyMap.getStr(statKey)}
+              placeholder={elementImmunity ? '∞ ' : undefined}
               defaultValue={defaultVal}
               onValueChange={(value) =>
                 database.teams.set(teamId, (team) => {
@@ -246,9 +246,9 @@ export function EnemyEditor({
       <Grid>
         <StatInput
           sx={{ bgcolor: (t) => t.palette.contentLight.main, width: '100%' }}
-          name={<b>{KeyMap.get('enemyDefIgn_')}</b>}
+          name={<b><StatDisplayName statKey="enemyDefIgn_" /></b>}
           value={eDefIgn}
-          placeholder={KeyMap.getStr('enemyDefIgn_')}
+          placeholder={undefined}
           defaultValue={0}
           onValueChange={(value) =>
             database.teams.set(teamId, (team) => {
@@ -261,9 +261,9 @@ export function EnemyEditor({
       <Grid>
         <StatInput
           sx={{ bgcolor: (t) => t.palette.contentLight.main, width: '100%' }}
-          name={<b>{KeyMap.get('enemyDefRed_')}</b>}
+          name={<b><StatDisplayName statKey="enemyDefRed_" /></b>}
           value={eDefRed}
-          placeholder={KeyMap.getStr('enemyDefRed_')}
+          placeholder={undefined}
           defaultValue={0}
           onValueChange={(value) =>
             database.teams.set(teamId, (team) => {

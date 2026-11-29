@@ -34,7 +34,8 @@
     "title": "GO Inventory"
   },
   "vidGuideCard": {
-    "title": "Video Guides"
+    "title": "Video Guides",
+    "iframeTitle": "Genshin Optimizer Guide"
   },
   "teamCard": {
     "title": "Meet the Team",
@@ -45,6 +46,19 @@
       "mod": "Moderator",
       "translator": "Translations Manager",
       "TC": "TC Correspondent"
+    },
+    "subtitle": {
+      "frzyc": "Insomniac in Chief",
+      "lantua": "Copium Calculator",
+      "van": "Waverider Stowaway",
+      "sin": "Ohh, shiny.",
+      "stain": "Australia Man",
+      "yae": "eeeqeee",
+      "toofless": "Mad Mathematician",
+      "qbe": "Irminsul Debugger",
+      "polomo": "Director of Text",
+      "vlad": "Spreadsheet Renegade",
+      "d1": "Scanner Spy"
     }
   }
 }

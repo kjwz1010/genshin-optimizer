@@ -14,7 +14,7 @@ import {
   artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, ISubstat } from '@genshin-optimizer/gi/good'
-import { Translate } from '@genshin-optimizer/gi/i18n'
+import { i18n, Translate } from '@genshin-optimizer/gi/i18n'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
   artDisplayValue,
@@ -49,12 +49,12 @@ export function findBestArtifact(
   lock = false
 ): [IArtifact, Partial<Record<TextKey, ReactNode>>] {
   const texts = {
-    lock: detectedText(lock, 'Lock', (value) =>
-      value ? 'Locked' : 'Unlocked'
+    lock: detectedText(lock, 'lock', (value) =>
+      value ? i18n.t('ui:locked') : i18n.t('ui:unlocked')
     ),
   } as Partial<Record<TextKey, ReactNode>>
   if (location)
-    texts.location = detectedText(location, 'Location', (value) => value)
+    texts.location = detectedText(location, 'location', (value) => value)
   if (unactivatedSubstats.length) {
     substats.splice(3, unactivatedSubstats.length)
   }
@@ -225,12 +225,14 @@ export function findBestArtifact(
 
   function unknownText<T>(
     value: T,
-    name: ReactNode,
+    nameKey: string,
     text: (arg: T) => ReactNode
   ) {
     return (
       <>
-        Unknown {name} : Set to{' '}
+        {i18n.t('ui:artScanner.unknown', {
+          name: i18n.t(`ui:artScanner.names.${nameKey}`),
+        })}{' '}
         <ColorText color="error">{text(value)}</ColorText>
       </>
     )
@@ -238,13 +240,16 @@ export function findBestArtifact(
   function ambiguousText<T>(
     value: T,
     available: T[],
-    name: ReactNode,
+    nameKey: string,
     text: (arg: T) => ReactNode
   ) {
     return (
       <>
-        Ambiguous {name} <ColorText color="error">{text(value)}</ColorText> :
-        May also be{' '}
+        {i18n.t('ui:artScanner.ambiguous', {
+          name: i18n.t(`ui:artScanner.names.${nameKey}`),
+        })}{' '}
+        <ColorText color="error">{text(value)}</ColorText>{' '}
+        {i18n.t('ui:artScanner.mayAlsoBe')}{' '}
         {available
           .filter((v) => v !== value)
           .map((value, index) => (
@@ -258,23 +263,29 @@ export function findBestArtifact(
   }
   function detectedText<T>(
     value: T,
-    name: ReactNode,
+    nameKey: string,
     text: (arg: T) => ReactNode
   ) {
     return (
       <>
-        Detected {name} <ColorText color="success">{text(value)}</ColorText>
+        {i18n.t('ui:artScanner.detected', {
+          name: i18n.t(`ui:artScanner.names.${nameKey}`),
+        })}{' '}
+        <ColorText color="success">{text(value)}</ColorText>
       </>
     )
   }
   function inferredText<T>(
     value: T,
-    name: ReactNode,
+    nameKey: string,
     text: (arg: T) => ReactNode
   ) {
     return (
       <>
-        Inferred {name} <ColorText color="warning">{text(value)}</ColorText>
+        {i18n.t('ui:artScanner.inferred', {
+          name: i18n.t(`ui:artScanner.names.${nameKey}`),
+        })}{' '}
+        <ColorText color="warning">{text(value)}</ColorText>
       </>
     )
   }
@@ -282,7 +293,7 @@ export function findBestArtifact(
   function addText(
     key: TextKey,
     available: Set<any>,
-    name: ReactNode,
+    nameKey: string,
     text: (value: unknown) => ReactNode
   ) {
     const recommended = new Set(
@@ -290,32 +301,34 @@ export function findBestArtifact(
     )
     const resKey = result[key as keyof IArtifact]
     if (recommended.size > 1)
-      texts[key] = ambiguousText(resKey, [...available], name, text)
+      texts[key] = ambiguousText(resKey, [...available], nameKey, text)
     else if (recommended.size === 1)
-      texts[key] = detectedText(resKey, name, text)
-    else if (chosen[key]!.size > 1) texts[key] = unknownText(resKey, name, text)
-    else texts[key] = inferredText(resKey, name, text)
+      texts[key] = detectedText(resKey, nameKey, text)
+    else if (chosen[key]!.size > 1)
+      texts[key] = unknownText(resKey, nameKey, text)
+    else texts[key] = inferredText(resKey, nameKey, text)
   }
 
-  addText('setKey', textSetKeys, 'Set', (value) => (
+  addText('setKey', textSetKeys, 'set', (value) => (
     <Translate ns="artifactNames_gen" key18={value as string} />
   ))
-  addText('rarity', rarities, 'Rarity', (value) => (
+  addText('rarity', rarities, 'rarity', (value) => (
     <>
-      {value} {value !== 1 ? 'Stars' : 'Star'}
+      {value}{' '}
+      {i18n.t(value !== 1 ? 'ui:artScanner.stars' : 'ui:artScanner.star')}
     </>
   ))
-  addText('slotKey', slotKeys, 'Slot', (value) => (
+  addText('slotKey', slotKeys, 'slot', (value) => (
     <Translate ns="artifact" key18={`slotName.${value}`} />
   ))
-  addText('mainStatKey', mainStatKeys, 'Main Stat', (value) => (
+  addText('mainStatKey', mainStatKeys, 'mainStat', (value) => (
     <span>{statMap[value as string]}</span>
   ))
   texts.substats = result.substats
     .filter((substat) => substat.key !== '')
     .map((substat, i) => (
       <div key={i}>
-        {detectedText(substat, 'Sub Stat', (value) => (
+        {detectedText(substat, 'subStat', (value) => (
           <>
             {statMap[value.key]}+
             {artDisplayValue(value.value, getUnitStr(value.key))}
@@ -329,7 +342,7 @@ export function findBestArtifact(
     .filter((substat) => substat.key !== '')
     .map((substat, i) => (
       <div key={i}>
-        {detectedText(substat, 'Unactivated Sub Stat', (value) => (
+        {detectedText(substat, 'unactivatedSubStat', (value) => (
           <>
             {statMap[value.key]}+
             {artDisplayValue(value.value, getUnitStr(value.key))}
@@ -354,25 +367,25 @@ export function findBestArtifact(
     )
   ) {
     if (mainStatKeys.has(result.mainStatKey)) {
-      texts.level = detectedText(result.level, 'Level', (value) => `+${value}`)
+      texts.level = detectedText(result.level, 'level', (value) => `+${value}`)
       texts.mainStatVal = detectedText(
         resultMainStatVal,
-        'Main Stat value',
+        'mainStatVal',
         valueStrFunc
       )
     } else {
-      texts.level = inferredText(result.level, 'Level', (value) => `+${value}`)
+      texts.level = inferredText(result.level, 'level', (value) => `+${value}`)
       texts.mainStatVal = inferredText(
         resultMainStatVal,
-        'Main Stat value',
+        'mainStatVal',
         valueStrFunc
       )
     }
   } else {
-    texts.level = unknownText(result.level, 'Level', (value) => `+${value}`)
+    texts.level = unknownText(result.level, 'level', (value) => `+${value}`)
     texts.mainStatVal = unknownText(
       resultMainStatVal,
-      'Main Stat value',
+      'mainStatVal',
       valueStrFunc
     )
   }

@@ -2,6 +2,7 @@ import { timeStringMs } from '@genshin-optimizer/common/util'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { Alert, Grid, LinearProgress, styled, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CharacterName } from './Trans'
 
 export const warningBuildNumber = 10000000
@@ -42,18 +43,18 @@ export function BuildAlert({
   characterKey: CharacterKey
   gender: GenderKey
 }) {
+  const { t } = useTranslation('ui')
   const hasTotal = Number.isFinite(total)
 
   const generatingBuilds = type !== 'inactive'
   const unskipped = total - skipped
 
-  const testedString = <Monospace>{tested.toLocaleString()}</Monospace>
-  const unskippedString = <Monospace>{unskipped.toLocaleString()}</Monospace>
-  const skippedText = !!skipped && (
-    <span>
-      (<b>{<Monospace>{skipped.toLocaleString()}</Monospace>}</b> skipped)
-    </span>
-  )
+  const testedText = hasTotal
+    ? `${tested.toLocaleString()}/${unskipped.toLocaleString()}`
+    : tested.toLocaleString()
+  const skippedText = skipped
+    ? ` ${t('buildAlert.skipped', { skipped: skipped.toLocaleString() })}`
+    : ''
 
   const durationString = (
     <Monospace>
@@ -74,29 +75,34 @@ export function BuildAlert({
     progress = ((tested + skipped) / total) * 100
     title = (
       <Typography>
-        Generating and testing {testedString}
-        {hasTotal ? <>/{unskippedString}</> : undefined} build configurations
-        against the criteria for{' '}
-        <b>
+        {t('buildAlert.generating', { tested: testedText })}{' '}
+        <strong>
           <CharacterName characterKey={characterKey} gender={gender} />
-        </b>
-        . {skippedText}
+        </strong>
+        {skippedText}
       </Typography>
     )
-    subtitle = <Typography>Time elapsed: {durationString}</Typography>
+    subtitle = (
+      <Typography>
+        {t('buildAlert.timeElapsed')} {durationString}
+      </Typography>
+    )
   } else if (tested + skipped) {
     progress = 100
     title = (
       <Typography>
-        Generated and tested {testedString} Build configurations against the
-        criteria for{' '}
-        <b>
+        {t('buildAlert.generated', { tested: testedText })}{' '}
+        <strong>
           <CharacterName characterKey={characterKey} gender={gender} />
-        </b>
-        . {skippedText}
+        </strong>
+        {skippedText}
       </Typography>
     )
-    subtitle = <Typography>Total duration: {durationString}</Typography>
+    subtitle = (
+      <Typography>
+        {t('buildAlert.totalDuration')} {durationString}
+      </Typography>
+    )
   } else {
     return null
   }

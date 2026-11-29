@@ -1,6 +1,7 @@
 import { timeStringMs } from '@genshin-optimizer/common/util'
 import { Alert, Grid, LinearProgress, styled, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export const warningBuildNumber = 10000000
 export type BuildStatus = {
@@ -14,10 +15,6 @@ export type BuildStatus = {
   startTime?: number
   finishTime?: number
 }
-
-const Monospace = styled('strong')({
-  fontFamily: 'monospace',
-})
 
 const BorderLinearProgress = styled(LinearProgress)(() => ({
   height: 10,
@@ -40,53 +37,36 @@ export default function BuildAlert({
   status: BuildStatus
   characterName: ReactNode
 }) {
+  const { t } = useTranslation('page_team')
   const hasTotal = Number.isFinite(total)
 
   const generatingBuilds = type !== 'inactive'
   const unskipped = total - skipped
 
-  const testedString = <Monospace>{tested.toLocaleString()}</Monospace>
-  const unskippedString = <Monospace>{unskipped.toLocaleString()}</Monospace>
   const skippedText = !!skipped && (
-    <span>
-      (<b>{<Monospace>{skipped.toLocaleString()}</Monospace>}</b> skipped)
-    </span>
+    <span> {t('buildAlert.skipped', { num: skipped })}</span>
   )
 
-  const durationString = (
-    <Monospace>
-      {timeStringMs(
-        Math.round(
-          (finishTime ?? performance.now()) - (startTime ?? Number.NaN)
-        )
-      )}
-    </Monospace>
+  const durationString = timeStringMs(
+    Math.round((finishTime ?? performance.now()) - (startTime ?? Number.NaN))
   )
 
   const avgTestedPerSecond =
     (tested / ((finishTime ?? 1) - (startTime ?? 0))) * 1000
   const avgSkippedPerSecond =
     (skipped / ((finishTime ?? 1) - (startTime ?? 0))) * 1000
-  const avgTestedPerSecondString = (
-    <Monospace>
-      {Number.parseFloat(avgTestedPerSecond.toFixed(1)).toLocaleString()}
-    </Monospace>
-  )
-  const avgSkippedPerSecondString = (
-    <Monospace>
-      {Number.parseFloat(avgSkippedPerSecond.toFixed(1)).toLocaleString()}
-    </Monospace>
-  )
-  const testedPerSecondString = (
-    <Monospace>
-      {Number.parseFloat(testedPerSecond.toFixed(1)).toLocaleString()}
-    </Monospace>
-  )
-  const skippedPerSecondString = (
-    <Monospace>
-      {Number.parseFloat(skippedPerSecond.toFixed(1)).toLocaleString()}
-    </Monospace>
-  )
+  const avgTestedPerSecondString = Number.parseFloat(
+    avgTestedPerSecond.toFixed(1)
+  ).toLocaleString()
+  const avgSkippedPerSecondString = Number.parseFloat(
+    avgSkippedPerSecond.toFixed(1)
+  ).toLocaleString()
+  const testedPerSecondString = Number.parseFloat(
+    testedPerSecond.toFixed(1)
+  ).toLocaleString()
+  const skippedPerSecondString = Number.parseFloat(
+    skippedPerSecond.toFixed(1)
+  ).toLocaleString()
 
   const color = 'success' as 'success' | 'warning' | 'error'
   let title = '' as ReactNode
@@ -97,29 +77,39 @@ export default function BuildAlert({
     progress = ((tested + skipped) / total) * 100
     title = (
       <Typography>
-        Generating and testing {testedString}
-        {hasTotal ? <>/{unskippedString}</> : undefined} build configurations
-        against the criteria for <b>{characterName}</b>. {skippedText}
+        {t('buildAlert.generating', {
+          tested: tested.toLocaleString(),
+          unskipped: hasTotal ? `/${unskipped.toLocaleString()}` : '',
+        })}{' '}
+        <b>{characterName}</b>
+        {skippedText}
       </Typography>
     )
     subtitle = (
       <Typography>
-        Time elapsed: {durationString} | {testedPerSecondString} builds tested
-        (+{skippedPerSecondString} skipped) per second
+        {t('buildAlert.elapsed', {
+          duration: durationString,
+          testedPerSecond: testedPerSecondString,
+          skippedPerSecond: skippedPerSecondString,
+        })}
       </Typography>
     )
   } else if (tested + skipped) {
     progress = 100
     title = (
       <Typography>
-        Generated and tested {testedString} Build configurations against the
-        criteria for <b>{characterName}</b>. {skippedText}
+        {t('buildAlert.generated', { tested: tested.toLocaleString() })}{' '}
+        <b>{characterName}</b>
+        {skippedText}
       </Typography>
     )
     subtitle = (
       <Typography>
-        Total duration: {durationString} | Average {avgTestedPerSecondString}{' '}
-        builds tested (+{avgSkippedPerSecondString} skipped) per second
+        {t('buildAlert.average', {
+          duration: durationString,
+          testedPerSecond: avgTestedPerSecondString,
+          skippedPerSecond: avgSkippedPerSecondString,
+        })}
       </Typography>
     )
   } else {

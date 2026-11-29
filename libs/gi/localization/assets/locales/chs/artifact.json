@@ -130,5 +130,11 @@
   "builds_other": "{{count}} 套配装",
   "artifactUsage": "该圣遗物被用于以下角色配装：",
   "showDup": "显示重复项",
-  "noDupAlert": "背包中没有重复的圣遗物。"
+  "noDupAlert": "背包中没有重复的圣遗物。",
+  "confirm": {
+    "unequip": "确定要卸下当前装备在角色上的 {{num}} 件圣遗物吗？",
+    "delete": "确定要删除 {{num}} 件圣遗物吗？",
+    "lock": "确定要锁定 {{num}} 件圣遗物吗？",
+    "unlock": "确定要解锁 {{num}} 件圣遗物吗？"
+  }
 }
