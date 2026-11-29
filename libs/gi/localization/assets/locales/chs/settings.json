@@ -62,9 +62,12 @@
       "copy": "剪贴板",
       "delete": "删除",
       "upload": "上传",
-      "swap": "交换"
+      "swap": "交换",
+      "addDevData": "添加开发数据"
     },
-    "currentDB": "当前数据库"
+    "currentDB": "当前数据库",
+    "addDevDataConfirm": "向「{{name}}」添加 1000 件五星圣遗物（20 级）和全部五星武器（满级）？",
+    "addDevDataDone": "已添加 {{arts}} 件圣遗物和 {{weapons}} 把武器。"
   },
   "sillyCard": {
     "desc": "我们从<strong>Silly Wisher</strong><1>偷</1>借（经过允许）来了所有的角色信息并且把它们接入到GenshinOptimizer。",

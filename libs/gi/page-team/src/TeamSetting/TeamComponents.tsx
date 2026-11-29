@@ -1,5 +1,13 @@
 import { CardThemed, ImgIcon, SqBadge } from '@genshin-optimizer/common/ui'
-import { colorToRgbaString, hexToColor } from '@genshin-optimizer/common/util'
+import {
+  colorToRgbaString,
+  deepClone,
+  evalIfFunc,
+  hexToColor,
+  layeredAssignment,
+  objPathValue,
+} from '@genshin-optimizer/common/util'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import type {
@@ -15,14 +23,18 @@ import {
   useTeam,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
-import type { CharacterSheet } from '@genshin-optimizer/gi/sheets'
+import type {
+  CharacterSheet,
+  DocumentSection,
+} from '@genshin-optimizer/gi/sheets'
 import {
   dataSetEffects,
   getArtSheet,
   MoonsignConditionalSection,
 } from '@genshin-optimizer/gi/sheets'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import type { dataContextObj } from '@genshin-optimizer/gi/ui'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
+import type { dataContextObj, TeamData } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactSetName,
   CharacterCardEquipmentRow,
@@ -46,7 +58,7 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material'
-import { Suspense, useContext, useMemo } from 'react'
+import { Suspense, useContext, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -266,6 +278,93 @@ function CharacterCardWeaponFull({
   if (!weapon) return null
   return <WeaponFullCardObj weapon={weapon} bgt="light" />
 }
+type TeamMemberBundle = NonNullable<TeamData[CharacterKey]>
+
+function teamBuffSections(
+  data: UIData,
+  bundle: TeamMemberBundle
+): DocumentSection[] {
+  const charKey = bundle.character.key
+  const artifactSections: DocumentSection[] = Object.entries(
+    dataSetEffects(data)
+  ).flatMap(([setKey, setNums]) =>
+    setNums.flatMap((sn) => getArtSheet(setKey).setEffectDocument(sn) ?? [])
+  )
+  const talentSections: DocumentSection[] = [
+    ...(getCharStat(charKey).region === 'nodKrai'
+      ? []
+      : [MoonsignConditionalSection(charKey, bundle.characterSheet)]),
+    ...Object.values(bundle.characterSheet.talent).flatMap(
+      (sts) => sts.sections
+    ),
+  ]
+  return [
+    ...artifactSections,
+    ...(bundle.weaponSheet.document ?? []),
+    ...talentSections,
+  ].filter((section) => section.teamBuff)
+}
+
+function collectTeamBuffDefaults(
+  data: UIData,
+  sections: DocumentSection[]
+): Array<{ path: readonly string[]; value: string }> {
+  const defaults: Array<{ path: readonly string[]; value: string }> = []
+  for (const section of sections) {
+    if (!('states' in section)) continue
+    if (section.canShow && !data.get(section.canShow).value) continue
+    const states = evalIfFunc(section.states, data)
+    if ('path' in section) {
+      const stateKeys = Object.keys(states)
+      if (stateKeys.length)
+        defaults.push({
+          path: section.path,
+          value: stateKeys[stateKeys.length - 1],
+        })
+    } else
+      for (const [stateKey, state] of Object.entries(
+        states as Record<string, { path: readonly string[] }>
+      ))
+        defaults.push({ path: state.path, value: stateKey })
+  }
+  return defaults
+}
+
+/**
+ * Enable team-buff conditionals by default the first time they appear. A
+ * conditional the user turned off is stored as `''` and is left untouched.
+ */
+export function useAutoEnableTeamBuffs(
+  teamId: string,
+  teamData: TeamData | undefined
+) {
+  const database = useDatabase()
+  const team = useTeam(teamId)
+  useEffect(() => {
+    if (!team || !teamData) return
+    for (const loadoutDatum of team.loadoutData) {
+      if (!loadoutDatum) continue
+      const teamChar = database.teamChars.get(loadoutDatum.teamCharId)
+      const bundle = teamChar && teamData[teamChar.key]
+      if (!teamChar || !bundle) continue
+      const defaults = collectTeamBuffDefaults(
+        bundle.target,
+        teamBuffSections(bundle.target, bundle)
+      )
+      const missing = defaults.filter(
+        ({ path }) => objPathValue(teamChar.conditional, path) === undefined
+      )
+      if (!missing.length) continue
+      database.teamChars.set(loadoutDatum.teamCharId, (teamChar) => {
+        const conditional = deepClone(teamChar.conditional)
+        for (const { path, value } of missing)
+          layeredAssignment(conditional, path, value)
+        teamChar.conditional = conditional
+      })
+    }
+  }, [database, team, teamData])
+}
+
 function CharArtifactCondDisplay() {
   const { data } = useContext(DataContext)
   const sections = useMemo(

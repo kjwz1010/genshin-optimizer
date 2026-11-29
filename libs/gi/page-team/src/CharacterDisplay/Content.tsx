@@ -9,10 +9,12 @@ import PersonIcon from '@mui/icons-material/Person'
 import ScienceIcon from '@mui/icons-material/Science'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import UpgradeIcon from '@mui/icons-material/Upgrade'
+import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import { Skeleton, Tab, Tabs, useMediaQuery, useTheme } from '@mui/material'
 import { Suspense, useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Link as RouterLink, Routes } from 'react-router-dom'
+import ActionBreakdownCard from './ActionBreakdownCard'
 import FormulaModal from './FormulaModal'
 import { LoadoutHeader } from './LoadoutHeader'
 import TabBuild from './Tabs/TabOptimize'
@@ -65,6 +67,7 @@ function CharacterPanel({ isTCBuild }: { isTCBuild: boolean }) {
           <Route path="" element={<TabOverview />} />
         )}
         <Route path="talent" element={<TabTalent />} />
+        <Route path="actions" element={<ActionBreakdownCard />} />
         {!isTCBuild && <Route path="optimize" element={<TabBuild />} />}
 
         {!isTCBuild && <Route path="upopt" element={<TabUpopt />} />}
@@ -204,6 +207,15 @@ function LoadoutTabs({
         component={RouterLink}
         nativeButton={false}
         to="talent"
+      />
+      <Tab
+        iconPosition="start"
+        value="actions"
+        label={t('tabs.actions')}
+        icon={<AccountTreeIcon />}
+        component={RouterLink}
+        nativeButton={false}
+        to="actions"
       />
       {!isTCBuild && (
         <Tab

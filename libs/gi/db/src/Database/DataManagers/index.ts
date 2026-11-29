@@ -71,8 +71,10 @@ import type {
   LoadoutDatum,
   LoadoutExportSetting,
   Team,
+  TeamDpsConfig,
+  TeamDpsRotationStep,
 } from './TeamDataManager'
-import { defLoadoutExportSetting } from './TeamDataManager'
+import { defLoadoutExportSetting, defTeamDpsConfig } from './TeamDataManager'
 import type { ICachedWeapon } from './WeaponDataManager'
 import {
   defaultInitialWeapon,
@@ -98,6 +100,8 @@ export type {
   LoadoutDatum,
   LoadoutExportSetting,
   OptConfig,
+  TeamDpsConfig,
+  TeamDpsRotationStep,
   PandoArtIds,
   PandoCritModeKey,
   PandoGeneratedBuild,
@@ -124,6 +128,7 @@ export {
   defaultInitialWeapon,
   defaultInitialWeaponKey,
   defLoadoutExportSetting,
+  defTeamDpsConfig,
   handleArtSetExclusion,
   initCharTC,
   initCustomMultiTarget,

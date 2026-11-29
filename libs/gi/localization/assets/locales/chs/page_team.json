@@ -65,7 +65,8 @@
   },
   "teamComponents": {
     "teamBuffs": "获得的队伍加成",
-    "tcBadge": "TC 配装"
+    "tcBadge": "TC 配装",
+    "enableAllBuffs": "全选加成"
   },
   "buildInfo": {
     "editorTitle": "配装管理",
@@ -108,5 +109,54 @@
   },
   "setNum": "{{num}} 件套",
   "newArtifactSet": "新增圣遗物套装",
-  "passive": "固有天赋"
+  "passive": "固有天赋",
+  "teamDps": {
+    "tab": "队伍DPS",
+    "title": "队伍DPS",
+    "notes": "数值取各角色当前的命中模式（默认平均伤害）与当前队伍配置。",
+    "roundTime": "一轮时间（秒）",
+    "duration": "统计时长（秒）",
+    "rotation": "解析结果",
+    "addStep": "添加技能",
+    "pickTarget": "选择伤害条目",
+    "hits": "每轮次数",
+    "removeStep": "移除",
+    "result": "统计结果",
+    "perRound": "一轮伤害",
+    "dps": "秒伤",
+    "totalDamage": "总伤害（{{seconds}} 秒）",
+    "byCharacter": "按角色",
+    "empty": "还没有轮次，使用上方「解析并替换轮次」生成。",
+    "parseTitle": "按手法解析",
+    "parseHint": "每行以「角色:动作」开头，同行可用逗号续写动作，如 薇斯纳:E1,E2,E4×2；编号含义见「动作构成」页：A 普攻段、Z 重击段、E 战技段、Q 爆发段。",
+    "parsePlaceholder": "薇斯纳:E1\n薇斯纳:E2×2\n薇斯纳:A1×4\n薇斯纳:Z1\n薇斯纳:Q1",
+    "parseBtn": "解析并替换轮次",
+    "parseSkipped": "已跳过：{{list}}",
+    "parseEmpty": "没有识别到可用的动作。",
+    "rotationHint": "由上方手法解析生成；每段包含哪些伤害在角色的「动作构成」页维护。",
+    "missingEntry": "条目不存在（规则可能已修改）",
+    "emptyStep": "未指定条目"
+  },
+  "actionBreakdown": {
+    "title": "动作构成",
+    "hint": "每个动作段包含哪些伤害条目（取当前命中模式与条件）；这里的编号就是手法解析可填的 key。",
+    "editRules": "编辑规则",
+    "empty": "该角色还没有规则，点「编辑规则」逐段添加。",
+    "editorTitle": "动作规则",
+    "editorHint": "按段维护：A1/A2…是普通攻击各段，Z1…是重击各段，E1…是战技各段，Q1…是爆发各段；手法解析里填对应编号。",
+    "kindA": "普通攻击（A）",
+    "kindZ": "重击（Z）",
+    "kindE": "元素战技（E）",
+    "kindQ": "元素爆发（Q）",
+    "addSegment": "添加段",
+    "noSegment": "还没有段",
+    "addEntry": "添加条目",
+    "clearRules": "清空规则",
+    "cancel": "取消",
+    "save": "保存",
+    "perHit": "单次 {{value}}",
+    "hits": "×{{hits}}",
+    "subtotal": "合计 {{value}}",
+    "loadRecommended": "载入推荐规则"
+  }
 }

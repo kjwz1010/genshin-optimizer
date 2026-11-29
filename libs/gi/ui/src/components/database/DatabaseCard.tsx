@@ -110,15 +110,15 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
   }, [index, setDatabase, mainDB, current, database])
 
   const onAddDevData = useCallback(() => {
-    if (
-      !window.confirm(
-        `Add ${1000} 5-star artifacts (Lv.20) and all 5-star weapons (max level) to "${name}"?`
-      )
-    )
-      return
+    if (!window.confirm(t('DatabaseCard.addDevDataConfirm', { name }))) return
     const { artsAdded, weaponsAdded } = addDevData(database)
-    alert(`Added ${artsAdded} artifacts and ${weaponsAdded} weapons.`)
-  }, [database, name])
+    alert(
+      t('DatabaseCard.addDevDataDone', {
+        arts: artsAdded,
+        weapons: weaponsAdded,
+      })
+    )
+  }, [database, name, t])
 
   return (
     <CardThemed
@@ -257,7 +257,7 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
                     disabled={readOnly}
                     onClick={onAddDevData}
                   >
-                    Add Dev Data
+                    {t('DatabaseCard.button.addDevData')}
                   </Button>
                 </Grid>
               )}

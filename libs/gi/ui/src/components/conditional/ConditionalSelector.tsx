@@ -84,7 +84,11 @@ function SimpleConditionalSelector({
       sx={{ borderRadius: 0 }}
       color={validValue ? 'success' : 'primary'}
       onClick={() =>
-        setConditional(conditional.path, validValue ? undefined : stateKey)
+        setConditional(
+          conditional.path,
+          validValue ? undefined : stateKey,
+          conditional.teamBuff
+        )
       }
       disabled={disabled}
       startIcon={validValue ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
@@ -131,7 +135,9 @@ function ExclusiveConditionalSelector({
       disabled={disabled}
     >
       <MenuItem
-        onClick={() => setConditional(conditional.path)}
+        onClick={() =>
+          setConditional(conditional.path, undefined, conditional.teamBuff)
+        }
         selected={!state}
         disabled={!state}
       >
@@ -182,7 +188,11 @@ function MultipleConditionalSelector({
               fullWidth
               key={stateKey}
               onClick={() =>
-                setConditional(st.path, conditionalValue ? undefined : stateKey)
+                setConditional(
+                  st.path,
+                  conditionalValue ? undefined : stateKey,
+                  conditional.teamBuff
+                )
               }
               size="small"
               startIcon={
@@ -243,7 +253,7 @@ function useSetConditionalCallback(
   teamCharId: string
 ) {
   return useCallback(
-    (path: readonly string[], v?: string) => {
+    (path: readonly string[], v?: string, keepOff = false) => {
       if (teamConditionals.includes(path[0]))
         database.teams.set(teamId, (team) => {
           const conditionalValues = deepClone(team.conditional)
@@ -259,6 +269,9 @@ function useSetConditionalCallback(
           const conditionalValues = deepClone(teamChar.conditional)
           if (v) {
             layeredAssignment(conditionalValues, path, v)
+          } else if (keepOff) {
+            // Keep an explicit "off" value so auto-enabled buffs stay off
+            layeredAssignment(conditionalValues, path, '')
           } else {
             deletePropPath(conditionalValues, path)
           }

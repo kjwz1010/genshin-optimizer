@@ -17,6 +17,17 @@ export const timeZones = {
 const timeZoneKeys = Object.keys(timeZones) as [TimeZoneKey, ...TimeZoneKey[]]
 export type TimeZoneKey = keyof typeof timeZones
 
+const actionRuleEntrySchema = z.object({
+  section: z.string(),
+  key: z.string(),
+  hits: z.number().min(1),
+})
+export type ActionRuleEntry = z.infer<typeof actionRuleEntrySchema>
+export type ActionRulesByCharacter = Record<
+  string,
+  Record<string, Record<string, ActionRuleEntry[]>>
+>
+
 const displayToolSchema = z.object({
   resin: z
     .number()
@@ -30,6 +41,12 @@ const displayToolSchema = z.object({
     .catch(() => Date.now()),
   timeZoneKey: zodEnumWithDefault(timeZoneKeys, timeZoneKeys[0]),
   tcMode: zodBoolean().optional(),
+  actionRules: z
+    .record(
+      z.string(),
+      z.record(z.string(), z.record(z.string(), z.array(actionRuleEntrySchema)))
+    )
+    .default({}),
 })
 export type IDisplayToolEntry = z.infer<typeof displayToolSchema>
 

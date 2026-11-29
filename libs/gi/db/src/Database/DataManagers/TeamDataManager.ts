@@ -50,8 +50,26 @@ export interface Team {
     reaction: { [key: string]: string }
   }
   loadoutData: Array<LoadoutDatum | undefined>
+  dps: TeamDpsConfig
   lastEdit: number
 }
+export type TeamDpsRotationStep = {
+  teamCharId: string
+  target: string[]
+  hits: number
+}
+export type TeamDpsConfig = {
+  rotation: TeamDpsRotationStep[]
+  roundTime: number
+  duration: number
+  rotationText: string
+}
+export const defTeamDpsConfig = (): TeamDpsConfig => ({
+  rotation: [],
+  roundTime: 20,
+  duration: 120,
+  rotationText: '',
+})
 export type LoadoutExportSetting = {
   convertEquipped: boolean
   convertbuilds: string[]
@@ -100,6 +118,7 @@ export class TeamDataManager extends DataManager<
       enemyOverride,
       conditional,
       loadoutData,
+      dps,
       lastEdit,
     } = obj as Team
     if (typeof name !== 'string') name = this.newName()
@@ -212,12 +231,47 @@ export class TeamDataManager extends DataManager<
 
     if (typeof lastEdit !== 'number') lastEdit = Date.now()
 
+    const defDps = defTeamDpsConfig()
+    if (!dps || typeof dps !== 'object') dps = defDps
+    else {
+      const rotation = Array.isArray(dps.rotation)
+        ? dps.rotation.filter(
+            (step) =>
+              step &&
+              typeof step.teamCharId === 'string' &&
+              !!this.database.teamChars.get(step.teamCharId) &&
+              Array.isArray(step.target) &&
+              step.target.every((key) => typeof key === 'string') &&
+              typeof step.hits === 'number' &&
+              step.hits > 0
+          )
+        : []
+      dps = {
+        rotation: rotation.map((step) => ({
+          teamCharId: step.teamCharId,
+          target: step.target,
+          hits: Math.max(1, Math.round(step.hits)),
+        })),
+        roundTime:
+          typeof dps.roundTime === 'number' && dps.roundTime > 0
+            ? dps.roundTime
+            : defDps.roundTime,
+        duration:
+          typeof dps.duration === 'number' && dps.duration > 0
+            ? dps.duration
+            : defDps.duration,
+        rotationText:
+          typeof dps.rotationText === 'string' ? dps.rotationText : '',
+      }
+    }
+
     return {
       name,
       description,
       enemyOverride,
       conditional,
       loadoutData,
+      dps,
       lastEdit,
     }
   }

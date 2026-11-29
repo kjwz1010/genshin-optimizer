@@ -218,6 +218,7 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
         enemyOverride,
         teamCharIds,
         conditional: { resonance: {}, reaction: {} },
+        dps: { rotation: [], roundTime: 20, duration: 120, rotationText: '' },
         lastEdit: 0,
       }
       const teamId = `team_${teamInd++}`
@@ -529,6 +530,7 @@ export function migrate(storage: DBStorage) {
           enemyOverride,
           teamCharIds,
           conditional: { resonance: {}, reaction: {} },
+          dps: { rotation: [], roundTime: 20, duration: 120, rotationText: '' },
           lastEdit: 0,
         }
         storage.set(`team_${teamInd++}`, team)

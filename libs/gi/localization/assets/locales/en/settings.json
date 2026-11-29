@@ -36,9 +36,12 @@
       "copy": "Clipboard",
       "delete": "Delete",
       "upload": "Upload",
-      "swap": "Swap"
+      "swap": "Swap",
+      "addDevData": "Add Dev Data"
     },
-    "currentDB": "Current Database"
+    "currentDB": "Current Database",
+    "addDevDataConfirm": "Add 1000 5-star artifacts (Lv.20) and all 5-star weapons (max level) to \"{{name}}\"?",
+    "addDevDataDone": "Added {{arts}} artifacts and {{weapons}} weapons."
   },
   "uploadCard": {
     "title": "Database Upload",

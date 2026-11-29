@@ -30,6 +30,7 @@ export interface TargetSelectorModalProps {
   flatOnly?: boolean
   excludeSections?: string[]
   excludeHeal?: boolean
+  nodeFilter?: (node: CalcResult) => boolean
 }
 export function TargetSelectorModal({
   show,
@@ -39,6 +40,7 @@ export function TargetSelectorModal({
   flatOnly = false,
   excludeSections = [],
   excludeHeal = false,
+  nodeFilter,
 }: TargetSelectorModalProps) {
   const { data } = useContext(DataContext)
   const { t } = useTranslation('page_character_optimize')
@@ -59,6 +61,8 @@ export function TargetSelectorModal({
 
                   if (excludeHeal && variant === 'heal') return false
 
+                  if (nodeFilter && !nodeFilter(node)) return false
+
                   if (!showEmptyTargets && node.isEmpty && key !== 'basic')
                     return false
 
@@ -70,7 +74,14 @@ export function TargetSelectorModal({
         // Determine if a section has all empty entries
         .filter(([_key, sectionObj]) => Object.keys(sectionObj).length)
     )
-  }, [data, excludeSections, flatOnly, showEmptyTargets, excludeHeal])
+  }, [
+    data,
+    excludeSections,
+    flatOnly,
+    showEmptyTargets,
+    excludeHeal,
+    nodeFilter,
+  ])
 
   return (
     <ModalWrapper open={show} onClose={onClose}>

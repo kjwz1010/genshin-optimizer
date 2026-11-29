@@ -50,6 +50,8 @@ import { BuildTcContext } from './BuildTcContext'
 import Content from './CharacterDisplay/Content'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
+import { useAutoEnableTeamBuffs } from './TeamSetting/TeamComponents'
+import TeamDps from './TeamDps'
 
 export default function PageTeam() {
   const database = useDatabase()
@@ -105,6 +107,7 @@ function Page({ teamId }: { teamId: string }) {
   } = useMatch({ path: '/teams/:teamId/:characterKey/:tab' }) ?? {
     params: {},
   }
+  const isDpsTab = characterKeyRaw === 'dps'
 
   // validate characterKey
   const loadoutDatum = useMemo(() => {
@@ -121,8 +124,8 @@ function Page({ teamId }: { teamId: string }) {
     window.scrollTo({ top: 0 })
   }, [])
   useEffect(() => {
-    if (!loadoutDatum) navigate('', { replace: true })
-  }, [loadoutDatum, navigate])
+    if (!loadoutDatum && !isDpsTab) navigate('', { replace: true })
+  }, [loadoutDatum, isDpsTab, navigate])
 
   const teamCharId = loadoutDatum?.teamCharId
   const characterKey = database.teamChars.get(teamCharId)?.key
@@ -170,7 +173,10 @@ function Page({ teamId }: { teamId: string }) {
       }
     }, [teamId, team, teamCharId, teamChar, loadoutDatum])
 
-  const teamData = useTeamDataNoContext(teamId, teamCharId ?? '')
+  const dpsTeamCharId = loadoutData.find((d) => d?.teamCharId)?.teamCharId ?? ''
+  const teamDataCharId = isDpsTab ? dpsTeamCharId : (teamCharId ?? '')
+  const teamData = useTeamDataNoContext(teamId, teamDataCharId)
+  useAutoEnableTeamBuffs(teamId, teamData)
   const { target: charUIData } =
     (characterKey && teamData?.[characterKey]) ?? {}
 
@@ -190,6 +196,7 @@ function Page({ teamId }: { teamId: string }) {
           teamId={teamId}
           characterKey={characterKey}
           tab={tab}
+          dps={isDpsTab}
         />
         <Box
           sx={(theme) => {
@@ -204,7 +211,9 @@ function Page({ teamId }: { teamId: string }) {
             }
           }}
         >
-          {teamCharacterContextValue ? (
+          {isDpsTab ? (
+            <TeamDps teamId={teamId} teamData={teamData} />
+          ) : teamCharacterContextValue ? (
             dataContextValue ? (
               <TeamCharacterContext.Provider value={teamCharacterContextValue}>
                 <DataContext.Provider value={dataContextValue}>

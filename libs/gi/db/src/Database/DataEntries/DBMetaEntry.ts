@@ -35,7 +35,7 @@ export class DBMetaEntry extends DataEntry<
   IDBMeta
 > {
   constructor(database: ArtCharDatabase) {
-    const defaultName = (db: Database) => `Database ${db.storage.getDBIndex()}`
+    const defaultName = (db: Database) => `数据库 ${db.storage.getDBIndex()}`
     super(
       database,
       'dbMeta',
@@ -44,9 +44,13 @@ export class DBMetaEntry extends DataEntry<
     )
   }
   override validate(obj: unknown): IDBMeta | undefined {
-    const defaultName = `Database ${this.database.storage.getDBIndex()}`
+    const defaultName = `数据库 ${this.database.storage.getDBIndex()}`
     const result = createDbMetaSchema(defaultName).safeParse(obj)
-    return result.success ? result.data : undefined
+    if (!result.success) return undefined
+    // Translate default names stored by older versions of this fork.
+    const legacy = result.data.name.match(/^Database (\d+)$/)
+    if (legacy) result.data.name = `数据库 ${legacy[1]}`
+    return result.data
   }
   override importGOOD(go: IGO & IGOOD, _result: ImportResult): void {
     const data = go[this.dataKey]

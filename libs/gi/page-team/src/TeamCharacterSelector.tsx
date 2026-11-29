@@ -13,6 +13,7 @@ import { CharacterName, CharIconSide, TeamIcon } from '@genshin-optimizer/gi/ui'
 import BorderColorIcon from '@mui/icons-material/BorderColor'
 import CloseIcon from '@mui/icons-material/Close'
 import GroupsIcon from '@mui/icons-material/Groups'
+import InsightsIcon from '@mui/icons-material/Insights'
 import PersonIcon from '@mui/icons-material/Person'
 import {
   Box,
@@ -32,10 +33,12 @@ export default function TeamCharacterSelector({
   teamId,
   characterKey,
   tab = '',
+  dps = false,
 }: {
   teamId: string
   characterKey?: CharacterKey
   tab?: string
+  dps?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const navigate = useNavigate()
@@ -154,7 +157,7 @@ export default function TeamCharacterSelector({
       </BootstrapTooltip>
       <Tabs
         variant="fullWidth"
-        value={characterKey ?? 'team'}
+        value={dps ? 'dps' : (characterKey ?? 'team')}
         sx={{
           minHeight: 0,
           '& .MuiTab-root': {
@@ -218,6 +221,14 @@ export default function TeamCharacterSelector({
             />
           )
         })}
+        <Tab
+          icon={<InsightsIcon />}
+          iconPosition="start"
+          value="dps"
+          label={t('teamDps.tab')}
+          onClick={() => navigate(`/teams/${teamId}/dps`)}
+          sx={{ border: '1px solid rgba(255,255,255,0.3)' }}
+        />
       </Tabs>
     </Box>
   )
