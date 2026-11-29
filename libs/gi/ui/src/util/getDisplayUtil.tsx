@@ -12,6 +12,7 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { Translate } from '@genshin-optimizer/gi/i18n'
 import { getCharSheet } from '@genshin-optimizer/gi/sheets'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import type { DisplaySub } from '@genshin-optimizer/gi/wr'
@@ -24,22 +25,30 @@ import type { ReactNode } from 'react'
 import { ArtifactSetName, WeaponName } from '../components'
 
 const errHeader = {
-  title: <ColorText color="warning">ERROR</ColorText>,
+  title: (
+    <ColorText color="warning">
+      <Translate ns="ui" key18="sections.error" />
+    </ColorText>
+  ),
 }
 
-const talentMap = {
-  normal: 'Normal Atk.',
-  charged: 'Charged Atk.',
-  plunging: 'Plunging Atk.',
-  skill: 'Ele. Skill',
-  burst: 'Ele. Burst',
-  passive: 'Passive',
-  passive1: '1st Asc. Pass.',
-  passive2: '4th Asc. Pass.',
-  passive3: 'Util. Pass.',
-  ...Object.fromEntries(
-    range(1, 6).map((i) => [`constellation${i}`, `Const. ${i}`])
-  ),
+const talentKeys = [
+  'normal',
+  'charged',
+  'plunging',
+  'skill',
+  'burst',
+  'passive',
+  'passive1',
+  'passive2',
+  'passive3',
+  ...range(1, 6).map((i) => `constellation${i}`),
+] as const
+
+function talentLabel(sectionKey: string) {
+  if (!talentKeys.includes(sectionKey as (typeof talentKeys)[number]))
+    return undefined
+  return <Translate ns="ui" key18={`talentShort.${sectionKey}`} />
 }
 
 export function getDisplayHeader(
@@ -52,19 +61,30 @@ export function getDisplayHeader(
   action?: ReactNode
 } {
   if (!sectionKey) return errHeader
-  if (sectionKey === 'basic') return { title: 'Basic Stats' }
-  if (sectionKey === 'character') return { title: 'Character' }
+  if (sectionKey === 'basic')
+    return { title: <Translate ns="ui" key18="sections.basic" /> }
+  if (sectionKey === 'character')
+    return { title: <Translate ns="ui" key18="sections.character" /> }
   if (sectionKey === 'bonusStats')
-    return { title: 'Bonus Stats', icon: <BarChartIcon /> }
+    return {
+      title: <Translate ns="ui" key18="sections.bonusStats" />,
+      icon: <BarChartIcon />,
+    }
   if (sectionKey === 'custom')
-    return { title: 'Custom Multi Target', icon: <DashboardCustomizeIcon /> }
+    return {
+      title: <Translate ns="ui" key18="sections.custom" />,
+      icon: <DashboardCustomizeIcon />,
+    }
   if (sectionKey === 'teamBuff')
-    return { title: 'Received Team Buffs', icon: <GroupsIcon /> }
+    return {
+      title: <Translate ns="ui" key18="sections.teamBuff" />,
+      icon: <GroupsIcon />,
+    }
   else if (sectionKey === 'reaction')
-    return { title: 'Transformative Reactions' }
+    return { title: <Translate ns="ui" key18="sections.reaction" /> }
   else if (sectionKey === 'nicole')
     return {
-      title: "Nicole's Astral Projections",
+      title: <Translate ns="ui" key18="sections.nicole" />,
       icon: (
         <Box
           component="img"
@@ -78,7 +98,7 @@ export function getDisplayHeader(
     }
   else if (sectionKey === 'moonsign')
     return {
-      title: 'Moonsign: Ascendant Gleam',
+      title: <Translate ns="ui" key18="sections.moonsign" />,
       icon: (
         <Box
           sx={{
@@ -129,7 +149,7 @@ export function getDisplayHeader(
       : sectionKey
     const talent = sheet?.getTalentOfKey(talentKey as any)
     if (!talent) return errHeader
-    const actionText = talentMap[sectionKey as keyof typeof talentMap]
+    const actionText = talentLabel(sectionKey)
     return {
       icon: <ImgIcon size={2} src={talent.img} />,
       title: talent.name,

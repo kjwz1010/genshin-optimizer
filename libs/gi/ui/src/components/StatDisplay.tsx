@@ -29,9 +29,62 @@ const localizedStatKeys = new Set([
   'dendro_dmg_',
 ])
 
+const reactionNames = new Set([
+  'overloaded',
+  'shattered',
+  'electrocharged',
+  'lunarcharged',
+  'superconduct',
+  'swirl',
+  'burning',
+  'bloom',
+  'burgeon',
+  'hyperbloom',
+  'lunarbloom',
+  'lunarcrystallize',
+  'stellarconduct',
+  'stellarswirl',
+  'vaporize',
+  'melt',
+  'spread',
+  'aggravate',
+])
+
+const specialStatNameKeys: Record<string, string> = {
+  stellarswirl_vortex1_hit: 'statNames.stellarswirlVortex1',
+  stellarswirl_vortex2_hit: 'statNames.stellarswirlVortex2',
+}
+
 export function StatDisplayName({ statKey }: { statKey: string }) {
   if (localizedStatKeys.has(statKey))
     return <Translate ns="statKey_gen" key18={statKey} />
+  if (statKey in specialStatNameKeys)
+    return <Translate ns="ui" key18={specialStatNameKeys[statKey]} />
+  const elementalMatch = statKey.match(
+    /^(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)_(swirl_hit|crystallize)$/
+  )
+  if (elementalMatch) {
+    const suffix =
+      elementalMatch[2] === 'swirl_hit' ? 'swirlHit' : 'crystallize'
+    return (
+      <>
+        <Translate ns="ui" key18={`elementNames.${elementalMatch[1]}`} />
+        <Translate ns="ui" key18="statSep" />
+        <Translate ns="ui" key18={`statSuffix.${suffix}`} />
+      </>
+    )
+  }
+  const reactionMatch = statKey.match(
+    /^([a-z]+)_(hit|dmg_|dmgInc|multi_|mult_|critRate_|critDMG_|baseDmg_|specialDmg_|reactionDmgInc|directDmgInc)$/
+  )
+  if (reactionMatch && reactionNames.has(reactionMatch[1])) {
+    return (
+      <>
+        <Translate ns="ui" key18={`reactionNames.${reactionMatch[1]}`} />
+        <Translate ns="ui" key18={`statSuffix.${reactionMatch[2]}`} />
+      </>
+    )
+  }
   return <>{KeyMap.get(statKey as StatKey)}</>
 }
 
