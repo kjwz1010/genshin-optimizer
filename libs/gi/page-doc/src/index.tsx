@@ -41,11 +41,11 @@ export default function PageDocumentation() {
             flexGrow: 1,
           }}
         >
-          <Typography variant="h6">Documentation</Typography>
+          <Typography variant="h6">文档</Typography>
         </Grid>
         <Grid>
           <Typography variant="h6">
-            <SqBadge color="info">Version 3</SqBadge>
+            <SqBadge color="info">版本 3</SqBadge>
           </Typography>
         </Grid>
       </Grid>
@@ -62,60 +62,60 @@ export default function PageDocumentation() {
               <Tabs
                 orientation="vertical"
                 value={currentTab}
-                aria-label="Documentation Navigation"
+                aria-label="文档导航"
                 sx={{ borderRight: 1, borderColor: 'divider' }}
               >
                 <Tab
-                  label="Overview"
+                  label="总览"
                   value=""
                   component={Link}
                   nativeButton={false}
                   to=""
                 />
                 <Tab
-                  label={'Key naming convention'}
+                  label={'键名规则'}
                   value="KeyNaming"
                   component={Link}
                   nativeButton={false}
                   to="KeyNaming"
                 />
                 <Tab
-                  label={<code>StatKey</code>}
+                  label={'属性键 StatKey'}
                   value="StatKey"
                   component={Link}
                   nativeButton={false}
                   to="StatKey"
                 />
                 <Tab
-                  label={<code>ArtifactSetKey</code>}
+                  label={'套装键 ArtifactSetKey'}
                   value="ArtifactSetKey"
                   component={Link}
                   nativeButton={false}
                   to="ArtifactSetKey"
                 />
                 <Tab
-                  label={<code>CharacterKey</code>}
+                  label={'角色键 CharacterKey'}
                   value="CharacterKey"
                   component={Link}
                   nativeButton={false}
                   to="CharacterKey"
                 />
                 <Tab
-                  label={<code>WeaponKey</code>}
+                  label={'武器键 WeaponKey'}
                   value="WeaponKey"
                   component={Link}
                   nativeButton={false}
                   to="WeaponKey"
                 />
                 <Tab
-                  label={<code>MaterialKey</code>}
+                  label={'材料键 MaterialKey'}
                   value="MaterialKey"
                   component={Link}
                   nativeButton={false}
                   to="MaterialKey"
                 />
                 <Tab
-                  label={'Version History'}
+                  label={'版本历史'}
                   value="VersionHistory"
                   component={Link}
                   nativeButton={false}
@@ -167,56 +167,56 @@ export default function PageDocumentation() {
 }
 
 const goodCode = `interface IGOOD {
-  format: "GOOD" // A way for people to recognize this format.
-  version: number // GOOD API version.
-  source: string // The app that generates this data.
+  format: "GOOD" // 用于识别此数据格式的标识。
+  version: number // GOOD API 版本号。
+  source: string // 生成此数据的应用。
   characters?: ICharacter[]
   artifacts?: IArtifact[]
   weapons?: IWeapon[]
-  materials?: { // Added in version 2
+  materials?: { // 版本 2 新增
     [key:MaterialKey]: number
   }
 }`
 
 const artifactCode = `interface IArtifact {
-  setKey: SetKey //e.g. "GladiatorsFinale"
-  slotKey: SlotKey //e.g. "plume"
-  level: number //0-20 inclusive
-  rarity: number //1-5 inclusive
+  setKey: SetKey //例如 "GladiatorsFinale"
+  slotKey: SlotKey //例如 "plume"
+  level: number //含 0-20
+  rarity: number //含 1-5
   mainStatKey: StatKey
-  location: CharacterKey|"" //where "" means not equipped.
-  lock: boolean //Whether the artifact is locked in game.
+  location: CharacterKey|"" //"" 表示未装备。
+  lock: boolean //该圣遗物是否在游戏内被锁定。
   substats: ISubstat[]
-  // Below are new to GOOD 3
-  totalRolls?: number // 3-9 for valid 5* artifacts; includes starting rolls
-  astralMark?: boolean // Favorite star in-game
-  elixirCrafted?: boolean // Flag for if the artifact was created using Sanctifying Elixir. This guarantees the main stat + 2 additional rolls on the first 2 substats
-  unactivatedSubstats?: ISubstat[] // Unactivated substat(s). Once a substat is activated, it should be moved to \`substats\` instead
+  // 以下为 GOOD 3 新增
+  totalRolls?: number // 有效五星圣遗物为 3-9，包含初始词条数
+  astralMark?: boolean // 游戏内的收藏星标
+  elixirCrafted?: boolean // 标记该圣遗物是否由祝圣之霜制作。此类圣遗物必定拥有主词条，且前两个副词条各额外获得 2 次强化
+  unactivatedSubstats?: ISubstat[] // 尚未激活的副词条。副词条一旦激活，就应移入 \`substats\`
 }
 
 interface ISubstat {
-  key: StatKey //e.g. "critDMG_"
-  value: number //e.g. 19.4
-  // Below is new to GOOD 3
-  initialValue?: number // Initial roll of the artifact, if it is known. This includes the first roll of this stat, even if it was not revealed initially e.g. from \`unactivatedSubstats\`
+  key: StatKey //例如 "critDMG_"
+  value: number //例如 19.4
+  // 以下为 GOOD 3 新增
+  initialValue?: number // 该圣遗物的初始强化数值（若已知）。它包含该属性的第一次强化，即使这次强化最初并未显示，例如来自 \`unactivatedSubstats\`
 }
 
 type SlotKey = "flower" | "plume" | "sands" | "goblet" | "circlet"`
 
 const weaponCode = `interface IWeapon {
   key: WeaponKey //"CrescentPike"
-  level: number //1-90 inclusive
-  ascension: number //0-6 inclusive. need to disambiguate 80/90 or 80/80
-  refinement: number //1-5 inclusive
-  location: CharacterKey | "" //where "" means not equipped.
-  lock: boolean //Whether the weapon is locked in game.
+  level: number //含 1-90
+  ascension: number //含 0-6。用于区分 80/90 与 80/80
+  refinement: number //含 1-5
+  location: CharacterKey | "" //"" 表示未装备。
+  lock: boolean //该武器是否在游戏内被锁定。
 }`
 const characterCode = `interface ICharacter {
-  key: CharacterKey //e.g. "Rosaria"
-  level: number //1-100 inclusive
-  constellation: number //0-6 inclusive
-  ascension: number //0-6 inclusive. need to disambiguate 80/90 or 80/80
-  talent: { //does not include boost from constellations. 1-15 inclusive
+  key: CharacterKey //例如 "Rosaria"
+  level: number //含 1-100
+  constellation: number //含 0-6
+  ascension: number //含 0-6。用于区分 80/90 与 80/80
+  talent: { //不含命之座提供的加成。含 1-15
     auto: number
     skill: number
     burst: number
@@ -230,29 +230,26 @@ function Overview() {
         Genshin Open Object Description (GOOD)
       </Typography>
       <Typography gutterBottom>
-        <strong>GOOD</strong> is a data format description to map Genshin Data
-        into a parsable JSON. This is intended to be a standardized format to
-        allow Genshin developers/programmers to transfer data without needing
-        manual conversion.
+        <strong>GOOD</strong> 是一种数据格式描述，用于将原神数据映射为可解析的
+        JSON。其目的是提供一套标准化格式，让原神开发者／程序员无需手动转换即可转移数据。
       </Typography>
       <Typography gutterBottom>
-        As of version 6.0.0, Genshin Optimizer's database export conforms to
-        this format.
+        自 6.0.0 版本起，Genshin Optimizer 的数据库导出数据符合此格式。
       </Typography>
       <CodeBlock text={goodCode} />
       <br />
       <Typography gutterBottom variant="h4">
-        Artifact data representation
+        圣遗物数据表示
       </Typography>
       <CodeBlock text={artifactCode} />
       <br />
       <Typography gutterBottom variant="h4">
-        Weapon data representation
+        武器数据表示
       </Typography>
       <CodeBlock text={weaponCode} />
       <br />
       <Typography gutterBottom variant="h4">
-        Character data representation
+        角色数据表示
       </Typography>
       <CodeBlock text={characterCode} />
     </>
@@ -262,22 +259,20 @@ function KeyNamingPane() {
   return (
     <CardThemed>
       <CardContent>
-        <Typography>Key Naming Convention</Typography>
+        <Typography>键名规则</Typography>
       </CardContent>
       <Divider />
       <CardContent>
         <Typography gutterBottom>
-          The keys in the GOOD format, like Artifact sets, weapon keys,
-          character keys, are all in <strong>PascalCase</strong>. This makes the
-          name easy to derive from the in-game text, assuming no renames occur.
-          If a rename is needed, then the standard will have to increment
-          versions. (Last change was in 1.2 when the Prototype weapons were
-          renamed)
+          GOOD 格式中的键，例如圣遗物套装键、武器键、角色键，全部采用{' '}
+          <strong>PascalCase</strong>
+          。在不发生重命名的情况下，这样的命名可以直接由游戏内文本推导出来。若确实需要重命名，则标准必须提升版本号。（最近一次变更是
+          1.2 版本，当时原型系列武器被重命名）
         </Typography>
         <Typography gutterBottom>
           {' '}
-          To derive the PascalKey from a specific name, remove all symbols from
-          the name, and Capitalize each word:
+          要从某个具体名称推导出 PascalCase
+          键名，先去掉名称中的所有符号，再将每个单词的首字母大写：
         </Typography>
         <Typography>
           <code>Gladiator's Finale</code>{' '}
@@ -405,12 +400,11 @@ function MaterialKeyPane() {
         MaterialKey
       </Typography>
       <Typography gutterBottom>
-        The item names are taken from the english translation, and then
-        converted into{' '}
+        材料名称取自英文本地化的名称，再转换为{' '}
         <MuiLink component={Link} to="KeyNaming">
           <code>PascalCase</code>
         </MuiLink>
-        .
+        。
       </Typography>
       <CodeBlock text={weaponKeysCode} />
     </>
@@ -427,50 +421,48 @@ function VersionHistoryPane() {
       }}
     >
       <Typography gutterBottom variant="h4">
-        Version History
+        版本历史
       </Typography>
       <CardThemed>
         <CardContent>
-          <Typography>Version 1</Typography>
+          <Typography>版本 1</Typography>
         </CardContent>
         <Divider />
         <CardContent>
           <Typography>
-            Created general <code>IGOOD</code> format with character, weapon,
-            artifact fields.
+            创建通用的 <code>IGOOD</code> 格式，包含角色、武器、圣遗物字段。
           </Typography>
         </CardContent>
       </CardThemed>
       <CardThemed>
         <CardContent>
-          <Typography>Version 2</Typography>
+          <Typography>版本 2</Typography>
         </CardContent>
         <Divider />
         <CardContent>
           <Typography>
-            Adds <code>materials</code> field to <code>IGOOD</code>. All other
-            fields remain the same. V2 is backwards compatible with V1.
+            为 <code>IGOOD</code> 新增 <code>materials</code>{' '}
+            字段。其余字段保持不变。V2 向后兼容 V1。
           </Typography>
         </CardContent>
       </CardThemed>
       <CardThemed>
         <CardContent>
-          <Typography>Version 3</Typography>
+          <Typography>版本 3</Typography>
         </CardContent>
         <Divider />
         <CardContent>
           <Typography>
-            Adds new fields to <code>IArtifact</code> to represent new in-game
-            properties, store initial rolls for reroll information, and help
-            differentiate between 3 and 4-line starts for 5* artifacts. All
-            other fields remain the same. V3 is backwards compatible with V2.
+            为 <code>IArtifact</code>{' '}
+            新增字段，用于表示游戏内的新属性、记录初始强化数值以支持重铸（reroll）信息，并帮助区分五星圣遗物的三词条与四词条初始状态。其余字段保持不变。V3
+            向后兼容 V2。
             <br />
-            New fields for <code>IArtifact</code>:{' '}
+            <code>IArtifact</code> 的新增字段：{' '}
             <code>
               totalRolls, astralMark, elixirCrafted, unactivatedSubstats
             </code>
             <br />
-            New field for <code>ISubstat</code>: <code>initialValue</code>
+            <code>ISubstat</code> 的新增字段： <code>initialValue</code>
           </Typography>
         </CardContent>
       </CardThemed>

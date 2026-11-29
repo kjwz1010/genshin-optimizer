@@ -250,7 +250,7 @@ function StatFilterItem({
           }}
           disabled={disabled}
           onChange={onValueChange}
-          placeholder="Stat Value"
+          placeholder={t('statValue')}
           size="small"
           slotProps={{
             htmlInput: { sx: { textAlign: 'right' } },
@@ -263,7 +263,7 @@ function StatFilterItem({
                 <InputAdornment position="end" sx={{ ml: 0 }}>
                   {statKey ? getUnitStr(statKey) : undefined}{' '}
                   <IconButton
-                    aria-label="Delete Stat Constraint"
+                    aria-label={t('deleteStatConstraint')}
                     onClick={onDeleteKey}
                     edge="end"
                   >

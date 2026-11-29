@@ -1,0 +1,14 @@
+{
+  "a0_stellarconduct_baseDmg_": "基础星超导伤害加成",
+  "skillDetonationCond": "消耗递变信标",
+  "detonationMult_": "稳态炉心引爆伤害倍率",
+  "a1BeaconsCond": "稳态：持有的递变信标",
+  "a4StacksCond": "创造的递变信标",
+  "c1Text": "递变信标数量上限提升",
+  "c1CoreCond": "侦测炉心存在",
+  "c2CoreFieldCond": "侦测炉心存在且敌人在极星辉域内",
+  "c2CoreTypeCond": "侦测炉心状态",
+  "c2CoreSteady": "稳态",
+  "c2CoreOverloaded": "过载",
+  "detectionCoreMult_": "侦测炉心伤害倍率"
+}

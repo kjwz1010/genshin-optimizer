@@ -49,10 +49,12 @@ import {
   useMemo,
   useState,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CharacterView } from './CharacterView'
 
 const rarties = [5, 4] as const
 export default function TabCharacter() {
+  const { t } = useTranslation('page_archive')
   const { silly } = useContext(SillyContext)
   const database = useDatabase()
   const archive = useDataEntryBase(database.displayArchive)
@@ -122,10 +124,10 @@ export default function TabCharacter() {
     [charKeys, numShow, sortedCharKeys]
   )
   const columns: { key: SortKey; label: string; width: number }[] = [
-    { key: 'name', label: 'Name', width: 40 },
-    { key: 'rarity', label: 'Rarity', width: 20 },
-    { key: 'element', label: 'Element', width: 20 },
-    { key: 'type', label: 'Type', width: 20 },
+    { key: 'name', label: t('name'), width: 40 },
+    { key: 'rarity', label: t('rarity'), width: 20 },
+    { key: 'element', label: t('element'), width: 20 },
+    { key: 'type', label: t('type'), width: 20 },
   ]
   return (
     <Box>

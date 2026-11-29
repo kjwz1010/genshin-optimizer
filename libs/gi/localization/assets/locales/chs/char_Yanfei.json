@@ -22,7 +22,8 @@
     "sealsConsumed": "每枚被重击消耗的丹火印"
   },
   "passive2": {
-    "key": "法兽灼眼伤害"
+    "key": "法兽灼眼伤害",
+    "probabilisticSuffix": "（计入暴击率）"
   },
   "c1": {
     "sealChargedStam_": "丹火印降低重击体力消耗"

@@ -1,4 +1,5 @@
 {
+  "specialized": "专属：",
   "mainStat": {
     "levelAssTooltip": {
       "title": "等级假设",
@@ -13,16 +14,96 @@
   "tcGraph": {
     "vs": "绘制与优化目标的关系图",
     "notSel": "未选",
-    "downloadData": "下载数据",
-    "desc": "本功能会显示优化目标和选择的绘图目标之间的关系，即绘图目标每变动0.01时，优化目标的数值，本功能为可选功能，并且会拖慢生成配装的速度",
     "showStatThr": "显示词条阈值线",
+    "downloadData": "下载数据",
+    "minData": "最小值数据",
+    "allData": "全部数据",
     "generatedBuilds": "生成配装",
     "statReqThr": "词条阈值线",
+    "desc": "本功能会显示优化目标和选择的绘图目标之间的关系，即绘图目标每变动0.01时，优化目标的数值，本功能为可选功能，并且会拖慢生成配装的速度",
     "currentBuild": "当前配装",
     "highlightedBuilds": "高亮的配装",
     "buildAlreadyInList": "配装已经在列表中"
   },
   "levelFilter": "圣遗物等级过滤器",
+  "upOptLevelFilter": "圣遗物强化建议等级筛选",
+  "upOptLevelFilterTooltip": "此等级筛选与优化配置不同步。",
+  "upOptNoResults": "看起来没有可用于强化、且能提升当前配置的圣遗物。你的圣遗物筛选条件可能过于严格。也可以尝试使用主要的圣遗物优化器寻找更好的配装。",
+  "upOptInfo": "圣遗物强化建议会找出最有可能提升优化目标数值的圣遗物，为你推荐值得强化的圣遗物。<br/>由于它每次只替换一件圣遗物，若想在所有圣遗物中获得整体最佳的配装，请使用主要的圣遗物优化器。",
+  "upOptEmptyBuild": "你正在使用未填满的配装。由于圣遗物强化建议每次只替换单件圣遗物，凑齐套装的可能性很低。建议先使用一个基础配装，最好是由主要优化器生成的配装。",
+  "upOptShowingNum": "显示 {{value}} 件圣遗物中的 {{count}} 件",
+  "upOptReshape": {
+    "label": "重塑",
+    "tooltip": "将 20 级圣遗物作为重塑候选进行评估。每件符合条件的圣遗物会按每对副词条各计分一次，共 6 种组合。<br/>注意：这需要使用 <4>Irminsul</4> 导入你的数据",
+    "rolls": "强化到指定副词条上的次数：",
+    "rollOption": "{{count}} 次强化"
+  },
+  "upOptDefine": {
+    "label": "定义",
+    "tooltip": "评估通过定义（圣化之油）生成的假设圣遗物。会根据所选套装、部位、主词条，以及下方所选副词条的每一种组合生成候选。",
+    "substats": "定义时考虑的副词条：",
+    "sets": "正在考虑的套装：",
+    "setsEmpty": "没有正在考虑的套装。请启用「定义」并至少选择 2 个副词条，然后选择优化目标。",
+    "setsArbitrary": "在这些部位中没有可用的套装会影响优化目标，因此仅为了让结果显示出来而选择了一个任意套装（已在上方高亮）。"
+  },
+  "upOptChart": {
+    "est": "（估算）",
+    "prob": "强化概率{{est}}：",
+    "average": "平均提升{{est}}：",
+    "equipped": "已装备",
+    "current": "配装当前值",
+    "reshape": "重塑",
+    "reshapeStats": "保底：{{count}} 次强化到{{stats}}",
+    "define": "定义",
+    "defineStats": "保底：2 次强化到{{stats}}",
+    "incLabel": "相对目标的提升",
+    "probLabel": "概率",
+    "const": "（受约束）",
+    "exactDist": "精确{{const}}分布",
+    "estimatedDist": "估算分布",
+    "currentTarget": "当前目标",
+    "currentLine": "当前目标数值",
+    "averageLine": "平均提升"
+  },
+  "excludeArt": {
+    "title_exclude": "排除的圣遗物",
+    "title_tooltip": "添加圣遗物到该角色的排除列表，排除列表里的圣遗物在配装时将不会考虑。",
+    "button_txt": "排除圣遗物",
+    "usingNum": "使用<1>{{totalStr}}</1>件已排除的圣遗物",
+    "excNum_one": "<0>{{count}}</0> 件圣遗物被排除",
+    "excNum_other": "<0>{{count}}</0> 件圣遗物被排除",
+    "addExc": "添加圣遗物到该角色的排除列表",
+    "selExc": "选择圣遗物以添加到该角色的排除列表",
+    "deSelectExc": "点击圣遗物以从该角色的排除列表中移除",
+    "includeArtifactTip": "将圣遗物加入包含列表后，配装生成器才能为该角色使用它。",
+    "includeArtifactButton": "将此圣遗物加入优化范围"
+  },
+  "optExcludeModal": {
+    "excludeMsg": "确定要将 {{count}} 件圣遗物排除在配装优化之外吗？",
+    "includeMsg": "确定要将 {{count}} 件圣遗物纳入配装优化吗？",
+    "excludeBtn": "排除圣遗物",
+    "includeBtn": "包含圣遗物"
+  },
+  "excludeChar": {
+    "title": "可装备的圣遗物配置",
+    "modal": {
+      "allow_all": "添加以下所有角色到允许列表",
+      "disallow_All": "将以下所有角色从允许列表中移除"
+    },
+    "allowEquip": "允许使用来自这些的圣遗物",
+    "usingNumTot_one": "使用 <3>{{count}}</3> 个角色的 <1>{{arts}}</1> 件圣遗物",
+    "usingNumTot_other": "使用 <3>{{count}}</3> 个角色的 <1>{{arts}}</1> 件圣遗物",
+    "chars": "角色",
+    "artis": "圣遗物",
+    "states": {
+      "unequippedOnly": "仅未装备",
+      "customList": "自定义列表",
+      "all": "所有圣遗物"
+    },
+    "usingState": "使用"
+  },
+  "useTeamArts": "使用队友当前配装中的圣遗物",
+  "tcBadge": "TC 配装",
   "allowPartial": "允许部分配装（少于5件圣遗物）",
   "constraintFilter": {
     "title": "配装限制条件",
@@ -58,52 +139,47 @@
       }
     }
   },
+  "bonusStats": {
+    "title": "增益状态"
+  },
   "buildDropdownDesc": "减少生成的配装数量可以减少生成大量配装时的计算时间。",
   "threadDropdownDesc": "增加线程数可以加快速度，但是也会耗费更多CPU算力。",
   "noArtis": "哎呀！你似乎还没有在GO中添加圣遗物！你应该先在<1>圣遗物<1>页面中添加一些！",
+  "build_one": "<0>{{count}}</0> 个配装",
+  "build_other": "<0>{{count}}</0> 个配装",
+  "thread_one": "<0>{{count}}</0> 个线程",
+  "thread_other": "<0>{{count}}</0> 个线程",
+  "optAlert": {
+    "scalesWith": "所选优化目标及限制条件随以下内容变化："
+  },
   "targetSelector": {
     "selectOptTarget": "选择优化目标",
     "selectGraphTarget": "选择绘图目标",
-    "invalidTarget": "目标无效",
-    "selectBuildTarget": "选择一种配装限制条件"
+    "selectBuildTarget": "选择一种配装限制条件",
+    "invalidTarget": "目标无效"
   },
   "selectTargetFirst": "首先选择一个优化目标",
+  "emptyTarget": "该目标为空；请确认相关天赋的条件设置正确",
   "generateButton": {
     "cancel": "取消",
     "generateBuilds": "生成配装"
   },
+  "buildShowingNum": "显示为 <6/> 生成的 <2>{{count}}</2> 个配装。",
+  "generatedOn": "配装生成于：",
+  "selectChar": "请选择一个角色以生成配装。",
+  "clearBuildsBtn": "清空配装",
   "removeBuildButton": "移除配装",
   "theorycraftButton": "理论分析",
   "currentlyEquippedBuild": "当前已装备的",
+  "activeBuild": "当前配装",
   "addBuildToList": "将配装加入列表",
   "graphBuildLabel": "图表 #<1>{{count}}</1>",
-  "excludeArt": {
-    "title_exclude": "排除的圣遗物",
-    "title_tooltip": "添加圣遗物到该角色的排除列表，排除列表里的圣遗物在配装时将不会考虑。",
-    "addExc": "添加圣遗物到该角色的排除列表",
-    "selExc": "选择圣遗物以添加到该角色的排除列表",
-    "deSelectExc": "点击圣遗物以从该角色的排除列表中移除",
-    "usingNum": "使用<1>{{totalStr}}</1>件已排除的圣遗物"
-  },
-  "excludeChar": {
-    "title": "可装备的圣遗物配置",
-    "modal": {
-      "allow_all": "添加以下所有角色到允许列表",
-      "disallow_All": "将以下所有角色从允许列表中移除"
-    },
-    "allowEquip": "允许使用来自这些的圣遗物",
-    "chars": "角色",
-    "artis": "圣遗物",
-    "states": {
-      "unequippedOnly": "仅未装备",
-      "customList": "自定义列表",
-      "all": "所有圣遗物"
-    },
-    "usingState": "使用"
-  },
   "buildCompleted": "配装完成",
   "notifyTooltip": "配装完成时发出声音，如果焦点不在本页面，还会显示提示。",
-  "bonusStats": {
-    "title": "增益状态"
+  "targetSelectorTitle": "目标选择器",
+  "compareArtModal": {
+    "newArt": "新圣遗物",
+    "oldArt": "旧圣遗物",
+    "tcArt": "TC 圣遗物"
   }
 }

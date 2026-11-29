@@ -1,54 +1,105 @@
 {
   "dmg": "伤害",
+  "otherDmg": {
+    "stellarconduct": "星电伤害",
+    "stellarswirl": "星旋伤害"
+  },
+  "hits_one": "{{count}} 次命中",
+  "hits_other": "{{count}} 次命中",
   "lessPercentHP": "生命值低于{{percent}}%",
+  "lessEqPercentHP": "生命值低于或等于{{percent}}%",
+  "greaterPercentHP": "生命值高于{{percent}}%",
+  "greaterEqPercentHP": "生命值高于或等于{{percent}}%",
+  "percentCurrentHP": "%当前生命值",
+  "percentMaxHP": "%最大生命值",
+  "lessPercentEnergy": "敌人生命值低于{{percent}}%",
+  "enemyLessPercentHP": "敌人生命值低于{{percent}}%",
+  "enemyLessEqPercentHP": "敌人生命值低于或等于{{percent}}%",
+  "enemyGreaterPercentHP": "敌人生命值高于{{percent}}%",
+  "enemyGreaterEqPercentHP": "敌人生命值高于或等于{{percent}}%",
+  "stack_one": "{{count}} 层",
+  "stack_other": "{{count}} 层",
+  "seconds_one": "{{count}} 秒",
+  "seconds_other": "{{count}} 秒",
+  "uses_one": "{{count}} 次使用",
+  "uses_other": "{{count}} 次使用",
+  "opponents_one": "{{count}} 个敌人",
+  "opponents_other": "{{count}} 个敌人",
+  "members_one": "{{count}} 名成员",
+  "members_other": "{{count}} 名成员",
+  "times_one": "{{count}} 次",
+  "times_other": "{{count}} 次",
+  "points_one": "{{count}} 点",
+  "points_other": "{{count}} 点",
+  "greaterEqPoints": "≥ {{count}} 点",
+  "level": "等级 {{count}}",
+  "afterDefeatEnemy": "击败敌人后",
   "hitOp": {
+    "none": "攻击命中敌人",
     "normal": "普通攻击命中敌人",
     "charged": "重击命中敌人",
+    "normalOrCharged": "普通攻击、重击命中敌人",
     "plunging": "下落攻击命中敌人",
+    "normalChargedOrPlunging": "普通/蓄力/下落攻击命中敌人",
+    "normalChargedSkillBurst": "普通/重击或元素战技/爆发命中敌人后",
+    "normalEle": "元素普攻命中敌人后",
     "skill": "元素战技命中敌人",
     "burst": "元素爆发命中敌人",
+    "skillOrBurst": "元素战技或元素爆发命中敌人",
+    "ele": "造成元素伤害后",
     "geo": "对敌岩元素伤害攻击",
     "anemo": "对敌风元素伤害攻击",
     "hydro": "对敌水元素伤害攻击",
     "cryo": "对敌冰元素伤害攻击",
     "pyro": "对敌火元素伤害攻击",
     "electro": "对敌雷元素伤害攻击",
-    "none": "攻击命中敌人",
-    "normalOrCharged": "普通攻击、重击命中敌人",
-    "skillOrBurst": "元素战技或元素爆发命中敌人",
-    "crit": "命中敌人并造成暴击",
-    "normalChargedOrPlunging": "普通/蓄力/下落攻击命中敌人",
     "dendro": "<dendro>草元素伤害</dendro>击中敌人",
-    "normalEle": "元素普攻命中敌人后",
-    "ele": "造成元素伤害后",
-    "weakSpot": "重击命中敌人弱点后"
+    "lunarbloom": "造成<lunarbloom>月绽放伤害</lunarbloom>后",
+    "crit": "命中敌人并造成暴击",
+    "weakSpot": "重击命中敌人弱点后",
+    "self": "被敌人命中后",
+    "offField": "处于后台时命中敌人后"
   },
-  "eleAbsor": "元素转化",
-  "absorDot": "元素转化持续伤害",
+  "teamHitOp": {
+    "geo": "附近的队伍中角色造成<geo>岩元素伤害</geo>后",
+    "electroReaction": "附近的队伍中角色触发<electro>雷元素相关反应</electro>后"
+  },
   "afterUse": {
     "skill": "使用元素战技后",
     "burst": "使用元素爆发后",
-    "skillOrBurst": "释放元素战技或元素爆发后"
+    "skillOrBurst": "释放元素战技或元素爆发后",
+    "skillPress": "使用元素战技（点按）后",
+    "skillHold": "使用元素战技（长按）后",
+    "sprint": "使用冲刺或替代冲刺后"
   },
-  "lessEqPercentHP": "生命值低于或等于{{percent}}%",
-  "greaterPercentHP": "生命值高于{{percent}}%",
-  "greaterEqPercentHP": "生命值高于或等于{{percent}}%",
-  "lessPercentEnergy": "敌人生命值低于{{percent}}%",
-  "enemyLessPercentHP": "敌人生命值低于{{percent}}%",
-  "enemyLessEqPercentHP": "敌人生命值低于或等于{{percent}}%",
-  "enemyGreaterPercentHP": "敌人生命值高于{{percent}}%",
-  "enemyGreaterEqPercentHP": "敌人生命值高于或等于{{percent}}%",
-  "afterDefeatEnemy": "击败敌人后",
+  "otherTeamAfterUse": {
+    "skill": "附近的其他队伍中角色使用元素战技后"
+  },
+  "reactionOp": {
+    "overload": "触发<overloaded>超载</overloaded>反应后"
+  },
   "afterSprint": "冲刺后",
+  "afterReaction": "触发元素反应后",
   "skillCDRed": "元素战技冷却时间减少",
   "burstCDRed": "元素爆发冷却时间减少",
   "triggerCD": "效果触发的冷却时间",
+  "eleAbsor": "元素转化",
+  "absorDot": "元素转化持续伤害",
+  "enerRegenPerHit": "每次命中恢复的元素能量",
+  "interval": "间隔",
   "incInterRes": "提升抗打断能力",
+  "immuneToElectroCharged": "免疫<electrocharged>感电</electrocharged>",
   "charges": "充能",
   "cooldown": "冷却时间",
+  "addlCharge": "额外使用次数",
   "addlCharges": "额外充能",
+  "charOnField": "角色处于场上",
+  "timeOnField": "在场上停留的时间",
+  "activeChar": "当前场上角色",
+  "charOffField": "角色处于后台",
   "activeCharField": "领域内的当前场上角色",
   "opponentsField": "领域内的敌人",
+  "numOpponentsField": "领域内的敌人数量",
   "takeDmg": "受到伤害后",
   "infusion": {
     "pyro": "火元素附魔",
@@ -69,10 +120,18 @@
     "geo": "岩元素附着的持续时间"
   },
   "durationInc": "持续时间增加",
+  "aoeInc": "影响范围扩大",
+  "attackAoeInc": "攻击范围扩大",
   "base": "基础",
+  "conditional": "有条件的",
   "stacks": "层数",
+  "teamBuff": "队伍加成",
+  "maxStacks": "最大层数",
   "protectedByShield": "处于护盾庇护下",
   "protectedByShieldCrystal": "处于结晶护盾庇护下",
+  "protectedByShieldCrystalOrLunar": "处于结晶反应生成的护盾庇护下，或有月结晶反应生成的月华存在时",
+  "notProtectedByShield": "不处于护盾庇护下",
+  "creatingShield": "生成护盾后",
   "staminaDec_": "体力消耗降低",
   "dmgAbsorption": {
     "pyro": "火元素伤害吸收量",
@@ -83,19 +142,19 @@
     "dendro": "草元素伤害吸收量",
     "geo": "岩元素伤害吸收量",
     "none": "伤害吸收",
+    "increase": "护盾吸收量提高",
     "max": {
       "none": "护盾吸收量上限",
-      "pyro": "护盾对火元素伤害的吸收量上限"
+      "pyro": "护盾对火元素伤害的吸收量上限",
+      "dendro": "护盾对草元素伤害的吸收量上限"
     }
   },
-  "addlCharge": "额外使用次数",
-  "conditional": "有条件的",
-  "maxStacks": "最大层数",
   "1set": "1件套",
   "2set": "2件套",
   "4set": "4件套",
   "activationStam": "启动体力消耗",
   "stamDrain": "持续体力消耗",
+  "stamRestored": "回复体力",
   "talents": {
     "auto": "自动",
     "skill": "战技",
@@ -104,6 +163,7 @@
     "passive1": "1阶突破",
     "passive2": "4阶突破",
     "passive3": "被动天赋",
+    "lockedPassive": "未解锁被动天赋",
     "sprint": "冲刺",
     "constellation1": "命之座1",
     "constellation2": "命之座2",
@@ -112,42 +172,133 @@
     "constellation5": "命之座5",
     "constellation6": "命之座6"
   },
+  "talentEnhance": {
+    "auto": "普攻强化",
+    "skill": "战技强化",
+    "burst": "爆发强化",
+    "passive1": "突破天赋1强化",
+    "passive2": "突破天赋4强化",
+    "constellation": {
+      "1": "命之座1强化",
+      "2": "命之座2强化",
+      "3": "命之座3强化",
+      "4": "命之座4强化",
+      "5": "命之座5强化",
+      "6": "命之座6强化"
+    }
+  },
   "swirlReaction": {
     "hydro": "触发<hydro>水</hydro>扩散反应",
     "pyro": "触发<pyro>火</pyro>扩散反应",
     "electro": "触发<electro>雷</electro>扩散反应",
-    "cryo": "触发<cryo>冰</cryo>扩散反应"
+    "cryo": "触发<cryo>冰</cryo>扩散反应",
+    "base": "触发<anemo>扩散</anemo>反应"
   },
-  "afterReaction": "触发元素反应后",
-  "aoeInc": "影响范围扩大",
   "elementalReaction": {
+    "name": "元素反应",
     "hydro": "触发<hydro>水元素相关</hydro>反应后",
-    "electro": "触发<electro>雷元素相关</electro>反应后"
+    "electro": "触发<electro>雷元素相关</electro>反应后",
+    "cryo": "触发<cryo>冰元素相关</cryo>反应后",
+    "pyro": "触发<pyro>火元素相关</pyro>反应后",
+    "dendro": "触发<dendro>草元素相关</dendro>反应后",
+    "anemo": "触发<anemo>风元素相关</anemo>反应后",
+    "geo": "触发<geo>岩元素相关</geo>反应后",
+    "shatter": "触发<shattered>碎冰</shattered>反应后",
+    "cryoOrHydro": "触发<cryo>冰元素</cryo>或<hydro>水元素</hydro>相关反应后",
+    "crystallizeOrLunar": "触发<geo>结晶</geo>或<lunarcrystallize>月结晶</lunarcrystallize>反应后",
+    "moondriftTrigger": "触发月华共鸣后",
+    "moondriftNearby": "附近存在月华",
+    "lunarcharged": "触发<lunarcharged>月感电</lunarcharged>反应后",
+    "superconductOrStellarconduct": "触发<superconduct>超导</superconduct>或<stellarconduct>星电</stellarconduct>反应，或造成<stellarconduct>星电</stellarconduct>伤害后",
+    "stellarswirl": "触发<stellarswirl>星旋</stellarswirl>反应后",
+    "stellarglimmer": "触发星辉反应后",
+    "stellar": {
+      "radiance": "辉光效果",
+      "gainRadianceSc": "角色获得<strong>辉光：星电</strong>效果",
+      "gainRadianceSs": "角色获得<strong>辉光：星旋</strong>效果",
+      "triggerOrHit": "角色触发星辉反应或造成星辉反应伤害"
+    },
+    "polestar": {
+      "inside": "角色处于极星领域内",
+      "oppInside": "敌人处于极星领域内",
+      "cond": "极星领域释放的元素能量"
+    },
+    "team": {
+      "any": "队伍中角色触发元素反应后",
+      "pyro": "队伍中角色触发<pyro>火元素相关</pyro>反应后",
+      "lunar": "队伍中角色触发月系反应后",
+      "lunarbloom": "队伍中角色触发<lunarbloom>月绽放</lunarbloom>反应后",
+      "overload": "队伍中角色触发<overloaded>超载</overloaded>反应后",
+      "vaporize": "队伍中角色触发<vaporize>蒸发</vaporize>反应后",
+      "melt": "队伍中角色触发<vaporize>融化</vaporize>反应后",
+      "stellarswirl": "队伍中角色触发<stellarswirl>星旋</stellarswirl>反应后"
+    },
+    "nightsoul": {
+      "hydro": "处于夜魂加持状态时，触发<hydro>水元素相关</hydro>反应后",
+      "electro": "处于夜魂加持状态时，触发<electro>雷元素相关</electro>反应后",
+      "cryo": "处于夜魂加持状态时，触发<cryo>冰元素相关</cryo>反应后",
+      "pyro": "处于夜魂加持状态时，触发<pyro>火元素相关</pyro>反应后",
+      "dendro": "处于夜魂加持状态时，触发<dendro>草元素相关</dendro>反应后",
+      "anemo": "处于夜魂加持状态时，触发<anemo>风元素相关</anemo>反应后",
+      "geo": "处于夜魂加持状态时，触发<geo>岩元素相关</geo>反应后"
+    }
   },
   "bonusScaling": {
-    "skill_": "元素战技额外倍率"
+    "skill_": "元素战技额外倍率",
+    "atkInc": "攻击力提升加成倍率",
+    "value": "{{value}}% "
   },
-  "energy": "能量",
-  "teamBuff": "队伍加成",
   "dmgMult": {
     "normal": "普攻伤害倍率",
     "charged": "重击伤害倍率",
-    "skill": "技能伤害倍率"
+    "skill": "技能伤害倍率",
+    "burst": "元素爆发伤害倍率"
   },
-  "stamRestored": "回复体力",
+  "energy": "能量",
   "triggerQuota": "生效次数",
   "enemyAffected": {
-    "burningOrPyro": "敌人受到<pyro>燃烧</pyro>或<pyro>火元素</pyro>影响",
-    "frozenOrCryo": "敌人处于<cryo>冻结</cryo>状态或受到<cryo>冰元素</cryo>影响",
     "pyroOrElectro": "敌人处于<pyro>火元素</pyro>或<electro>雷元素</electro>影响下",
     "hydroOrCryo": "敌人处于<hydro>水元素</hydro>或<cryo>冰元素</cryo>影响下",
     "hydroOrPyro": "敌人处于<hydro>水元素</hydro>或<pyro>火元素</pyro>影响下",
     "hydroOrElectro": "敌人处于<hydro>水元素</hydro>或<electro>雷元素</electro>影响下",
+    "burningOrPyro": "敌人受到<pyro>燃烧</pyro>或<pyro>火元素</pyro>影响",
     "electro": "敌人处于<electro>雷元素</electro>影响下",
-    "cryo": "敌人处于<cryo>冰元素</cryo>影响下"
+    "cryo": "敌人处于<cryo>冰元素</cryo>影响下",
+    "frozenOrCryo": "敌人处于<cryo>冻结</cryo>状态或受到<cryo>冰元素</cryo>影响",
+    "pyro": "敌人受到<pyro>火元素</pyro>影响",
+    "superconduct": "敌人受到<superconduct>超导</superconduct>影响",
+    "superconductOrStellarconduct": "敌人受到<superconduct>超导</superconduct>或<stellarconduct>星电</stellarconduct>影响",
+    "burning": "敌人处于<pyro>燃烧</pyro>状态",
+    "quicken": "敌人受到<spread>原激化</spread>影响"
+  },
+  "enemyState": {
+    "burning": "敌人处于<pyro>燃烧</pyro>状态"
   },
   "getElementalOrbParticle": "获得元素晶球或元素微粒",
-  "notProtectedByShield": "不处于护盾庇护下",
-  "percentCurrentHP": "%当前生命值",
-  "interval": "间隔"
+  "hpChange": "生命值发生变化后",
+  "otherHpChange": "队友的生命值发生变化后",
+  "afterHeal": "受到治疗后",
+  "afterOverflow": "治疗量溢出",
+  "afterPerformHeal": "进行治疗时",
+  "bond": {
+    "current": "当前生命之契百分比",
+    "changes": "生命之契数值增加或减少后",
+    "increases": "生命之契数值增加后",
+    "percentOf": "生命之契的百分比"
+  },
+  "nightsoul": {
+    "partyBurst": "附近的队伍中角色触发夜魂迸发后",
+    "blessing": "处于夜魂加持状态时",
+    "consuming": "消耗夜魂值后",
+    "consumed": "消耗的夜魂值",
+    "current": "当前夜魂值"
+  },
+  "hexerei": {
+    "homeworkDone": "完成<strong>女巫的作业</strong>后",
+    "becomeHexerei": "{{val}}成为<strong>魔女</strong>角色",
+    "talentEnhance": "天赋获得强化"
+  },
+  "revelation": {
+    "done": "完成<strong>女巫的启示</strong>后"
+  }
 }

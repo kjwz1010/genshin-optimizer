@@ -1,5 +1,6 @@
 {
   "title": "设置",
+  "letsnow": "飘雪",
   "languageCard": {
     "languageFormat": "语言：{{language}}"
   },
@@ -21,11 +22,17 @@
     "buttons": {
       "open": "打开",
       "detectDups": "检测更新/重复",
+      "delWepArtiNotInImport": "删除导入数据中不存在的武器/圣遗物",
+      "delCharNotInImport": "删除导入数据中不存在的角色",
       "delNotInImport": "删除导入数据中不存在的条目"
     },
     "tooltip": {
       "detectdup": "检测GO仓库中的更新及重复条目，并将导入数据合并入GO。",
       "ignoreDup": "不要检测更新及重复条目，将导入数据直接添加进GO仓库。",
+      "delWepArtiNotInImport": "假设导入的数据是你全部的武器与圣遗物。GO仓库中不存在于导入数据中的武器与圣遗物将被删除。",
+      "keepWepArtiNotInImport": "假设导入的数据只是你部分的武器与圣遗物。不会删除任何数据。",
+      "delCharNotInImport": "假设导入的数据是你全部的角色。GO仓库中不存在于导入数据中的角色将被删除。",
+      "keepCharNotInImport": "假设导入的数据只是你部分的角色。不会删除任何数据。",
       "delNotInImport": "导入的数据是整个仓库，当前仓库与导入数据中不同的部分会被删除。",
       "keepNotInImport": "导入的数据是仓库的一部分，不删除任何数据。"
     }
@@ -34,6 +41,10 @@
     "chars": "角色：",
     "arts": "圣遗物：",
     "weapons": "武器：",
+    "teams": "队伍：",
+    "loadouts": "配装：",
+    "builds": "构筑：",
+    "buildTcs": "理论配装：",
     "total": "总计：",
     "new": "新的：",
     "updated": "更新的：",
@@ -59,7 +70,7 @@
     "desc": "我们从<strong>Silly Wisher</strong><1>偷</1>借（经过允许）来了所有的角色信息并且把它们接入到GenshinOptimizer。",
     "toggle": {
       "enabled": "Silly Optimizer已启用",
-      "disabled": "Silly Optimizer已禁用"
+      "disabled": "Silly Optimizer 已禁用"
     }
   }
 }

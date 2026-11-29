@@ -4,6 +4,7 @@
     "cond3ele": "触发超激化、蔓激化、超绽放、烈绽放反应后"
   },
   "EnduringRock": {
+    "baseCond": "角色处于护盾庇护下，或有<lunarcrystallize>月结晶</lunarcrystallize>反应生成的月华存在时",
     "hitCond": "处于护盾保护下的角色对敌人造成伤害后"
   }
 }

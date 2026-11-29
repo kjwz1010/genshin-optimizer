@@ -197,7 +197,7 @@ export default function QuickLinksCard() {
                 marginBottom: 1,
               }}
             >
-              Other links
+              {t('quickLinksCard.otherLinks')}
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               {other_links.map((link, i) => {

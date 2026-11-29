@@ -28,6 +28,12 @@ import { validateCustomMultiTarget } from './CustomMultiTarget'
 import type { LoadoutExportSetting } from './TeamDataManager'
 import { defaultInitialWeaponKey } from './WeaponDataManager'
 
+// Translate default names stored by older versions of this fork.
+function localizeLegacyName(name: string): string {
+  const match = name.match(/^[A-Za-z]+ Loadout( \d+)?$/)
+  return match ? `配装${match[1] ?? ''}` : name
+}
+
 type CondKey = CharacterKey | ArtifactSetKey | WeaponKey
 export type IConditionalValues = Partial<
   Record<CondKey, { [key: string]: string }>
@@ -74,19 +80,19 @@ export class TeamCharacterDataManager extends DataManager<
     //   this.database.optConfigs.remove(optConfigId)
     // )
   }
-  newName(characterKey: CharacterKey) {
+  newName(_characterKey: CharacterKey) {
     const existingUndercKey = this.values.filter(
-      ({ key }) => key === characterKey
+      ({ key }) => key === _characterKey
     )
     for (
       let num = existingUndercKey.length + 1;
       num <= existingUndercKey.length * 2;
       num++
     ) {
-      const name = `${characterKey} Loadout ${num}`
+      const name = `配装 ${num}`
       if (existingUndercKey.some((tc) => tc.name !== name)) return name
     }
-    return `${characterKey} Loadout`
+    return '配装'
   }
   override validate(obj: unknown): TeamCharacter | undefined {
     const { key: characterKey } = obj as TeamCharacter
@@ -107,6 +113,7 @@ export class TeamCharacterDataManager extends DataManager<
     if (!allCharacterKeys.includes(characterKey)) return undefined // non-recoverable
 
     if (typeof name !== 'string') name = this.newName(characterKey)
+    else name = localizeLegacyName(name)
 
     if (typeof description !== 'string') description = ''
 

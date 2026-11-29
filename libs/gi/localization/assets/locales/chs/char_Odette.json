@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "柔板·破晓终奏星超导伤害",
+  "codaStellarswirlDmg": "柔板·破晓终奏星扩散伤害",
+  "plumeStellarconductDmg": "「翎羽」舞步星超导伤害",
+  "plumeStellarswirlDmg": "「翎羽」舞步星扩散伤害",
+  "wingStellarconductDmg": "「翼」舞步星超导伤害",
+  "wingStellarswirlDmg": "「翼」舞步星扩散伤害",
+  "a1Cond": "给予附近队伍角色的<strong>华彩</strong>层数",
+  "c2Cond": "位于<strong>独舞倒影</strong>附近的敌人",
+  "glimmerMult_": "星烁伤害倍率"
+}

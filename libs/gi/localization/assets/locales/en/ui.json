@@ -74,5 +74,9 @@
     "stamina_buffs": "Stamina Buffs",
     "misc": "Misc. Stats"
   },
-  "notActive": "(Unactivated)"
+  "notActive": "(Unactivated)",
+  "statValue": "Stat Value",
+  "deleteStatConstraint": "Delete Stat Constraint",
+  "devMode": "(Dev Mode)",
+  "level": "Level"
 }

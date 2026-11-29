@@ -11,11 +11,13 @@ import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'
 import { CardContent, Divider, Grid, MenuItem, Typography } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export function initToolsDisplayTimezone() {
   return { timeZoneKey: Object.keys(timeZones)[0] as TimeZoneKey }
 }
 export default function TeyvatTime() {
+  const { t, i18n } = useTranslation('page_tools')
   const database = useDatabase()
   const [{ timeZoneKey }, setState] = useState(() => database.displayTool.get())
   useEffect(
@@ -53,16 +55,25 @@ export default function TeyvatTime() {
     resetTime.setUTCHours(4, 0, 0, 0)
   }
   const remaningTimeMs = resetTime.getTime() - time.getTime()
-  const remainingResetString = timeString(remaningTimeMs)
+  const remainingResetString = timeString(remaningTimeMs, {
+    hours: t('hours'),
+    minutes: t('minutes'),
+  })
+  const dateLocale =
+    i18n.language === 'chs'
+      ? 'zh-CN'
+      : i18n.language === 'cht'
+        ? 'zh-TW'
+        : undefined
 
   return (
     <CardThemed>
       <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <AccessTimeFilledIcon />
         <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          Teyvat Time
+          {t('teyvatTime')}
         </Typography>
-        <DropdownButton title={timeZoneKey}>
+        <DropdownButton title={t(`timezone.${timeZoneKey}`)}>
           {Object.keys(timeZones).map((zoneKey) => (
             <MenuItem
               key={zoneKey}
@@ -70,7 +81,7 @@ export default function TeyvatTime() {
               disabled={timeZoneKey === zoneKey}
               onClick={() => setTimeZoneKey(zoneKey)}
             >
-              {zoneKey}
+              {t(`timezone.${zoneKey}`)}
             </MenuItem>
           ))}
         </DropdownButton>
@@ -97,13 +108,13 @@ export default function TeyvatTime() {
             }}
           >
             <Typography>
-              Server Date: <b>{time.toDateString()}</b>
+              {t('serverDate')} <b>{time.toLocaleDateString(dateLocale)}</b>
             </Typography>
             <Typography>
-              Time until reset: <b>{remainingResetString}</b>
+              {t('timeUntilReset')} <b>{remainingResetString}</b>
             </Typography>
             <Typography>
-              Resin until reset:{' '}
+              {t('resinUntilReset')}{' '}
               <b>{Math.floor(remaningTimeMs / (8 * MINUTE_MS))}</b>
             </Typography>
           </Grid>

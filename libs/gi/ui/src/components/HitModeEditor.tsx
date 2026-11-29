@@ -37,32 +37,51 @@ import { DataContext } from '../context'
 import { AdditiveReactionModeText } from './AdditiveReactionModeText'
 import { AmpReactionModeText } from './AmpReactionModeText'
 
-export const infusionVals = {
-  '': <span>No Team Melee Infusion</span>,
-  pyro: (
-    <span>
-      <PyroIcon {...iconInlineProps} /> <SqBadge>Bennett C6</SqBadge> Fire
-      Ventures with Me
-    </span>
-  ),
-  cryo: (
-    <span>
-      <CryoIcon {...iconInlineProps} /> <SqBadge>Chongyun Skill</SqBadge> Spirit
-      Blade: Chonghua's Layered Frost
-    </span>
-  ),
-  hydro: (
-    <span>
-      <HydroIcon {...iconInlineProps} /> <SqBadge>Candace Burst</SqBadge> Sacred
-      Rite: Wagtail's Tide
-    </span>
-  ),
-  electro: (
-    <span>
-      <ElectroIcon {...iconInlineProps} /> <SqBadge>Somnia Burst</SqBadge>{' '}
-      Parallax Paws
-    </span>
-  ),
+export const allInfusionKeys = [
+  '',
+  'pyro',
+  'cryo',
+  'hydro',
+  'electro',
+] as const
+export function InfusionLabel({ infusion = '' }: { infusion?: string }) {
+  const { t } = useTranslation('page_team')
+  switch (infusion) {
+    case 'pyro':
+      return (
+        <span>
+          <PyroIcon {...iconInlineProps} />{' '}
+          <SqBadge>{t('infusion.bennettC6')}</SqBadge>{' '}
+          {t('infusion.fireVenturesWithMe')}
+        </span>
+      )
+    case 'cryo':
+      return (
+        <span>
+          <CryoIcon {...iconInlineProps} />{' '}
+          <SqBadge>{t('infusion.chongyunSkill')}</SqBadge>{' '}
+          {t('infusion.spiritBlade')}
+        </span>
+      )
+    case 'hydro':
+      return (
+        <span>
+          <HydroIcon {...iconInlineProps} />{' '}
+          <SqBadge>{t('infusion.candaceBurst')}</SqBadge>{' '}
+          {t('infusion.sacredRite')}
+        </span>
+      )
+    case 'electro':
+      return (
+        <span>
+          <ElectroIcon {...iconInlineProps} />{' '}
+          <SqBadge>{t('infusion.somniaBurst')}</SqBadge>{' '}
+          {t('infusion.parallaxPaws')}
+        </span>
+      )
+    default:
+      return <span>{t('infusion.none')}</span>
+  }
 }
 type InfusionAuraDropdownProps = Omit<
   DropdownButtonProps,
@@ -80,13 +99,13 @@ export function InfusionAuraDropdown(props: InfusionAuraDropdownProps) {
   if (!isCharMelee(characterKey)) return null
   return (
     <DropdownButton
-      title={infusionVals[infusionAura || '']}
+      title={<InfusionLabel infusion={infusionAura || ''} />}
       color={infusionAura || 'secondary'}
       disableElevation
       disabled={!teamCharId}
       {...props}
     >
-      {Object.entries(infusionVals).map(([key, text]) => (
+      {allInfusionKeys.map((key) => (
         <MenuItem
           key={key}
           sx={key ? { color: `${key}.main` } : undefined}
@@ -96,7 +115,7 @@ export function InfusionAuraDropdown(props: InfusionAuraDropdownProps) {
             database.teamChars.set(teamCharId, { infusionAura: key })
           }
         >
-          {text}
+          <InfusionLabel infusion={key} />
         </MenuItem>
       ))}
     </DropdownButton>

@@ -22,22 +22,20 @@ import {
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 
 const booksData = {
   advice: {
-    name: "Wanderer's Advice",
     exp: 1000,
     cost: 200,
     img: imgAssets.exp_books.advice,
   },
   experience: {
-    name: "Adventurer's Experience",
     exp: 5000,
     cost: 1000,
     img: imgAssets.exp_books.experience,
   },
   wit: {
-    name: "Hero's Wit",
     exp: 20000,
     cost: 4000,
     img: imgAssets.exp_books.wit,
@@ -67,6 +65,7 @@ function initExpCalc() {
 }
 
 export default function EXPCalc() {
+  const { t } = useTranslation('page_tools')
   const [state, setState] = useState(() => initExpCalc())
   const {
     mora,
@@ -105,17 +104,18 @@ export default function EXPCalc() {
 
   if (finalMora < 0)
     invalidText = (
-      <span>
-        You don't have enough <b>Mora</b> for this operation.
-      </span>
+      <Trans ns="page_tools" i18nKey="invalidMora">
+        You don't have enough <strong>Mora</strong> for this operation.
+      </Trans>
     )
   else if (bookResult.length === 0)
     invalidText = (
-      <span>
-        You don't have enough <b>EXP. books</b> to level to the next milestone.
-      </span>
+      <Trans ns="page_tools" i18nKey="invalidBooks">
+        You don't have enough <strong>EXP. books</strong> to level to the next
+        milestone.
+      </Trans>
     )
-  else if (level === 90) invalidText = 'You are at the maximum level.'
+  else if (level === 90) invalidText = t('invalidMaxLevel')
   return (
     <CardThemed>
       <Grid container sx={{ px: 2, py: 1 }} spacing={2}>
@@ -127,7 +127,7 @@ export default function EXPCalc() {
             flexGrow: 1,
           }}
         >
-          <Typography variant="h6">Experience Calculator</Typography>
+          <Typography variant="h6">{t('experienceCalculator')}</Typography>
         </Grid>
         <Grid>
           <ButtonGroup>
@@ -136,14 +136,14 @@ export default function EXPCalc() {
               disabled={!goUnder}
               onClick={() => setState({ ...state, goUnder: false })}
             >
-              Full Level
+              {t('fullLevel')}
             </Button>
             <Button
               color="primary"
               disabled={goUnder}
               onClick={() => setState({ ...state, goUnder: true })}
             >
-              Don't fully level
+              {t('dontFullyLevel')}
             </Button>
           </ButtonGroup>
         </Grid>
@@ -154,13 +154,8 @@ export default function EXPCalc() {
         <Grid container spacing={1}>
           <Grid>
             <Typography>
-              <span>
-                This calculator tries to calculate the amount of exp books
-                required to get to the next milestone level.{' '}
-              </span>
-              {goUnder
-                ? 'It will try to get as close to the milestone level as possible, so you can grind the rest of the exp without any waste.'
-                : 'It will try to calculate the amount of books needed to minimize as much exp loss as possible.'}
+              {t('intro')}{' '}
+              {goUnder ? t('introGoUnder') : t('introOverflow')}
             </Typography>
           </Grid>
           <Grid
@@ -170,7 +165,7 @@ export default function EXPCalc() {
             }}
           >
             <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>Current Level</TextButton>
+              <TextButton>{t('currentLevel')}</TextButton>
               <CustomNumberInputButtonGroupWrapper
                 sx={{ flexBasis: 30, flexGrow: 1 }}
               >
@@ -191,7 +186,7 @@ export default function EXPCalc() {
             }}
           >
             <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>Current EXP.</TextButton>
+              <TextButton>{t('currentExp')}</TextButton>
               <CustomNumberInputButtonGroupWrapper
                 sx={{ flexBasis: 30, flexGrow: 1 }}
               >
@@ -219,7 +214,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>Next Milestone Level:</Typography>
+                <Typography>{t('nextMilestone')}</Typography>
                 <Typography>
                   <b>{milestoneLvl}</b>
                 </Typography>
@@ -236,7 +231,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>EXP. to milestone:</Typography>
+                <Typography>{t('expToMilestone')}</Typography>
                 <Typography>
                   <span>
                     <strong>{expFromBooks}</strong> / <strong>{expReq}</strong>
@@ -272,7 +267,7 @@ export default function EXPCalc() {
             }}
           >
             <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>Current Mora</TextButton>
+              <TextButton>{t('currentMora')}</TextButton>
               <CustomNumberInputButtonGroupWrapper
                 sx={{ flexBasis: 30, flexGrow: 1 }}
               >
@@ -296,7 +291,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>Mora Cost: </Typography>
+                <Typography>{t('moraCost')}</Typography>
                 <Typography>
                   <b>{moraCost}</b>
                 </Typography>
@@ -313,7 +308,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>EXP {!goUnder ? 'Waste' : 'Diff'}: </Typography>
+                <Typography>{goUnder ? t('expDiff') : t('expWaste')}</Typography>
                 <Typography>
                   <b>
                     <ColorText color={expDiff < 0 ? 'error' : 'success'}>
@@ -334,7 +329,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>Final Mora: </Typography>
+                <Typography>{t('finalMora')}</Typography>
                 <Typography>
                   <b>
                     <ColorText color={finalMora < 0 ? 'error' : 'success'}>
@@ -355,7 +350,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>Final Level: </Typography>
+                <Typography>{t('finalLevel')}</Typography>
                 <Typography>
                   <b>
                     <ColorText color="success">{finalLvl}</ColorText>
@@ -374,7 +369,7 @@ export default function EXPCalc() {
               <Box
                 sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
               >
-                <Typography>Final EXP: </Typography>
+                <Typography>{t('finalExp')}</Typography>
                 <Typography>
                   <b>
                     <ColorText color={finalExp < 0 ? 'error' : 'success'}>
@@ -420,7 +415,7 @@ export default function EXPCalc() {
               startIcon={<CheckIcon />}
               sx={{ height: '100%' }}
             >
-              Apply
+              {t('apply')}
             </Button>
           </Grid>
         </Grid>
@@ -430,10 +425,11 @@ export default function EXPCalc() {
 }
 function BookDisplay(props) {
   const { bookKey, value = 0, setValue, required = 0 } = props
+  const { t } = useTranslation('page_tools')
   return (
     <CardThemed bgt="light">
       <CardContent sx={{ py: 1 }}>
-        <Typography>{booksData[bookKey].name}</Typography>
+        <Typography>{t(`books.${bookKey}`)}</Typography>
       </CardContent>
       <Divider />
       <CardContent>
@@ -443,7 +439,7 @@ function BookDisplay(props) {
           </Grid>
           <Grid size={9}>
             <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>Amount</TextButton>
+              <TextButton>{t('amount')}</TextButton>
               <CustomNumberInputButtonGroupWrapper
                 sx={{ flexBasis: 30, flexGrow: 1 }}
               >
@@ -461,7 +457,7 @@ function BookDisplay(props) {
                 mt: 1,
               }}
             >
-              <Typography>Required:</Typography>
+              <Typography>{t('required')}</Typography>
               <Typography>
                 <b>
                   <ColorText color={required ? 'success' : undefined}>

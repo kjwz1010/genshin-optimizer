@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "驰轮车普通攻击伤害提高",
+  "flameCharged_dmgInc": "驰轮车重击伤害提高",
+  "flameBurst_dmgInc": "驰轮车元素爆发伤害提高",
+  "burstCond": "消耗战意",
+  "a4Cond": "距上次施放元素爆发的时间",
+  "c1Cond": "获得战意后",
+  "c2RingCond": "处于焚曜之环形态时",
+  "c2FlameCond": "处于驰轮车形态时",
+  "flamestriderDmg": "驰轮车伤害",
+  "c2Exception": "解锁6命前，敌人的防御力降低效果不会作用于驰轮车或元素爆发的伤害"
+}

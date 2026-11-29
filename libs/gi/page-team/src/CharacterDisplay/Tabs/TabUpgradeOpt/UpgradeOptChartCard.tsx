@@ -155,6 +155,7 @@ function EquipButton({
   disabled: boolean
 }) {
   const database = useDatabase()
+  const { t } = useTranslation('page_character_optimize')
   const {
     loadoutDatum,
     loadoutDatum: { buildType, buildId },
@@ -194,7 +195,11 @@ function EquipButton({
         }}
         onHide={onHide}
       />
-      <Tooltip title={<Typography>Equip</Typography>} placement="top" arrow>
+      <Tooltip
+        title={<Typography>{t('build:buildCardTip.equip')}</Typography>}
+        placement="top"
+        arrow
+      >
         <Box>
           <Button
             color="info"

@@ -694,10 +694,7 @@ export function ArtifactEditor({
                           <Box
                             component="img"
                             src={imageURL}
-                            alt={
-                              fileName ||
-                              'Screenshot to parse for artifact values'
-                            }
+                            alt={fileName || t('editor.screenshotAlt')}
                             sx={{
                               width: '100%',
                               maxWidth: 350,
@@ -726,7 +723,7 @@ export function ArtifactEditor({
                             {!!scanningNum && <CircularProgress size="1em" />}
                             <Typography sx={{ flexGrow: 1, ml: 1 }}>
                               <span>
-                                Screenshots in file-queue:
+                                {t('editor.screenshotsInQueue')}
                                 <b>{queueTotal}</b>
                                 {/* {process.env.NODE_ENV === "development" && ` (Debug: Processed ${processed.length}/${maxProcessedCount}, Processing: ${outstanding.filter(entry => entry.result).length}/${maxProcessingCount}, Outstanding: ${outstanding.length})`} */}
                               </span>
@@ -737,7 +734,7 @@ export function ArtifactEditor({
                               color="error"
                               onClick={clearQueue}
                             >
-                              Clear file-queue
+                              {t('editor.clearQueue')}
                             </Button>
                           </Box>
                         </CardThemed>

@@ -23,9 +23,10 @@ import { CharacterContext } from '@genshin-optimizer/gi/db-ui'
 import { isCharMelee } from '@genshin-optimizer/gi/stats'
 import {
   AdditiveReactionModeText,
+  allInfusionKeys,
   AmpReactionModeText,
   DataContext,
-  infusionVals,
+  InfusionLabel,
   StatEditorList,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
@@ -267,12 +268,14 @@ export default function MTargetEditor({
                     {(isMeleeAuto || isTransformativeReaction) && (
                       <Grid size={1}>
                         <DropdownButton
-                          title={infusionVals[infusionAura ?? '']}
+                          title={
+                            <InfusionLabel infusion={infusionAura ?? ''} />
+                          }
                           color={infusionAura || 'secondary'}
                           disableElevation
                           fullWidth
                         >
-                          {Object.entries(infusionVals).map(([key, text]) => (
+                          {allInfusionKeys.map((key) => (
                             <MenuItem
                               key={key}
                               sx={key ? { color: `${key}.main` } : undefined}
@@ -286,7 +289,7 @@ export default function MTargetEditor({
                                 })
                               }
                             >
-                              {text}
+                              <InfusionLabel infusion={key} />
                             </MenuItem>
                           ))}
                         </DropdownButton>

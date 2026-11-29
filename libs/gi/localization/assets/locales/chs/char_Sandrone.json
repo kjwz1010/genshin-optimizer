@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "法洁欧的解算功率大于50",
+  "prismMult_": "棱晶弹倍率",
+  "a1TacticsCond": "消耗<strong>改进战术</strong>",
+  "rayMult_": "负温聚能光束倍率",
+  "c1Cond": "处于解算模式时",
+  "beam_critDMG_": "重击冷凝射线暴击伤害",
+  "c2Cond": "发射重击冷凝射线后",
+  "c4StellarDmg": "协同星超导伤害",
+  "c4StellarSwirlDmg": "协同星扩散伤害",
+  "c6Dmg": "额外光束伤害",
+  "c6StellarDmg": "额外光束星超导伤害",
+  "c6StellarSwirlDmg": "额外光束星扩散伤害"
+}

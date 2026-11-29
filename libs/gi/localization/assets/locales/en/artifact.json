@@ -38,6 +38,9 @@
     "delete": "Delete",
     "confirmDelete": "Are you sure you want to delete this artifact?",
     "uploadBtn": "Upload Screenshot (or Ctrl-V)",
+    "screenshotAlt": "Screenshot to parse for artifact values",
+    "screenshotsInQueue": "Screenshots in file-queue:",
+    "clearQueue": "Clear file-queue",
     "uploadExp": {
       "title": "How to Upload Screenshots for parsing",
       "alert": "NOTE: Artifact Scanning currently only works for <strong>ENGLISH</strong> artifacts.",
@@ -92,6 +95,7 @@
     "mefficiency": "Maximum Roll Value"
   },
   "mainStat": "Main Stat",
+  "imageAlt": "Artifact Piece Image",
   "showingNum_one": "Showing <1>{{count}}</1> out of {{value}} Artifact",
   "showingNum_other": "Showing <1>{{count}}</1> out of {{value}} Artifacts",
   "resetFilters": "Reset Filters",

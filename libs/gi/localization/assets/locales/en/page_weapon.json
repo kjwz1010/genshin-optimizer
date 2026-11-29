@@ -21,6 +21,7 @@
     "inventory": "Inventory"
   },
   "refinement": "Refinement <1>{{rank}}</1>",
+  "mainStats": "Main Stats",
   "weaponType": {
     "sword": "Sword",
     "claymore": "Claymore",

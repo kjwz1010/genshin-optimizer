@@ -1,0 +1,102 @@
+{
+  "searchLabel": {
+    "char": "角色",
+    "team": "队伍名称"
+  },
+  "addTeamBtn": "添加队伍",
+  "importTeamBtn": "导入队伍",
+  "importForm": {
+    "title": "导入队伍",
+    "desc": "在下方导入 JSON 格式的队伍数据。",
+    "label": "JSON 数据",
+    "placeholder": "在此处粘贴队伍 JSON",
+    "importBtn": "导入",
+    "error": {
+      "verifi": "数据校验失败。",
+      "import": "数据导入失败。",
+      "multiOpt": "导入的数据是多目标优化，而不是队伍。请前往目标队伍 + 角色处导入该多目标优化"
+    }
+  },
+  "teamDelModal": {
+    "teamName": "删除队伍：",
+    "alert": "删除队伍会同时删除：共鸣加成以及队伍中保存的敌人配置。仅存在于该队伍中的配装默认也会被勾选删除。",
+    "delBtn": "删除",
+    "onlyCrrTeam": "仅存在于当前队伍",
+    "usingMltTeams": "被 {{count}} 个队伍使用"
+  },
+  "teamSettings": {
+    "tab": {
+      "team": "队伍设置",
+      "char": "角色 {{count}}"
+    },
+    "alert": {
+      "desc": "<strong>队伍</strong>是 4 个角色配装的容器。它让角色能够提供队伍加成，并用于配置敌人词条。配装可以在不同队伍之间共用。",
+      "first": "队伍中的第一个角色会获得所有「当前场上角色」加成，且不能为空。"
+    },
+    "title": "队伍成员",
+    "exportBtn": "导出队伍",
+    "dupBtn": "复制队伍",
+    "deleteBtn": "删除队伍",
+    "addCharBtn": "添加角色",
+    "toFieldBtn": "置为场上",
+    "onFieldBtn": "场上角色"
+  },
+  "exportModal": {
+    "msg": "队伍数据已复制到剪贴板。",
+    "title": "导出队伍",
+    "alert": "导出队伍数据以便其他用户导入。所有队伍及配装数据（增益状态、敌人配置、优化配置）都会被导出。所有导出的非 TC 配装都会转换为 TC 配装。",
+    "selAll": "全选",
+    "unselAll": "取消全选",
+    "export": "导出",
+    "target": "优化目标：",
+    "mTargets": "要导出的多目标",
+    "builds": "要导出的配装",
+    "equipped": "已装备配装",
+    "tcBadge": "TC 配装"
+  },
+  "enemyEditor": {
+    "enemyLevel": "敌人 ",
+    "defIgn": "无视防御 {{value}}%",
+    "defRed": "防御力降低 {{value}}%",
+    "announceBtn": "要查看敌人的具体抗性数值，请访问 wiki。",
+    "note": "注意：原神会将低于 0% 的减抗数值减半。为便于计算，请输入原始数值，GO 会完成其余处理。（例如 10% - 20% = -10%）",
+    "immunity": "免疫",
+    "showMore": "展开更多"
+  },
+  "teamComponents": {
+    "teamBuffs": "获得的队伍加成",
+    "tcBadge": "TC 配装"
+  },
+  "buildInfo": {
+    "editorTitle": "配装管理",
+    "equipped": "这是角色当前装备的配装，代表游戏内的实际装备，在配装之外持续有效。",
+    "build": "一个<strong>配装</strong>由一把武器和 5 件圣遗物组成。",
+    "tcbuild": "一个<strong>理论配装</strong>允许通过原始词条来定义配装。"
+  },
+  "buildTcCharOverride": {
+    "tip": "为此 TC 配装设置与基础角色不同的等级、命之座、突破或天赋等级",
+    "btn": "为此 TC 配装覆盖角色数据",
+    "overridden": "角色数据已覆盖"
+  },
+  "infusion": {
+    "none": "无队伍近战附魔",
+    "bennettC6": "班尼特六命",
+    "fireVenturesWithMe": "冒险憧憬",
+    "chongyunSkill": "重云技能",
+    "spiritBlade": "灵刃·重华叠霜",
+    "candaceBurst": "坎蒂丝爆发",
+    "sacredRite": "圣仪·灰鸰衒潮",
+    "somniaBurst": "索姆尼亚爆发",
+    "parallaxPaws": "视差之爪"
+  },
+  "team": {
+    "editNameDesc": "编辑队伍名称与描述",
+    "name": "队伍名称",
+    "desc": "队伍描述"
+  },
+  "loadout": {
+    "edit": "编辑配装",
+    "name": "配装名称",
+    "desc": "配装描述"
+  }
+}

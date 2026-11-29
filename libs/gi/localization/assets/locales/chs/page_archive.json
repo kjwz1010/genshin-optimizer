@@ -1,0 +1,12 @@
+{
+  "name": "名称",
+  "type": "类型",
+  "element": "元素",
+  "main": "主词条",
+  "secondary": "副词条",
+  "set": "套装",
+  "rarity": "稀有度",
+  "onePieceBonus": "一件套效果",
+  "twoPieceBonus": "两件套效果",
+  "fourPieceBonus": "四件套效果"
+}

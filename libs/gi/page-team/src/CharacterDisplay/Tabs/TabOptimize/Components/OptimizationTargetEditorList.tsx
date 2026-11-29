@@ -185,7 +185,7 @@ function OptimizationTargetEditorItem({
         sx={{ flexBasis: 150, flexGrow: 1, height: '100%' }}
         disabled={disabled}
         onChange={onChange}
-        placeholder="Stat Value"
+        placeholder={t('ui:statValue')}
         size="small"
         slotProps={{
           htmlInput: { sx: { textAlign: 'right' } },
@@ -195,7 +195,7 @@ function OptimizationTargetEditorItem({
               <InputAdornment position="end" sx={{ ml: 0 }}>
                 {isPercent ? '%' : undefined}{' '}
                 <IconButton
-                  aria-label="Delete Stat Constraint"
+                  aria-label={t('ui:deleteStatConstraint')}
                   onClick={() => delTarget(path, index)}
                   edge="end"
                 >

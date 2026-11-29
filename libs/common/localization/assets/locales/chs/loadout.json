@@ -1,0 +1,71 @@
+{
+  "loadoutSettings": {
+    "alert": "<strong>配装</strong>提供角色上下文数据，包括额外词条、条件效果、多目标与优化配置。同一份<strong>配装</strong>可用于多支队伍。",
+    "builds": "配装",
+    "newBuildBtn": "新建配装",
+    "tcBuilds": "理论配装",
+    "newTcBuildBtn": "新建理论配装"
+  },
+  "mTargetEditor": {
+    "title": "目标编辑器",
+    "rankMobile": "#",
+    "rank": "排名 #",
+    "desc": "目标描述",
+    "noReaction": "无反应"
+  },
+  "mTargetImport": {
+    "invalid": "无效的多目标优化配置",
+    "failed": "数据导入失败。",
+    "team": "你正在导入一支队伍。是否前往队伍导入页面？",
+    "button": "导入多目标优化",
+    "title": "导入多目标优化",
+    "desc": "在下方以 JSON 形式导入多目标优化配置。",
+    "label": "JSON 数据",
+    "placeholder": "在此粘贴队伍 JSON",
+    "import": "导入"
+  },
+  "showFormulas": {
+    "title": "公式与计算"
+  },
+  "loDropdown": {
+    "createModal": {
+      "title": "为 <2/> 新建配装",
+      "label": "新配装名称",
+      "placeholder": "新配装名称",
+      "desc": "新配装描述",
+      "cancel": "取消",
+      "confirm": "确认"
+    },
+    "label": "配装：",
+    "create": "新建配装",
+    "multi": "{{count}} 个多目标优化"
+  },
+  "loadoutHeader": {
+    "mltTargets": "自定义多目标优化：",
+    "optTarget": "优化目标："
+  },
+  "loadoutEditor": {
+    "label": "配装名称",
+    "placeholder": "配装名称",
+    "desc": "配装描述",
+    "dupBtn": "复制配装",
+    "delBtn": "删除配装",
+    "optTarget": "优化目标",
+    "conditionals": "条件效果：",
+    "teams": "队伍",
+    "addNewTeam": "添加新队伍",
+    "bonusStats": "额外词条",
+    "mltTargets": "自定义多目标优化"
+  },
+  "loadoutDelModal": {
+    "title": "删除配装：<1>{{name}}</１>？",
+    "desc": "删除该配装会同时删除以下数据：",
+    "mTargets": "所有自定义多目标优化：",
+    "bonus": "额外词条：",
+    "condi": "条件效果：",
+    "optConfig": "优化配置",
+    "affected": "使用了该配装的队伍会移除该配装，队伍本身不会被删除。受影响的队伍：",
+    "cancel": "取消",
+    "delete": "删除"
+  }
+}

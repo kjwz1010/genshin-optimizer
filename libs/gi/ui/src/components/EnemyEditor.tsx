@@ -97,7 +97,7 @@ export function EnemyExpandCard({ teamId }: { teamId: string }) {
               expand={expanded}
               onClick={toggle}
               aria-expanded={expanded}
-              aria-label="show more"
+              aria-label={t('enemyEditor.showMore')}
               size="small"
               sx={{ marginLeft: 0 }}
             >

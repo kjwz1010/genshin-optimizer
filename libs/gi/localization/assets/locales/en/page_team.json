@@ -60,7 +60,8 @@
     "defRed": "DEF Red. {{value}}%",
     "announceBtn": "To get the specific resistance values of enemies, please visit the wiki.",
     "note": "Note: Genshin Impact halves resistance shred values below 0%. For the sake of calculations enter the RAW value and GO will do the rest. (e.g. 10% - 20% = -10%)",
-    "immunity": "Immunity"
+    "immunity": "Immunity",
+    "showMore": "Show more"
   },
   "teamComponents": {
     "teamBuffs": "Received Team Buffs",
@@ -74,7 +75,19 @@
   },
   "buildTcCharOverride": {
     "tip": "Set a specific level, constellation, ascension, or talent level for this TC build, that is different from the base character",
-    "btn": "Override Character Data for This TC build"
+    "btn": "Override Character Data for This TC build",
+    "overridden": "Character Overridden"
+  },
+  "infusion": {
+    "none": "No Team Melee Infusion",
+    "bennettC6": "Bennett C6",
+    "fireVenturesWithMe": "Fire Ventures with Me",
+    "chongyunSkill": "Chongyun Skill",
+    "spiritBlade": "Spirit Blade: Chonghua's Layered Frost",
+    "candaceBurst": "Candace Burst",
+    "sacredRite": "Sacred Rite: Wagtail's Tide",
+    "somniaBurst": "Somnia Burst",
+    "parallaxPaws": "Parallax Paws"
   },
   "team": {
     "editNameDesc": "Edit Team Name & Description",

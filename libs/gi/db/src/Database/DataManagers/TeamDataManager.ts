@@ -58,6 +58,13 @@ export type LoadoutExportSetting = {
   convertTcBuilds: string[]
   exportCustomMultiTarget: number[]
 }
+// Translate default names stored by older versions of this fork.
+function localizeLegacyName(name: string): string {
+  if (name === 'Team Name') return '队伍'
+  const match = name.match(/^Team Name (\d+)$/)
+  return match ? `队伍 ${match[1]}` : name
+}
+
 export const defLoadoutExportSetting = (): LoadoutExportSetting => ({
   convertEquipped: false,
   convertbuilds: [],
@@ -81,10 +88,10 @@ export class TeamDataManager extends DataManager<
   newName() {
     const existing = this.values
     for (let num = existing.length + 1; num <= existing.length * 2; num++) {
-      const name = `Team Name ${num}`
+      const name = `队伍 ${num}`
       if (existing.some((tc) => tc.name !== name)) return name
     }
-    return 'Team Name'
+    return '队伍'
   }
   override validate(obj: unknown): Team | undefined {
     let {
@@ -96,6 +103,7 @@ export class TeamDataManager extends DataManager<
       lastEdit,
     } = obj as Team
     if (typeof name !== 'string') name = this.newName()
+    else name = localizeLegacyName(name)
     if (typeof description !== 'string') description = ''
     // validate enemyOverride
     if (typeof enemyOverride !== 'object') enemyOverride = {}
@@ -506,7 +514,7 @@ export class TeamDataManager extends DataManager<
   }
   getActiveBuildName(
     { buildType, buildId, buildTcId }: LoadoutDatum,
-    equippedName = 'Equipped Build'
+    equippedName = '已装备配装'
   ) {
     switch (buildType) {
       case 'equipped':

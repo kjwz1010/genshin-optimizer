@@ -1,0 +1,12 @@
+{
+  "name": "Name",
+  "type": "Type",
+  "element": "Element",
+  "main": "Main",
+  "secondary": "Secondary",
+  "set": "Set",
+  "rarity": "Rarity",
+  "onePieceBonus": "1-piece Bonus",
+  "twoPieceBonus": "2-piece Bonus",
+  "fourPieceBonus": "4-piece Bonus"
+}

@@ -99,6 +99,7 @@ export default function BuildTc({
   )
 }
 function TcEquip({ buildTcId }: { buildTcId: string }) {
+  const { t } = useTranslation('page_team')
   const {
     weapon,
     artifact: {
@@ -132,7 +133,9 @@ function TcEquip({ buildTcId }: { buildTcId: string }) {
               sx={{ color: 'yellow' }}
             />
             {/* Can't display talents because that would require a calculation for talent boost due to constellations */}
-            <Typography color="yellow">Character Overriden</Typography>
+            <Typography color="yellow">
+              {t('buildTcCharOverride.overridden')}
+            </Typography>
           </CardContent>
         </CardThemed>
       )}

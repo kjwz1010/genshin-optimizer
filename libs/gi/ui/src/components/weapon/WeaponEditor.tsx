@@ -41,6 +41,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../context'
 import { useTeamData } from '../../hooks'
 import { LocationAutocomplete } from '../character'
@@ -68,6 +69,7 @@ export function WeaponEditor({
   onClose,
   extraButtons,
 }: WeaponStatsEditorCardProps) {
+  const { t } = useTranslation('page_weapon')
   const { teamData } = useContext(DataContext)
   const { character } = useContext(CharacterContext)
 
@@ -280,7 +282,7 @@ export function WeaponEditor({
                 >
                   <CardThemed>
                     <CardHeader
-                      title={'Main Stats'}
+                      title={t('mainStats')}
                       slotProps={{
                         title: { variant: 'subtitle2' },
                       }}

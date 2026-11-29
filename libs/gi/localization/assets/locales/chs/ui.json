@@ -3,11 +3,16 @@
   "tabs": {
     "artifacts": "圣遗物",
     "characters": "角色",
+    "teams": "队伍",
     "tools": "工具",
+    "optimize": "优化",
     "weapons": "武器",
     "doc": "文档",
     "setting": "设置",
-    "scanner": "扫描器"
+    "scanner": "扫描器",
+    "archive": "档案",
+    "loadouts": "配装",
+    "builds": "构筑"
   },
   "social": {
     "paypal": "PayPal",
@@ -32,7 +37,8 @@
     "rarity": "稀有度",
     "efficiency": "当前副词条评分",
     "mefficiency": "最高副词条评分",
-    "artsetkey": "圣遗物套装"
+    "artsetkey": "圣遗物套装",
+    "lastEdit": "最近编辑"
   },
   "link": {
     "download": "下载链接",
@@ -42,6 +48,8 @@
   "delete": "删除",
   "locked": "锁定的",
   "unlocked": "未锁定的",
+  "excluded": "已排除",
+  "included": "已包含",
   "refinement": "精炼{{value}}",
   "selectlevel": "选择等级",
   "gender": {
@@ -65,5 +73,10 @@
     "stamina_buffs": "体力buff",
     "misc": "杂项属性"
   },
-  "sillyPageTitle": "Silly Optimizer"
+  "notActive": "（未激活）",
+  "statValue": "词条数值",
+  "deleteStatConstraint": "删除词条限制",
+  "sillyPageTitle": "Silly Optimizer",
+  "devMode": "（开发模式）",
+  "level": "等级"
 }

@@ -4,7 +4,8 @@
     "overview": "概览",
     "talent": "天赋",
     "optimize": "优化",
-    "theorycraft": "理论分析"
+    "theorycraft": "理论分析",
+    "upopt": "圣遗物升级"
   },
   "formulas": "公式",
   "calculations": "计算",
@@ -12,10 +13,13 @@
   "removeCharacter": "你确定要移除{{value}}吗？",
   "delete": "删除角色",
   "teammates": "队友",
+  "showingNum_one": "显示 <1>{{count}}</1> / {{value}} 名角色",
+  "showingNum_other": "显示 <1>{{count}}</1> / {{value}} 名角色",
   "hitmode": {
     "hit": "非暴击伤害",
     "avgHit": "平均伤害",
-    "critHit": "暴击伤害"
+    "critHit": "暴击伤害",
+    "global": "跟随全局"
   },
   "tabEquip": {
     "swapWeapon": "交换武器",
@@ -33,24 +37,86 @@
     "info1": "说明：社区创建的自定义多重优化目标可以在<1>GO Discord</1>或者<3>KQM多重优化指南</3>找到，不过我们不保证这些配置的有效性。",
     "info2": "用户有责任自行判断其准确性。",
     "description": "描述",
-    "duplicate": "复制"
+    "duplicate": "复制",
+    "target_one": "<0>{{count}}</0> 个目标",
+    "target_other": "<0>{{count}}</0> 个目标",
+    "jsonDescWarning": "你似乎正在导入多目标优化配置。这里不是导入的正确位置！请返回上一窗口并点击<strong>导入多目标优化</strong>。",
+    "label": "自定义多目标名称",
+    "desc": "自定义多目标描述",
+    "export": "导出",
+    "confirm": "你确定要删除这个目标吗？",
+    "copyMsg": "已复制配置到剪贴板。"
   },
   "addStats": {
     "title": "怪物配置与增益状态",
-    "info": "你可以使用这些选项来添加GO没有直接支持的buff/debuff，比如食物buff，深渊卡片，或者超导，具体数值请参考<1>原神wiki</1>。"
+    "info": "你可以使用这些选项来添加GO没有直接支持的buff/debuff，比如食物buff，深渊卡片，或者超导，具体数值请参考<1>原神wiki</1>。",
+    "label": "新增额外词条",
+    "main": "主词条",
+    "other": "其他词条",
+    "misc": "杂项词条",
+    "special": "<0>特殊：</0> "
   },
   "tabTheorycraft": {
+    "distribute": "分配",
+    "distInput": "副词条",
+    "compareToggle": {
+      "equipped": "与已装备对比",
+      "tc": "显示理论配装词条"
+    },
+    "resetDialog": {
+      "title": "重置理论配装配置？",
+      "content": "这会清除你当前已配置的理论配装。"
+    },
+    "copyDialog": {
+      "copyBtn": "从已装备复制",
+      "title": "从已装备的圣遗物和武器复制数据？",
+      "content": "这会用当前已装备配装的数据清除你当前已配置的理论配装。"
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "使用 KQMS",
+      "title": "使用 KQMS？",
+      "content": "这会将你当前的<strong>副词条设置</strong>替换为符合<5>KQM 标准</5>的设置。"
+    },
+    "gcsimDialog": {
+      "title": "gcsim 导出",
+      "content": "复制下方代码，将此配装导入<2>gcsim</2>。",
+      "copied": "已复制 gcsim 配置到剪贴板。"
+    },
+    "all": {
+      "rolls": "全部强化",
+      "max": "全部最大"
+    },
+    "substat": {
+      "max": "最大"
+    },
     "substatType": {
       "min": "使用最低副词条数值",
       "max": "使用最高副词条数值",
       "mid": "使用中等副词条数值"
     },
-    "maxTotalRolls": "一套“有效”配置最多只能有45条副词条。",
+    "maxTotalRolls": "当前配装最多只能有 <strong>{{value}}</strong> 条有效副词条。",
     "maxRolls": "这个副词条最多只能有30条。",
-    "maxRollsMain": "因为至少一项主词条具有相同属性，这项副词条最多只能有{{value}}条。"
+    "maxRollsMain": "因为至少一项主词条具有相同属性，这项副词条最多只能有{{value}}条。",
+    "feasibilityAlert": "当前副词条分配至少需要 <strong>{{minSubLines}}</strong> 条副词条。需要为其他副词条分配 <strong>{{minOtherRolls}}</strong> 次强化，此方案才可行。",
+    "noDistributionAlert": "找不到满足当前词条筛选与副词条上限的副词条分配方案。请尝试降低词条筛选阈值，或增加需要分配的副词条数量。",
+    "optAlert": {
+      "scalesWith": "所选的优化目标与限制条件会随以下词条提升：",
+      "distribute": "。求解器只会向这些副词条分配词条。",
+      "feasibilty": "可能还会有剩余的副词条需要分配给不影响优化目标的词条，以确保方案可行。"
+    }
   },
   "tabTeambuff": {
     "team_reso": "队伍共鸣",
     "resonance_tip": "为了使元素共鸣生效，队伍中必须有4名角色。"
+  },
+  "noLoadout": "看起来你还没有为这个角色添加任何配装/队伍。你需要先把该角色加入队伍，才能进行<strong>理论分析</strong>或<strong>优化</strong>。",
+  "teammateUsing": {
+    "weapon": "队友 <strong><1></1></strong> 正在使用这把武器。",
+    "artifact": "队友 <strong><1></1></strong> 正在使用这件<3></3>"
+  },
+  "charContentModal": {
+    "loadoutsWith": "包含 <2/> 的队伍配装",
+    "addLoAndTeam": "添加新配装+队伍",
+    "addTeam": "添加新队伍"
   }
 }

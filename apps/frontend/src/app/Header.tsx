@@ -221,7 +221,7 @@ function DesktopHeader({
                 {t(silly ? 'sillyPageTitle' : 'pageTitle')}
               </Typography>
               {shouldShowDevComponents && (
-                <Typography variant="body1">(Dev Mode)</Typography>
+                <Typography variant="body1">{t('devMode')}</Typography>
               )}
             </Box>
           }
@@ -414,7 +414,7 @@ function MobileHeader({
               {silly ? t('sillyPageTitle') : t('pageTitle')}
             </Typography>
             {shouldShowDevComponents ? (
-              <Typography variant="body1">(Dev Mode)</Typography>
+              <Typography variant="body1">{t('devMode')}</Typography>
             ) : undefined}
           </Button>
           <Box

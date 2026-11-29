@@ -40,7 +40,7 @@ export function SubstatEfficiencyDisplayCard({
           <PercentBadge
             valid={valid}
             max={9}
-            value={valid ? efficiency : 'ERR'}
+            value={valid ? efficiency : '错误'}
           />
         </Grid>
       </Grid>

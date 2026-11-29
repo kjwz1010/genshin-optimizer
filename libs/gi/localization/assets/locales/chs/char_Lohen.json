@@ -1,0 +1,10 @@
+{
+  "willConsumed": "消耗<strong>争胜</strong>",
+  "a4Cond": "处于<strong>奇谋</strong>模式时，附近的队伍中角色触发<cryo>冰元素反应</cryo>后",
+  "a0Cond": "处于欢悦效果下",
+  "lockBuffCond": "施放特殊元素战技或元素爆发后，<strong>争胜</strong>不低于50%",
+  "c1Text": "<strong>争胜</strong>上限提升",
+  "c2Cond": "触发破邪之刃",
+  "etch_critDMG_": "镂骨彻心暴击伤害",
+  "c6Cond": "施放元素爆发时处于<strong>奇谋</strong>模式"
+}

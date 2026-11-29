@@ -12,11 +12,17 @@ export function msToUnits(ms: number) {
   const hours = Math.floor(ms / (1000 * 60 * 60))
   return { hours, minutes, seconds, milliseconds }
 }
-export function timeString(ms: number) {
+export function timeString(
+  ms: number,
+  unitLabels: { hours: string; minutes: string } = {
+    hours: 'Hours',
+    minutes: 'Minutes',
+  }
+) {
   //shows only in terms of hours/minutes. there are better calculations for days using Date functions.
   const { hours, minutes, seconds } = msToUnits(ms)
-  let timeText = 'Minutes'
-  if (hours) timeText = 'Hours'
+  let timeText = unitLabels.minutes
+  if (hours) timeText = unitLabels.hours
   return `${hours ? `${hours}:` : ''}${strPadLeft(
     minutes.toString(),
     '0',

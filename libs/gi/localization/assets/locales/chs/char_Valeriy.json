@@ -1,0 +1,7 @@
+{
+  "offensiveCond": "消耗一层攻斥指令",
+  "momentumCond": "消耗的冲击势能层数",
+  "momentumLimitInc": "冲击势能上限提升",
+  "c6HitCond": "被特殊重击或雷霰重弹命中的敌人",
+  "shell_dmg_": "雷霰重弹伤害加成"
+}

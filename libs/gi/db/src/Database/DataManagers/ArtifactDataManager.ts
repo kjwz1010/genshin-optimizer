@@ -460,7 +460,7 @@ export function cachedArtifact(
         // Invalid Substat
         substat.rolls = []
         errors.push(
-          `Invalid substat ${
+          `无效副词条 ${
             statMap[substat.key as keyof typeof statMap] ?? substat.key
           }`
         )
@@ -532,20 +532,20 @@ export function cachedArtifact(
 
   if (artifactRolls > upperBound)
     errors.push(
-      `${rarity}-star artifact (level ${level}) should have no more than ${upperBound} rolls. It currently has ${artifactRolls} rolls.`
+      `${rarity} 星圣遗物（等级 ${level}）的副词条强化次数不应超过 ${upperBound} 次，当前为 ${artifactRolls} 次。`
     )
   else if (artifactRolls < lowerBound)
     errors.push(
-      `${rarity}-star artifact (level ${level}) should have at least ${lowerBound} rolls. It currently has ${artifactRolls} rolls.`
+      `${rarity} 星圣遗物（等级 ${level}）的副词条强化次数不应少于 ${lowerBound} 次，当前为 ${artifactRolls} 次。`
     )
 
   if (substats.some((substat) => !substat.key)) {
     const substat = substats.find((substat) => (substat.rolls?.length ?? 0) > 1)
     if (substat)
       errors.push(
-        `Substat ${
+        `副词条 ${
           statMap[substat.key as keyof typeof statMap] ?? substat.key
-        } has > 1 roll, but not all substats are unlocked.`
+        } 的强化次数大于 1，但并非所有副词条都已解锁。`
       )
   }
 

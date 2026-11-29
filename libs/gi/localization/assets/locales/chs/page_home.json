@@ -2,6 +2,7 @@
   "intro": "GO是<3><i>原神</i></3>的<strong>终极</strong>计算工具，它会记录你的圣遗物/武器/角色背包，并根据你指定的方式生成最佳装备搭配。",
   "quickLinksCard": {
     "title": "快速链接",
+    "otherLinks": "其他链接",
     "buttons": {
       "tyGuide": {
         "title": "Youtube上的使用指南",
@@ -24,7 +25,7 @@
         "tooltip": "Genshin Open Object Descriptor文档"
       },
       "patchNotes": {
-        "title": "Genshin Optimizer更新日志",
+        "title": "Genshin Optimizer 更新日志",
         "tooltip": "所有更新日志"
       }
     }

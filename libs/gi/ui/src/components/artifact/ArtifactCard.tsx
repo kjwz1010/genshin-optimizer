@@ -326,7 +326,7 @@ export function ArtifactCardObj({
             >
               <Box
                 component="img"
-                alt="Artifact Piece Image"
+                alt={t('imageAlt')}
                 src={artifactAsset(setKey, slotKey)}
                 sx={{
                   width: 'auto',

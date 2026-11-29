@@ -14,9 +14,11 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
 export default function ResinCard() {
+  const { t } = useTranslation('page_tools')
   const database = useDatabase()
   const { timeZoneKey, resin, resinDate } = useDataEntryBase(
     database.displayTool
@@ -83,7 +85,8 @@ export default function ResinCard() {
       <CardHeader
         title={
           <Typography variant="h5">
-            {timeZoneKey} {time.toLocaleTimeString([], { timeZone: 'UTC' })}
+            {t(`timezone.${timeZoneKey}`)}{' '}
+            {time.toLocaleTimeString([], { timeZone: 'UTC' })}
           </Typography>
         }
         avatar={<AccessTimeFilledIcon fontSize="large" />}

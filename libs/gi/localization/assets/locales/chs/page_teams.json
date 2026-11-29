@@ -1,0 +1,4 @@
+{
+  "showingNum_one": "显示 {{value}} 个队伍中的 <1>{{count}}</1> 个",
+  "showingNum_other": "显示 {{value}} 个队伍中的 <1>{{count}}</1> 个"
+}

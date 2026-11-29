@@ -1,6 +1,33 @@
 {
+  "weaponFilterTitle": "武器筛选",
+  "showingNum_one": "显示 <1>{{count}}</1> / {{value}} 把武器",
+  "showingNum_other": "显示 <1>{{count}}</1> / {{value}} 把武器",
   "edit": "编辑武器",
   "weaponName": "武器名称",
   "removeWeapon": "你确定要移除{{value}}吗？",
-  "addWeapon": "添加新武器"
+  "addWeapon": "添加新武器",
+  "cantDeleteLock": "无法删除，因为武器已锁定",
+  "button": {
+    "deleteWeapons": "删除武器",
+    "lockWeapons": "锁定武器",
+    "unlockWeapons": "解锁武器"
+  },
+  "buttonHint": "注意：上方的红色按钮仅作用于<1>筛选后的武器<1>",
+  "equippedWeapon": "所有已装备武器",
+  "weaponInInv": "所有未装备武器",
+  "locationsTooltip": "禁用“所有已装备武器”以按角色筛选",
+  "subheadings": {
+    "general": "通用",
+    "inventory": "背包"
+  },
+  "refinement": "精炼 <1>{{rank}}</1>",
+  "mainStats": "主词条",
+  "weaponType": {
+    "sword": "单手剑",
+    "claymore": "双手剑",
+    "polearm": "长柄武器",
+    "bow": "弓",
+    "catalyst": "法器"
+  },
+  "tcBuild": "理论配装"
 }

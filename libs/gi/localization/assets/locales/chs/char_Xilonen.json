@@ -1,0 +1,10 @@
+{
+  "sourceCond": "夜魂值达到上限",
+  "sourceActive": "激活的源音采样",
+  "geoSourceActive": "已激活<geo>岩元素</geo>源音采样",
+  "c4Cond": "处于荣花之赐效果下",
+  "c6Cond": "处于永夜的祝福状态时",
+  "ns_dmg": "刃轮巡猎下落伤害",
+  "ns_low": "刃轮巡猎低空下落伤害",
+  "ns_high": "刃轮巡猎高空下落伤害"
+}

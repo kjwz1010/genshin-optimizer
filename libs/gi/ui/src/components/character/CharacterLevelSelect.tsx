@@ -91,7 +91,7 @@ export function CharacterLevelSelect({
         color={warning ? 'warning' : undefined}
         focused={warning ? true : undefined}
         sx={{ height: '100%', mr: '4px', flexGrow: 1 }}
-        label="Level"
+        label={t('level')}
       />
       <DropdownButton
         title={t('selectlevel')}

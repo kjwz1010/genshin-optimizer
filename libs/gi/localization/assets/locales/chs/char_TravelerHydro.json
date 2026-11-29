@@ -1,0 +1,7 @@
+{
+  "dewdropDmgInc": "露滴伤害提高",
+  "a4CondName": "充盈消耗的生命值上限比例",
+  "surgeDmgInc": "喷发激流伤害提高",
+  "skillCondName": "处于充盈状态时",
+  "lockedPassiveCond": "已消耗生命值"
+}

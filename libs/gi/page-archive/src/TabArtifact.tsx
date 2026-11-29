@@ -42,11 +42,12 @@ export default function TabArtifact() {
   const searchTermDeferred = useDeferredValue(searchTerm)
   const handleRarity = handleMultiSelect([...maxRarities])
   //load namespaces for artifact set effects
-  const { t } = useTranslation(
-    allArtifactSetKeys.map((key) => {
+  const { t } = useTranslation([
+    ...allArtifactSetKeys.map((key) => {
       return `artifact_${key}_gen`
-    })
-  )
+    }),
+    'page_archive',
+  ])
 
   const { artifact } = archive
   const artifactOptionDispatch = useCallback(
@@ -139,10 +140,10 @@ export default function TabArtifact() {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Set</TableCell>
-            <TableCell>Rarity</TableCell>
-            <TableCell>2-piece Bonus</TableCell>
-            <TableCell>4-piece Bonus</TableCell>
+            <TableCell>{t('page_archive:set')}</TableCell>
+            <TableCell>{t('page_archive:rarity')}</TableCell>
+            <TableCell>{t('page_archive:twoPieceBonus')}</TableCell>
+            <TableCell>{t('page_archive:fourPieceBonus')}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -229,9 +230,9 @@ export default function TabArtifact() {
         <Table sx={{ mt: 2 }}>
           <TableHead>
             <TableRow>
-              <TableCell>Set</TableCell>
-              <TableCell>Rarity</TableCell>
-              <TableCell>1-piece Bonus</TableCell>
+              <TableCell>{t('page_archive:set')}</TableCell>
+              <TableCell>{t('page_archive:rarity')}</TableCell>
+              <TableCell>{t('page_archive:onePieceBonus')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

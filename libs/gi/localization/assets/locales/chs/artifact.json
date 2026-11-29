@@ -10,9 +10,12 @@
         "noOverRoll": "副词条无法进行超过{{value}} 次升级."
       },
       "noRoll": "未升级",
+      "RollCount_one": "{{count}} 次强化",
+      "RollCount_other": "{{count}} 次强化",
       "noStat": "无评分",
       "eff": "评分： <1></1>",
-      "nextRolls": "下次升级："
+      "nextRolls": "下次升级：",
+      "initialRoll": "初始强化"
     },
     "rarity": "稀有度",
     "level": "等级",
@@ -31,6 +34,19 @@
     "btnRandom": "随机化",
     "btnUpdate": "更新圣遗物",
     "clearPrompt": "仍有圣遗物正在编辑，确定要清空编辑器吗？",
+    "delete": "删除",
+    "confirmDelete": "你确定要删除这件圣遗物吗？",
+    "uploadBtn": "上传截图（或 Ctrl-V）",
+    "screenshotAlt": "用于解析圣遗物词条的截图",
+    "screenshotsInQueue": "文件队列中的截图：",
+    "clearQueue": "清空文件队列",
+    "uploadExp": {
+      "title": "如何上传截图进行识别",
+      "alert": "注意：圣遗物扫描目前仅支持<strong>英文</strong>界面的圣遗物。",
+      "section1": "<0>使用截图可以大幅减少你在 Genshin Optimizer 中手动输入词条的时间。</0><1>截图范围。</1><2>在游戏中打开背包，切换到圣遗物页签。选择你想用 Genshin Optimizer 扫描的圣遗物。<2>只有此界面中的圣遗物才能被扫描。</2></2><3>单件圣遗物</3><4>在 Windows 中截图快捷键为 <2>Alt + Print Screen</2>。选定区域后，图像会自动加入剪贴板。</4><5>多件圣遗物</5><6>如需批量上传，可以使用 <2>PicPick</2> 之类的工具制作宏，一次性截取多件圣遗物。</6><7>截图需要包含的内容。</7><8>完整的原神窗口，或至少覆盖圣遗物卡片的区域。</8>",
+      "section2": "<0>将截图添加到 Genshin Optimizer</0><1>此时你应该已经将圣遗物截图保存到硬盘，或放在剪贴板中。</1><2>你可以点击“浏览”旁边的方框，从硬盘中选择多张截图。</2><3>对于单张截图，只需按 <2>Ctrl + V</2> 从剪贴板粘贴即可。</3><4>你应该能看到圣遗物截图的预览，稍等几秒后，套装与副词条会自动填入<1>圣遗物编辑器</1>。</4><5>完成圣遗物录入</5><6>遗憾的是，图像识别并非 100% 准确，总会存在识别有误的情况。请务必再次核对扫描出的圣遗物数值！圣遗物填写完成后，点击<2>添加圣遗物</2>完成编辑。</6>"
+    },
+    "unactivated": "未激活",
     "unknownSetName": "未知套装"
   },
   "artifactFilter": "圣遗物筛选",
@@ -40,6 +56,7 @@
     "location": "位置"
   },
   "button": {
+    "unequipArtifact": "卸下圣遗物",
     "unequipArtifacts": "卸除圣遗物",
     "deleteArtifacts": "删除圣遗物",
     "lockArtifacts": "锁定圣遗物",
@@ -55,6 +72,9 @@
     "目前支持多圣遗物截图扫描识别！"
   ],
   "mainStat": "主词条",
+  "imageAlt": "圣遗物部件图像",
+  "showingNum_one": "显示 <1>{{count}}</1> / {{value}} 件圣遗物",
+  "showingNum_other": "显示 <1>{{count}}</1> / {{value}} 件圣遗物",
   "slot": "位置",
   "slotName": {
     "flower": "生之花",
@@ -86,11 +106,29 @@
     "substats": "副词条",
     "set": "圣遗物套装"
   },
+  "substat_one": "{{count}} 条副词条",
+  "substat_other": "{{count}} 条副词条",
+  "sub_one": "{{count}} 条",
+  "sub_other": "{{count}} 条",
   "addNew": "添加新圣遗物",
   "cantDeleteLock": "无法删除，因为圣遗物已锁定",
   "equippedArt": "已装备的圣遗物",
   "artInInv": "背包中的圣遗物",
   "locationsTooltip": "关闭\"所有装备的圣遗物\"以使用单个角色的过滤器",
+  "noArtifacts": "看起来你还没有添加任何圣遗物。如果需要，可以使用<1>自动扫描器</1>来加快导入速度！",
+  "subheadings": {
+    "general": "通用",
+    "inventory": "背包",
+    "rollvalue": "副词条评分"
+  },
+  "levelSliderTitle": "等级",
+  "rvSliderBtn": {
+    "maximum": "MRV",
+    "current": "RV"
+  },
+  "builds_one": "{{count}} 套配装",
+  "builds_other": "{{count}} 套配装",
+  "artifactUsage": "该圣遗物被用于以下角色配装：",
   "showDup": "显示重复项",
   "noDupAlert": "背包中没有重复的圣遗物。"
 }

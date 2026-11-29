@@ -1,0 +1,13 @@
+{
+  "skillSongCond": "处于<strong>遥久之歌</strong>状态时",
+  "a1Cond": "创造或引爆流荡风旋后",
+  "a4LeadVocalCond": "消耗一层<strong>领唱</strong>",
+  "a4ChorusCond": "消耗一层<strong>重唱</strong>",
+  "c1Cond": "触发<strong>遥久之歌</strong>的治疗效果后",
+  "c2Cond": "处于黑与白的双音状态",
+  "c2VoiceCond": "使用<strong>唤春角笛</strong>命中敌人后",
+  "c2VortexCond": "使用<strong>唤春角笛</strong>命中敌人，且场上存在或刚刚引爆流荡风旋时",
+  "c4HealMult_": "遥久之歌治疗倍率",
+  "c4AboveCond_one": "生命值大于或等于40%（{{count}}层）",
+  "c4AboveCond_other": "生命值大于或等于40%（{{count}}层）"
+}

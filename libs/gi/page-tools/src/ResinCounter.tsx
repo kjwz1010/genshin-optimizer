@@ -14,10 +14,12 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const RESIN_COUNTER_VALUES = [0, -1, -10, -20, -30, -40, -60, 1, 60, RESIN_MAX]
 
 export default function ResinCounter() {
+  const { t, i18n } = useTranslation('page_tools')
   const database = useDatabase()
   const [{ resin, resinDate }, setState] = useState(() =>
     database.displayTool.get()
@@ -73,7 +75,16 @@ export default function ResinCounter() {
       : resinDate + (RESIN_MAX - resin) * RESIN_RECH_MS
   const resinFullDate = new Date(resinFullDateNum)
 
-  const nextDeltaString = timeString(Math.abs(nextResinDateNum - Date.now()))
+  const nextDeltaString = timeString(Math.abs(nextResinDateNum - Date.now()), {
+    hours: t('hours'),
+    minutes: t('minutes'),
+  })
+  const dateLocale =
+    i18n.language === 'chs'
+      ? 'zh-CN'
+      : i18n.language === 'cht'
+        ? 'zh-TW'
+        : undefined
 
   const handleResinChange = (val: string) => {
     const MAX_ORIGINAL_RESIN = 2000
@@ -90,7 +101,7 @@ export default function ResinCounter() {
           <ImgIcon src={imgAssets.resin.fragile} size={2} />
         </Grid>
         <Grid>
-          <Typography variant="h6">Resin Counter</Typography>
+          <Typography variant="h6">{t('resinCounter')}</Typography>
         </Grid>
       </Grid>
       <Divider />
@@ -134,7 +145,7 @@ export default function ResinCounter() {
                       onClick={() => setResin(RESIN_MAX)}
                       disabled={resin >= RESIN_MAX}
                     >
-                      MAX {rcv}
+                      {t('resinMax', { value: rcv })}
                     </Button>
                   )
                 }
@@ -162,27 +173,19 @@ export default function ResinCounter() {
               })}
             </ButtonGroup>
             <Typography variant="subtitle1" sx={{ mt: 2 }}>
-              {resin < RESIN_MAX ? (
-                <span>
-                  Next resin in {nextDeltaString}, full Resin at{' '}
-                  {resinFullDate.toLocaleTimeString()}{' '}
-                  {resinFullDate.toLocaleDateString()}
-                </span>
-              ) : (
-                <span>
-                  Resin has been full for at least {nextDeltaString}, since{' '}
-                  {resinFullDate.toLocaleTimeString()}{' '}
-                  {resinFullDate.toLocaleDateString()}
-                </span>
-              )}
+              {resin < RESIN_MAX
+                ? t('resinNext', {
+                    time: nextDeltaString,
+                    full: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
+                  })
+                : t('resinFull', {
+                    time: nextDeltaString,
+                    since: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
+                  })}
             </Typography>
           </Grid>
           <Grid size={12}>
-            <Typography variant="caption">
-              Because we do not provide a mechanism to synchronize resin time,
-              actual resin recharge time might be as much as 8 minutes earlier
-              than predicted.
-            </Typography>
+            <Typography variant="caption">{t('resinNote')}</Typography>
           </Grid>
         </Grid>
       </CardContent>

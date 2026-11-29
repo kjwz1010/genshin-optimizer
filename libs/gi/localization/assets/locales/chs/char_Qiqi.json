@@ -1,3 +1,5 @@
 {
-  "a1C": "处于<strong>仙法 • 寒病鬼差</strong>状态下的角色触发元素反应"
+  "a1C": "处于<strong>仙法 • 寒病鬼差</strong>状态下的角色触发元素反应",
+  "lockCond": "场上存在寒病鬼差时",
+  "c6Cond": "当前场上角色消耗<strong>玄妙之瞥</strong>"
 }
