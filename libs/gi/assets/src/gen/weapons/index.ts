@@ -186,6 +186,7 @@ import SharpshootersOath from './SharpshootersOath'
 import SilverLight from './SilverLight'
 import SilverSword from './SilverSword'
 import SilvershowerHeartstrings from './SilvershowerHeartstrings'
+import SilverDawnBeta from './SilverDawnBeta'
 import SkyriderGreatsword from './SkyriderGreatsword'
 import SkyriderSword from './SkyriderSword'
 import SkywardAtlas from './SkywardAtlas'
@@ -442,6 +443,7 @@ const data = {
   SilverLight,
   SilverSword,
   SilvershowerHeartstrings,
+  SilverDawnBeta,
   SkyriderGreatsword,
   SkyriderSword,
   SkywardAtlas,

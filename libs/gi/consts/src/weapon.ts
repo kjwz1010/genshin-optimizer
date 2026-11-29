@@ -209,6 +209,7 @@ export const allWeaponBowKeys = [
   'SeasonedHuntersBow',
   'SequenceOfSolitude',
   'SharpshootersOath',
+  'SilverDawnBeta',
   'SilvershowerHeartstrings',
   'SkywardHarp',
   'Slingshot',

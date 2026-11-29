@@ -63,6 +63,32 @@ export const recommendedTeamDpsRules: Partial<
       '1': [{ section: 'burst', key: 'spiritStellarswirlDmg', hits: 1 }],
     },
   },
+  AnastasiaBeta: {
+    A: {
+      '1': [{ section: 'normal', key: '0', hits: 1 }],
+    },
+    Z: {
+      '1': [{ section: 'charged', key: 'aimedCharged', hits: 1 }],
+    },
+    E: {
+      '1': [
+        { section: 'skill', key: 'skillDmg', hits: 1 },
+        { section: 'skill', key: 'coronaDmg', hits: 10 },
+      ],
+      '2': [{ section: 'burst', key: 'triumphStellarswirlDmg', hits: 1 }],
+    },
+    Q: {
+      '1': [
+        { section: 'burst', key: 'burstDmg', hits: 1 },
+        { section: 'skill', key: 'coronaStellarswirlDmg', hits: 10 },
+        {
+          section: 'burst',
+          key: 'coronaExtraStellarswirlDmg',
+          hits: 10,
+        },
+      ],
+    },
+  },
   Odette: {
     A: {},
     Z: {},

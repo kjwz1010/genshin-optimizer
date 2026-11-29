@@ -964,6 +964,10 @@
       "icon": "UI_EquipIcon_Bow_Windtalker",
       "awakenIcon": "UI_EquipIcon_Bow_Windtalker_Awaken"
     },
+    "SilverDawnBeta": {
+      "icon": "UI_EquipIcon_Bow_SilverDawn",
+      "awakenIcon": "UI_EquipIcon_Bow_SilverDawn_Awaken"
+    },
     "SkywardHarp": {
       "icon": "UI_EquipIcon_Bow_Dvalin",
       "awakenIcon": "UI_EquipIcon_Bow_Dvalin_Awaken"
@@ -3555,6 +3559,24 @@
       "constellation4": "UI_Talent_S_Alyosha_03",
       "constellation5": "UI_Talent_U_Alyosha_02",
       "constellation6": "UI_Talent_S_Alyosha_04"
+    },
+    "AnastasiaBeta": {
+      "icon": "UI_AvatarIcon_Anastasia",
+      "iconSide": "UI_AvatarIcon_Side_Anastasia",
+      "banner": "UI_NameCardPic_Anastasia_P",
+      "bar": "UI_NameCardPic_Anastasia_Alpha",
+      "skill": "Skill_S_Anastasia_01",
+      "burst": "Skill_E_Anastasia_01_HD",
+      "passive1": "UI_Talent_S_Anastasia_05",
+      "passive2": "UI_Talent_S_Anastasia_06",
+      "passive3": "UI_Talent_S_Anastasia_07",
+      "passive": "UI_Talent_S_Anastasia_08",
+      "constellation1": "UI_Talent_S_Anastasia_01",
+      "constellation2": "UI_Talent_S_Anastasia_02",
+      "constellation3": "UI_Talent_U_Anastasia_01",
+      "constellation4": "UI_Talent_S_Anastasia_03",
+      "constellation5": "UI_Talent_U_Anastasia_02",
+      "constellation6": "UI_Talent_S_Anastasia_04"
     },
     "Odette": {
       "icon": "UI_AvatarIcon_Odette",

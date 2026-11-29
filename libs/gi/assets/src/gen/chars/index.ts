@@ -4,6 +4,7 @@ import Albedo from './Albedo'
 import Alhaitham from './Alhaitham'
 import Aloy from './Aloy'
 import Alyosha from './Alyosha'
+import AnastasiaBeta from './AnastasiaBeta'
 import Amber from './Amber'
 import AratakiItto from './AratakiItto'
 import Arlecchino from './Arlecchino'
@@ -138,6 +139,7 @@ const data = {
   Alhaitham,
   Aloy,
   Alyosha,
+  AnastasiaBeta,
   Amber,
   AratakiItto,
   Arlecchino,

@@ -1,0 +1,24 @@
+{
+  "name": "Silver Dawn (Beta)",
+  "description": {
+    "0": "A longbow as clear as a winter dawn, said to have been forged in the first crystal flame of the torch of Kshennik."
+  },
+  "passiveName": "Overture to the White Star",
+  "passiveDescription": {
+    "0": {
+      "0": "When the equipping character uses an Elemental Skill or Burst, they gain the <strong>Heir of the White Crown</strong> effect: ATK increased by <cryo>40%</cryo> and Stellar reaction CRIT DMG increased by <cryo>40%</cryo> for 6s. While this effect is active, triggering or dealing Stellar reaction DMG extends its duration by 3s, up to 8 times per duration, once every 0.1s; additionally, triggering or dealing Stellar reaction DMG restores <cryo>10</cryo> Elemental Energy, once every 18s. This effect can still be triggered while the equipping character is off-field."
+    },
+    "1": {
+      "0": "When the equipping character uses an Elemental Skill or Burst, they gain the <strong>Heir of the White Crown</strong> effect: ATK increased by <cryo>52%</cryo> and Stellar reaction CRIT DMG increased by <cryo>52%</cryo> for 6s. While this effect is active, triggering or dealing Stellar reaction DMG extends its duration by 3s, up to 8 times per duration, once every 0.1s; additionally, triggering or dealing Stellar reaction DMG restores <cryo>10.5</cryo> Elemental Energy, once every 18s. This effect can still be triggered while the equipping character is off-field."
+    },
+    "2": {
+      "0": "When the equipping character uses an Elemental Skill or Burst, they gain the <strong>Heir of the White Crown</strong> effect: ATK increased by <cryo>64%</cryo> and Stellar reaction CRIT DMG increased by <cryo>64%</cryo> for 6s. While this effect is active, triggering or dealing Stellar reaction DMG extends its duration by 3s, up to 8 times per duration, once every 0.1s; additionally, triggering or dealing Stellar reaction DMG restores <cryo>11</cryo> Elemental Energy, once every 18s. This effect can still be triggered while the equipping character is off-field."
+    },
+    "3": {
+      "0": "When the equipping character uses an Elemental Skill or Burst, they gain the <strong>Heir of the White Crown</strong> effect: ATK increased by <cryo>76%</cryo> and Stellar reaction CRIT DMG increased by <cryo>76%</cryo> for 6s. While this effect is active, triggering or dealing Stellar reaction DMG extends its duration by 3s, up to 8 times per duration, once every 0.1s; additionally, triggering or dealing Stellar reaction DMG restores <cryo>11.5</cryo> Elemental Energy, once every 18s. This effect can still be triggered while the equipping character is off-field."
+    },
+    "4": {
+      "0": "When the equipping character uses an Elemental Skill or Burst, they gain the <strong>Heir of the White Crown</strong> effect: ATK increased by <cryo>88%</cryo> and Stellar reaction CRIT DMG increased by <cryo>88%</cryo> for 6s. While this effect is active, triggering or dealing Stellar reaction DMG extends its duration by 3s, up to 8 times per duration, once every 0.1s; additionally, triggering or dealing Stellar reaction DMG restores <cryo>12</cryo> Elemental Energy, once every 18s. This effect can still be triggered while the equipping character is off-field."
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "name": "Anastasia (Beta)",
+  "title": "Frost-Crowned Sovereign",
+  "description": "The Tsaritsa who rules all of Snezhnaya, the object of the Fatui's loyalty and the Cryo Archon who has sworn to rebel against the heavenly principles.",
+  "constellationName": "Sovereign's Return",
+  "auto": {
+    "name": "Dawn of the Long Winter",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Performs up to 5 consecutive shots with a bow."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Performs a more precise <strong>Aimed Shot</strong> with increased DMG.",
+        "2": "While aiming, Cryo energy accumulates on the arrowhead. A fully charged arrow deals <cryo>Cryo DMG</cryo>."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Fires off a shower of arrows in mid-air before falling and striking the ground, dealing AoE DMG upon impact."
+      }
+    },
+    "skillParams": {
+      "0": "1-Hit DMG",
+      "1": "2-Hit DMG",
+      "2": "3-Hit DMG (1)",
+      "3": "3-Hit DMG (2)",
+      "4": "4-Hit DMG (1)",
+      "5": "4-Hit DMG (2)",
+      "6": "4-Hit DMG (3)",
+      "7": "5-Hit DMG",
+      "8": "Aimed Shot",
+      "9": "Fully-Charged Aimed Shot",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Polar Verdict",
+    "description": {
+      "0": "Reveals the essence of \"transcendence,\" dealing <cryo>AoE Cryo DMG</cryo>, then unleashes power differently based on whether it is tapped or held and grants a different <strong>Grace</strong>.",
+      "1": "<strong>Tap</strong>: Grants the \"Mercy\" Grace and throws the royal <strong>Corona of the Pale Star</strong>. The Corona follows the active character and deals <cryo>AoE Cryo DMG</cryo> to nearby opponents twice every 2s. <strong>Stellar Glow</strong>: the second instance of DMG dealt by each Corona attack becomes <cryo>Cryo DMG</cryo> counted as the corresponding Stellar reaction.",
+      "2": "<strong>Hold</strong>: Grants the \"Glory\" Grace and displays the royal spearmanship. In this mode, Normal Attacks become up to 5 consecutive attacks with the <strong>Sanctified Lance: Degomeno</strong>, dealing <cryo>AoE Cryo DMG</cryo> that cannot be overridden by infusion and cannot be Charged. Interruption resistance is increased, and Anastasia can move on water. <strong>Stellar Glow</strong>: the final instance of DMG from each spear attack becomes <cryo>Cryo DMG</cryo> counted as the corresponding Stellar reaction."
+    },
+    "skillParams": {
+      "0": "Tap Skill DMG",
+      "1": "Hold Skill DMG",
+      "2": "Corona Cryo DMG",
+      "3": "Corona Stellar Conduct DMG",
+      "4": "Corona Stellar Swirl DMG",
+      "5": "Spear 1-Hit DMG",
+      "6": "Spear 2-Hit DMG",
+      "7": "Spear 3-Hit DMG",
+      "8": "Spear 4-Hit DMG",
+      "9": "Spear 5-Hit DMG",
+      "10": "1-Hit Stellar Conduct DMG",
+      "11": "1-Hit Stellar Swirl DMG",
+      "12": "2-Hit Stellar Conduct DMG",
+      "13": "2-Hit Stellar Swirl DMG",
+      "14": "3-Hit Stellar Conduct DMG",
+      "15": "3-Hit Stellar Swirl DMG",
+      "16": "4-Hit Stellar Conduct DMG",
+      "17": "4-Hit Stellar Swirl DMG",
+      "18": "5-Hit Stellar Conduct DMG",
+      "19": "5-Hit Stellar Swirl DMG",
+      "20": "Corona Duration",
+      "21": "Glory Grace Duration",
+      "22": "CD"
+    }
+  },
+  "burst": {
+    "name": "New World",
+    "description": {
+      "0": "Based on the <strong>Grace</strong> Anastasia holds, casts the corresponding Elemental Burst and wields the <strong>Sealed</strong> power differently.",
+      "1": "<strong>New World</strong>: Can be cast while holding the \"Mercy\" Grace. Deals <cryo>AoE Cryo DMG</cryo> and pauses the Corona's duration. Nearby party members' Stellar reaction DMG is increased, and the Corona deals an additional instance of <cryo>Cryo DMG</cryo> counted as Stellar Conduct when it attacks. When Anastasia switches off-field, she also seals herself; when the Seal ends, she can cast the special unsealed Elemental Skill <strong>Polar Decree: Triumph</strong>.",
+      "2": "<strong>Eternal Night Awaits Dawn</strong>: Can be cast while holding the \"Glory\" Grace. Releases the Sanctified Lance, dealing <cryo>Cryo DMG</cryo> counted as Stellar Conduct and pauses the Grace's duration. Anastasia also seals up to 3 other party members; when the Seal ends, she can cast the special unsealed Elemental Skill <strong>Polar Decree: Judgment</strong>. <strong>Stellar Glow</strong>: all Stellar Conduct DMG above becomes <cryo>Cryo DMG</cryo> counted as the corresponding Stellar reaction."
+    },
+    "skillParams": {
+      "0": "New World Skill DMG",
+      "1": "New World Stellar Reaction DMG Bonus",
+      "2": "Corona Extra Stellar Conduct DMG",
+      "3": "Corona Extra Stellar Swirl DMG",
+      "4": "Triumph Stellar Conduct DMG",
+      "5": "Triumph Stellar Swirl DMG",
+      "6": "Eternal Night Stellar Conduct DMG",
+      "7": "Eternal Night Stellar Swirl DMG",
+      "8": "Judgment 1-Hit Cryo DMG",
+      "9": "Judgment 1-Hit Stellar Conduct DMG",
+      "10": "Judgment 1-Hit Stellar Swirl DMG",
+      "11": "Judgment 2-Hit Stellar Conduct DMG",
+      "12": "Judgment 2-Hit Stellar Swirl DMG",
+      "13": "Judgment 3-Hit Stellar Conduct DMG",
+      "14": "Judgment 3-Hit Stellar Swirl DMG",
+      "15": "New World Duration",
+      "16": "Eternal Night Duration",
+      "17": "CD",
+      "18": "Elemental Energy",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Splendor of the Radiant Night",
+    "description": {
+      "0": "After using <strong>Polar Verdict</strong>, all party members gain <strong>Honor</strong> for 20s: CRIT DMG increased by 12%. When a party member is <strong>Sealed</strong>, their Honor is temporarily shared among unsealed members until 8s after the Seal ends."
+    }
+  },
+  "passive2": {
+    "name": "Unmourned Elegy",
+    "description": {
+      "0": "While Anastasia is in the party, all party members' Stellar reactions gain the following effects:<br/>·<strong>Stellar Conduct</strong>: each time the Polar Domain grants a buff, it is further increased; creating a Stellar Prism also immediately triggers one Polar Domain buff.<br/>·<strong>Stellar Swirl</strong>: Stellar Vortices and Wandering Vortices start at level 2, once every 1s; additionally, the base reaction multiplier of Stellar Swirl is increased by 10%."
+    }
+  },
+  "passive3": {
+    "name": "Starlit Rite: Immaculate Return",
+    "description": {
+      "0": "While within the <strong>Polar Domain</strong>, or for 8s after a nearby party member triggers Stellar Swirl, Anastasia enters <strong>Stellar Glow: Conduct</strong>/<strong>Stellar Glow: Swirl</strong>. Party members' Superconduct/Cryo Swirl reactions become Stellar Conduct/Stellar Swirl reactions, and based on Anastasia's ATK, the base DMG of those reactions is increased: every 100 ATK increases their base DMG by 0.7%, up to 14%."
+    }
+  },
+  "passive": {
+    "name": "Grace of the Falling Snow",
+    "description": {
+      "0": "In Snezhnaya (except Nod-Krai), party members out of combat gradually recover HP. This effect does not work in Domains, Trounce Domains, or the Spiral Abyss. Additionally, while Anastasia is in the party, the Gray Eye's energy does not decrease; if its energy is below 30%, it immediately recovers to 30%."
+    }
+  },
+  "constellation1": {
+    "name": "To Years Past, to Hearts Never Extinguished",
+    "description": {
+      "0": "<strong>Splendor of the Radiant Night</strong> is enhanced: <strong>Honor</strong> also increases <cryo>Cryo</cryo> characters' ATK by 15%, and other characters' Elemental Mastery by 60. Additionally, sharing Honor no longer removes it from the sharer, and when Anastasia is Sealed, the Honor shared to each other character becomes 300% of its original value."
+    }
+  },
+  "constellation2": {
+    "name": "To Bitter Winters, to Those Who Share the Cold",
+    "description": {
+      "0": "After using <strong>Polar Verdict</strong>, gain the following based on the Grace held:<br/>·\"Mercy\": nearby party members' Stellar reaction CRIT DMG +50% for 30s;<br/>·\"Glory\": Anastasia's Normal Attacks, <strong>Eternal Night Awaits Dawn</strong>, and <strong>Polar Decree: Judgment</strong> deal 130% of their original DMG for 15s.<br/>Additionally, nearby party members' Stellar reaction DMG gains 5% Ascension."
+    }
+  },
+  "constellation3": {
+    "name": "To the White Night, Burn Bright the Wounds of the Fallen",
+    "description": {
+      "0": "Increases the Level of <strong>New World</strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation4": {
+    "name": "To Tyrants, Sing the Song of Rebellion",
+    "description": {
+      "0": "<strong>Honor</strong> is enhanced: its CRIT DMG, ATK, and Elemental Mastery bonuses become 130% of their original values."
+    }
+  },
+  "constellation5": {
+    "name": "March On, Let Decay Become Ashes",
+    "description": {
+      "0": "Increases the Level of <strong>Polar Verdict</strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation6": {
+    "name": "Look Up, the Immaculate Dawn Shall Rise",
+    "description": {
+      "0": "After using <strong>Polar Verdict</strong>, gain the following based on the Grace held:<br/>·\"Mercy\": the next time another character takes the field, trigger an effect equal to <strong>Polar Decree: Triumph</strong> dealing 200% of its original DMG; nearby party members' Stellar reaction DMG gains 10% Ascension;<br/>·\"Glory\": the next tap of the Elemental Skill triggers an effect equal to the third hit of <strong>Polar Decree: Judgment</strong> dealing 250% of its original DMG. If other characters are not Sealed, this attack is considered to have all party members' <strong>Honor</strong>. When other characters' Seals end, the effect is removed. Anastasia's Stellar reaction DMG gains 20% Ascension.<br/>Lasts 30s, once every 15s."
+    }
+  }
+}

@@ -41,6 +41,7 @@ import SeasonedHuntersBow from './SeasonedHuntersBow'
 import SequenceOfSolitude from './SequenceOfSolitude'
 import SharpshootersOath from './SharpshootersOath'
 import SilvershowerHeartstrings from './SilvershowerHeartstrings'
+import SilverDawnBeta from './SilverDawnBeta'
 import SkywardHarp from './SkywardHarp'
 import Slingshot from './Slingshot'
 import SnareHook from './SnareHook'
@@ -93,6 +94,7 @@ const bow: Record<WeaponBowKey, WeaponSheet> = {
   SequenceOfSolitude,
   SharpshootersOath,
   SilvershowerHeartstrings,
+  SilverDawnBeta,
   SkywardHarp,
   Slingshot,
   SnareHook,

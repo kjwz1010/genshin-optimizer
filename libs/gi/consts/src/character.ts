@@ -94,6 +94,7 @@ export const nonTravelerCharacterKeys = [
   'Alhaitham',
   'Aloy',
   'Alyosha',
+  'AnastasiaBeta',
   'Amber',
   'AratakiItto',
   'Arlecchino',
