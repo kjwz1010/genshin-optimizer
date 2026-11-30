@@ -13,7 +13,7 @@ if errorlevel 1 (
 netstat -ano | findstr /r /c:"127.0.0.1:4200 .*LISTENING" >nul
 if not errorlevel 1 (
   echo [INFO] Port 4200 is already in use: http://localhost:4200/
-  start "" http://localhost:4200/
+  echo [INFO] Server is already running; use the existing tab.
   pause
   exit /b 0
 )
