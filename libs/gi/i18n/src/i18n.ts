@@ -22,6 +22,22 @@ export const languageCodeList = [
   'vi',
 ]
 
+function normalizeLanguage(language: string): string {
+  const lower = language.toLowerCase()
+  if (lower.startsWith('zh')) {
+    if (/hant|tw|hk|mo/.test(lower)) return 'cht'
+    return 'chs'
+  }
+  const base = lower.split('-')[0]
+  return languageCodeList.includes(base) ? base : 'en'
+}
+
+const initialLanguage = normalizeLanguage(
+  (typeof localStorage !== 'undefined' &&
+    localStorage.getItem('i18nextLng')) ||
+    (typeof navigator !== 'undefined' ? navigator.language : 'en')
+)
+
 /**
  * @see: https://www.i18next.com/translation-function/essentials
  * @see: https://react.i18next.com/latest/using-with-hooks
@@ -39,6 +55,8 @@ i18n
   // Configure localization.
   .init({
     // debug: process.env.NODE_ENV === "development",
+    lng: initialLanguage,
+    supportedLngs: languageCodeList,
     // Use English strings by default, if the current language does not include
     // the specified string.
     fallbackLng: 'en',
