@@ -21,7 +21,6 @@ import {
   alpha,
   Box,
   Button,
-  FormControlLabel,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -30,35 +29,15 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
-import Checkbox from '@mui/material/Checkbox'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArtifactStatWithUnit } from '../ArtifactStatKeyDisplay'
-
-function isSubstatUnactivated(
-  artifact: ICachedArtifact | undefined,
-  substatIndex: number
-) {
-  return !!artifact?.unactivatedSubstats?.length && substatIndex === 3
-}
-
-function getCorrectSubstats(
-  artifact: ICachedArtifact | undefined,
-  substatIndex: number
-) {
-  if (isSubstatUnactivated(artifact, substatIndex)) {
-    return artifact!.unactivatedSubstats![0]
-  } else {
-    return artifact?.substats[substatIndex]
-  }
-}
 
 export function SubstatInput({
   index,
   artifact,
   setSubstat,
   setInitialSubstatValue,
-  onChange,
   active,
   onActivate,
   onMove,
@@ -74,17 +53,11 @@ export function SubstatInput({
     isUnactivatedSubstat: boolean
   ) => void
   setInitialSubstatValue: (index: number, value: number | undefined) => void
-  onChange: (index: number, substat: ISubstat, isChecked: boolean) => void
 }) {
   const { t } = useTranslation('artifact')
   const { mainStatKey = '', rarity = 5, level = 0 } = artifact ?? {}
-  const {
-    key = '',
-    value = 0,
-    rolls = [],
-    initialValue,
-  } = getCorrectSubstats(artifact, index) ?? {}
-  const isUnactivatedSubstat = isSubstatUnactivated(artifact, index)
+  const { key = '', value = 0, rolls = [], initialValue } =
+    artifact?.substats[index] ?? {}
 
   const accurateValue = rolls.reduce((a, b) => a + b, 0)
   const unit = getUnitStr(key),
@@ -234,9 +207,7 @@ export function SubstatInput({
         >
           {key && (
             <MenuItem
-              onClick={() =>
-                setSubstat(index, { key: '', value: 0 }, isUnactivatedSubstat)
-              }
+              onClick={() => setSubstat(index, { key: '', value: 0 }, false)}
             >
               {t('editor.substat.noSubstat')}
             </MenuItem>
@@ -248,9 +219,7 @@ export function SubstatInput({
                 key={k}
                 selected={key === k}
                 disabled={key === k}
-                onClick={() =>
-                  setSubstat(index, { key: k, value: 0 }, isUnactivatedSubstat)
-                }
+                onClick={() => setSubstat(index, { key: k, value: 0 }, false)}
               >
                 <ListItemIcon>
                   <StatIcon statKey={k} />
@@ -279,13 +248,9 @@ export function SubstatInput({
             placeholder={t('editor.substat.selectSub')}
             value={key ? value : 0}
             onChange={(value) =>
-              setSubstat(
-                index,
-                { key, value: value ?? 0 },
-                isUnactivatedSubstat
-              )
+              setSubstat(index, { key, value: value ?? 0 }, false)
             }
-            disabled={!key || (isUnactivatedSubstat && index === 3)}
+            disabled={!key}
             error={!!error}
             slotProps={{
               htmlInput: {
@@ -332,16 +297,12 @@ export function SubstatInput({
                       backgroundColor: 'rgba(255,255,255,0.02)',
                     },
                   }}
-                  disabled={
-                    (value && !rollNum) ||
-                    allowedRolls <= 0 ||
-                    (isUnactivatedSubstat && rollNum > 0 && index === 3)
-                  }
+                  disabled={(value && !rollNum) || allowedRolls <= 0}
                   onClick={() =>
                     setSubstat(
                       index,
                       { key, value: Number.parseFloat(newValue) },
-                      isUnactivatedSubstat
+                      false
                     )
                   }
                 >
@@ -352,7 +313,7 @@ export function SubstatInput({
           </>
         )}
         <Box sx={{ flexGrow: 1 }} />
-        {!!key && !active && (
+        {!!key && (
           <>
             <IconButton
               size="small"
@@ -381,29 +342,12 @@ export function SubstatInput({
               sx={{ color: 'text.secondary' }}
               onClick={(e) => {
                 e.stopPropagation()
-                setSubstat(index, { key: '', value: 0 }, isUnactivatedSubstat)
+                setSubstat(index, { key: '', value: 0 }, false)
               }}
             >
               <DeleteOutlineOutlined />
             </IconButton>
           </>
-        )}
-        {index === 3 && !!key && !active && (
-          <FormControlLabel
-            onClick={(e) => e.stopPropagation()}
-            label={t('editor.unactivated')}
-            sx={{ m: 0, gap: 0.5, color: 'var(--artifact-editor-muted)' }}
-            control={
-              <Checkbox
-                size="small"
-                checked={isUnactivatedSubstat}
-                onChange={(e) =>
-                  onChange(index, { key, value }, e.target.checked)
-                }
-                disabled={level > 0}
-              />
-            }
-          />
         )}
       </Box>
       {!!error && (
@@ -417,13 +361,9 @@ export function SubstatInput({
             value={value}
             marks={marks}
             setValue={(v) =>
-              setSubstat(
-                index,
-                { key, value: (v as number) ?? 0 },
-                isUnactivatedSubstat
-              )
+              setSubstat(index, { key, value: (v as number) ?? 0 }, false)
             }
-            disabled={!key || (isUnactivatedSubstat && index === 3)}
+            disabled={!key}
             initialRollValues={initialRollValues}
             initialValue={initialValue}
             unit={unit}

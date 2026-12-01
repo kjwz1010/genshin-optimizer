@@ -54,6 +54,40 @@ describe('artifactReducer', () => {
     expect(artifact?.substats[1].key).toBe('critRate_')
   })
 
+  it('swaps substats on moveSubstat', () => {
+    const artifact = artifactReducer(baseArtifact, {
+      type: 'moveSubstat',
+      from: 0,
+      to: 1,
+    })
+
+    expect(artifact?.substats[0].key).toBe('critDMG_')
+    expect(artifact?.substats[1].key).toBe('critRate_')
+  })
+
+  it('does not let double-invoked reducers cancel each other out', () => {
+    // StrictMode invokes reducers twice with the same inputs; any in-place
+    // mutation of the input state makes swap-based actions no-ops.
+    const move = { type: 'moveSubstat' as const, from: 0, to: 1 }
+    const once = artifactReducer(baseArtifact, move)
+    const twice = artifactReducer(baseArtifact, move)
+    expect(twice?.substats.map((s) => s.key)).toEqual(
+      once?.substats.map((s) => s.key)
+    )
+
+    const swap = {
+      type: 'substat' as const,
+      index: 1,
+      substat: { key: 'critRate_', value: 4.7 },
+    }
+    const swapOnce = artifactReducer(baseArtifact, swap)
+    const swapTwice = artifactReducer(baseArtifact, swap)
+    expect(swapTwice?.substats.map((s) => s.key)).toEqual(
+      swapOnce?.substats.map((s) => s.key)
+    )
+    expect(baseArtifact.substats[0].key).toBe('critRate_')
+  })
+
   it('clears unactivated substats when editing active substats', () => {
     const artifact = artifactReducer(
       {

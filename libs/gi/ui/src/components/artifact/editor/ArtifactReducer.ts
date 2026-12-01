@@ -45,6 +45,18 @@ export function artifactReducer(
         ? undefined // don't assume totalRolls if it is undefined
         : state.totalRolls - upgradeRollCount(state.level),
   }
+  // React may invoke the reducer twice (StrictMode). Work on a copy so the
+  // in-place edits below can't leak between invocations, which would otherwise
+  // make swap-based actions (e.g. moveSubstat) cancel themselves out.
+  if (state) {
+    state = {
+      ...state,
+      substats: state.substats.map((substat) => ({ ...substat })),
+      unactivatedSubstats: state.unactivatedSubstats?.map((substat) => ({
+        ...substat,
+      })),
+    }
+  }
   const handle = () => {
     switch (action.type) {
       case 'reset':

@@ -303,7 +303,9 @@ export function ArtifactEditor({
           fixedSlotKey ??
           getDefaultSlotKey(newValue.setKey)
       }
-      if (newValue.rarity) newValue.level = artifact?.level ?? 0
+      if (newValue.rarity)
+        newValue.level =
+          artifact?.level ?? 4 * (newValue.rarity ?? artifact!.rarity)
       if (newValue.level)
         newValue.level = clamp(
           newValue.level,
@@ -455,14 +457,6 @@ export function ArtifactEditor({
       queue.callback = () => {}
     }
   }, [queue])
-
-  const handleChange = (
-    index: number,
-    substat: ISubstat,
-    isChecked: boolean
-  ) => {
-    setSubstat(index, substat, isChecked)
-  }
 
   const removeId = (artifactIdToEdit !== 'new' && artifactIdToEdit) || old?.id
   return (
@@ -940,12 +934,14 @@ export function ArtifactEditor({
                         artifact={cArtifact}
                         setSubstat={setSubstat}
                         setInitialSubstatValue={setInitialSubstatValue}
-                        onChange={handleChange}
                         active={activeSubstat === index}
                         onActivate={() => setActiveSubstat(index)}
-                        onMove={(from, to) =>
+                        onMove={(from, to) => {
                           artifactDispatch({ type: 'moveSubstat', from, to })
-                        }
+                          setActiveSubstat((active) =>
+                            active === from ? to : active === to ? from : active
+                          )
+                        }}
                       />
                     </Box>
                   ))}
