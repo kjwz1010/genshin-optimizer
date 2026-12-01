@@ -28,7 +28,7 @@ import type { IGO } from './exim'
 // 3. Update `currentDBVersion`
 // 4. Test on import, and also on version update
 
-export const currentDBVersion = 26
+export const currentDBVersion = 27
 
 export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
   const version = good.dbVersion ?? 0
@@ -219,6 +219,7 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
         teamCharIds,
         conditional: { resonance: {}, reaction: {} },
         dps: { rotation: [], roundTime: 20, duration: 120, rotationText: '' },
+        created: 0,
         lastEdit: 0,
       }
       const teamId = `team_${teamInd++}`
@@ -331,6 +332,20 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
         return true
       })
     }
+  })
+
+  // team list order: default to creation order so renaming a team no longer
+  // reorders the list. 'name' was the previous default.
+  migrateVersion(27, () => {
+    const displayTeam = good['display_team'] as
+      | { sortType?: string; ascending?: boolean }
+      | undefined
+    if (displayTeam?.sortType === 'name')
+      good['display_team'] = {
+        ...displayTeam,
+        sortType: 'created',
+        ascending: true,
+      }
   })
 
   good.dbVersion = currentDBVersion
@@ -531,6 +546,7 @@ export function migrate(storage: DBStorage) {
           teamCharIds,
           conditional: { resonance: {}, reaction: {} },
           dps: { rotation: [], roundTime: 20, duration: 120, rotationText: '' },
+          created: 0,
           lastEdit: 0,
         }
         storage.set(`team_${teamInd++}`, team)
@@ -637,6 +653,20 @@ export function migrate(storage: DBStorage) {
         })
       }
     }
+  })
+
+  // team list order: default to creation order so renaming a team no longer
+  // reorders the list. 'name' was the previous default.
+  migrateVersion(27, () => {
+    const displayTeam = storage.get('display_team') as
+      | { sortType?: string; ascending?: boolean }
+      | undefined
+    if (displayTeam?.sortType === 'name')
+      storage.set('display_team', {
+        ...displayTeam,
+        sortType: 'created',
+        ascending: true,
+      })
   })
 
   storage.setDBVersion(currentDBVersion)

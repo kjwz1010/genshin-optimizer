@@ -104,6 +104,67 @@ export const recommendedTeamDpsRules: Partial<
     },
     Q: {},
   },
+  // 桑多涅：E 棱晶谐振炮两发棱晶弹（第二发吃「解算」加成）；Q 轰炸×3 + 聚能光束。
+  // 星超导/星扩散条目由「辉映」状态条件驱动，默认不选，避免与本体伤害重复。
+  Sandrone: {
+    A: {
+      '1': [{ section: 'normal', key: '0', hits: 1 }],
+    },
+    Z: {
+      '1': [
+        { section: 'charged', key: 'sweepDmg', hits: 1 },
+        { section: 'charged', key: 'beamDmg', hits: 1 },
+      ],
+    },
+    E: {
+      '1': [
+        { section: 'skill', key: 'prismDmg1', hits: 1 },
+        { section: 'skill', key: 'prismDmg2', hits: 1 },
+      ],
+    },
+    Q: {
+      '1': [
+        { section: 'burst', key: 'bombardDmg', hits: 3 },
+        { section: 'burst', key: 'rayDmg', hits: 1 },
+      ],
+    },
+  },
+  // 尼可：E 火伤 + 护盾；Q 火伤 + 默观颂祷「奥迹造影」×4（每 3 秒至多一次，单次模式至多 4 次）。
+  Nicole: {
+    A: {
+      '1': [{ section: 'normal', key: '0', hits: 1 }],
+    },
+    Z: {
+      '1': [{ section: 'charged', key: 'dmg', hits: 1 }],
+    },
+    E: {
+      '1': [{ section: 'skill', key: 'skillDmg', hits: 1 }],
+    },
+    Q: {
+      '1': [
+        { section: 'burst', key: 'skillDmg', hits: 1 },
+        { section: 'nicole', key: 'burstArcaneProjectionDmg', hits: 4 },
+      ],
+    },
+  },
+  // 八重神子：E 杀生樱落雷（叁阶，C0 三株杀生樱的取值）；Q 爆发 + 天狐霆雷×3（摧毁三株杀生樱）。
+  YaeMiko: {
+    A: {
+      '1': [{ section: 'normal', key: '0', hits: 1 }],
+    },
+    Z: {
+      '1': [{ section: 'charged', key: 'dmg', hits: 1 }],
+    },
+    E: {
+      '1': [{ section: 'skill', key: 'dmg3', hits: 1 }],
+    },
+    Q: {
+      '1': [
+        { section: 'burst', key: 'dmg', hits: 1 },
+        { section: 'burst', key: 'tenkoDmg', hits: 3 },
+      ],
+    },
+  },
   Vodyanitsa: {
     A: {},
     Z: {},

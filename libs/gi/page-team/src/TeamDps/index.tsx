@@ -5,8 +5,9 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamDpsConfig } from '@genshin-optimizer/gi/db'
 import { defTeamDpsConfig } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { CharacterName, NodeFieldDisplayText } from '@genshin-optimizer/gi/ui'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { CharacterName, NodeFieldDisplayText } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import InsightsIcon from '@mui/icons-material/Insights'
 import {
@@ -14,20 +15,15 @@ import {
   Button,
   CardContent,
   CardHeader,
-  Divider,
-  Grid,
+  Chip,
   TextField,
   Typography,
+  useTheme,
 } from '@mui/material'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ActionRulesStore } from './actionRules'
 import { effectiveCharacterRules, parseActionToken } from './actionRules'
-
-const fmt = (n: number) =>
-  n >= 1000
-    ? n.toLocaleString(undefined, { maximumFractionDigits: 0 })
-    : n.toFixed(2)
 
 export default function TeamDps({
   teamId,
@@ -37,6 +33,24 @@ export default function TeamDps({
   teamData?: TeamData
 }) {
   const { t, i18n } = useTranslation('page_team')
+  const theme = useTheme()
+  const numberFormat = useMemo(
+    () =>
+      new Intl.NumberFormat(i18n.language, {
+        notation: 'compact',
+        maximumFractionDigits: 2,
+      }),
+    [i18n.language]
+  )
+  const percentFormat = useMemo(
+    () =>
+      new Intl.NumberFormat(i18n.language, {
+        style: 'percent',
+        maximumFractionDigits: 1,
+      }),
+    [i18n.language]
+  )
+  const fmt = (n: number) => (Number.isFinite(n) ? numberFormat.format(n) : '—')
   const database = useDatabase()
   const displayTool = useDataEntryBase(database.displayTool)
   const actionRulesStore = (displayTool.actionRules ?? {}) as ActionRulesStore
@@ -45,12 +59,6 @@ export default function TeamDps({
   const dps = team.dps ?? defTeamDpsConfig()
   const [parseText, setParseText] = useState(dps.rotationText ?? '')
   const [parseSkipped, setParseSkipped] = useState<string[]>([])
-
-  useEffect(() => {
-    setParseText(team.dps?.rotationText ?? '')
-    setParseSkipped([])
-    // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when switching teams
-  }, [teamId])
 
   const members = useMemo(
     () =>
@@ -185,45 +193,134 @@ export default function TeamDps({
     if (!key) continue
     perMemberMap.set(key, (perMemberMap.get(key) ?? 0) + stepDamage(step))
   }
-  const perMember = [...perMemberMap.entries()]
+  const perMember = [...perMemberMap.entries()].sort((a, b) => b[1] - a[1])
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 1 }}>
       <CardThemed>
         <CardHeader
-          avatar={<InsightsIcon fontSize="large" />}
+          avatar={<InsightsIcon fontSize="large" color="success" />}
           title={t('teamDps.title')}
           subheader={t('teamDps.notes')}
           slotProps={{ title: { variant: 'h6' } }}
         />
-        <Divider />
-        <CardContent sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <TextField
-            type="number"
-            size="small"
-            label={t('teamDps.roundTime')}
-            value={dps.roundTime}
-            sx={{ width: 160 }}
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-            onChange={(e) =>
-              updateDps((config) => {
-                config.roundTime = Math.max(1, Number(e.target.value) || 1)
-              })
-            }
-          />
-          <TextField
-            type="number"
-            size="small"
-            label={t('teamDps.duration')}
-            value={dps.duration}
-            sx={{ width: 160 }}
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-            onChange={(e) =>
-              updateDps((config) => {
-                config.duration = Math.max(1, Number(e.target.value) || 1)
-              })
-            }
-          />
+        <CardContent
+          sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              flexWrap: 'wrap',
+              columnGap: 5,
+              rowGap: 2,
+            }}
+          >
+            <Box>
+              <Typography variant="overline" color="textSecondary">
+                {t('teamDps.perRound')}
+              </Typography>
+              <Typography
+                variant="h4"
+                sx={{ fontWeight: 600, lineHeight: 1.2 }}
+              >
+                {fmt(perRound)}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="overline" color="textSecondary">
+                {t('teamDps.dps')}
+              </Typography>
+              <Typography
+                variant="h2"
+                color="success"
+                sx={{ fontWeight: 700, lineHeight: 1 }}
+              >
+                {fmt(dpsValue)}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="overline" color="textSecondary">
+                {t('teamDps.totalDamage', { seconds: duration })}
+              </Typography>
+              <Typography
+                variant="h4"
+                sx={{ fontWeight: 600, lineHeight: 1.2 }}
+              >
+                {fmt(totalDamage)}
+              </Typography>
+            </Box>
+          </Box>
+          {!!perMember.length && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+              <Typography variant="overline" color="textSecondary">
+                {t('teamDps.byCharacter')}
+              </Typography>
+              {perMember.map(([key, value]) => {
+                const pct = perRound > 0 ? value / perRound : 0
+                const ele = getCharEle(key)
+                return (
+                  <Box
+                    key={key}
+                    sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}
+                  >
+                    <Box
+                      sx={{
+                        width: { xs: 110, sm: 150 },
+                        flexShrink: 0,
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      <CharacterName characterKey={key} gender={gender} />
+                    </Box>
+                    <Box
+                      sx={{
+                        flexGrow: 1,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: 'rgba(255,255,255,0.07)',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: `${Math.min(100, Math.max(0, pct * 100))}%`,
+                          height: '100%',
+                          borderRadius: 4,
+                          backgroundColor: ele
+                            ? theme.palette[ele].main
+                            : 'primary.main',
+                        }}
+                      />
+                    </Box>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        width: 88,
+                        textAlign: 'right',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {fmt(value)}
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="textSecondary"
+                      sx={{
+                        width: 48,
+                        textAlign: 'right',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {percentFormat.format(pct)}
+                    </Typography>
+                  </Box>
+                )
+              })}
+            </Box>
+          )}
         </CardContent>
       </CardThemed>
 
@@ -233,8 +330,37 @@ export default function TeamDps({
           subheader={t('teamDps.parseHint')}
           slotProps={{ title: { variant: 'h6' } }}
         />
-        <Divider />
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <CardContent
+          sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
+        >
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+            <TextField
+              type="number"
+              size="small"
+              label={t('teamDps.roundTime')}
+              value={dps.roundTime}
+              sx={{ width: 160 }}
+              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              onChange={(e) =>
+                updateDps((config) => {
+                  config.roundTime = Math.max(1, Number(e.target.value) || 1)
+                })
+              }
+            />
+            <TextField
+              type="number"
+              size="small"
+              label={t('teamDps.duration')}
+              value={dps.duration}
+              sx={{ width: 160 }}
+              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              onChange={(e) =>
+                updateDps((config) => {
+                  config.duration = Math.max(1, Number(e.target.value) || 1)
+                })
+              }
+            />
+          </Box>
           <TextField
             multiline
             minRows={3}
@@ -249,14 +375,39 @@ export default function TeamDps({
               })
             }}
           />
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              alignItems: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
             <Button variant="contained" onClick={handleParseRotation}>
               {t('teamDps.parseBtn')}
             </Button>
             {!!parseSkipped.length && (
-              <Typography color="warning.main">
-                {t('teamDps.parseSkipped', { list: parseSkipped.join('、') })}
-              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Typography variant="body2" color="warning">
+                  {t('teamDps.parseSkippedLabel')}
+                </Typography>
+                {parseSkipped.map((item, idx) => (
+                  <Chip
+                    key={`${item}-${idx}`}
+                    size="small"
+                    color="warning"
+                    variant="outlined"
+                    label={item}
+                  />
+                ))}
+              </Box>
             )}
           </Box>
         </CardContent>
@@ -268,10 +419,9 @@ export default function TeamDps({
           subheader={t('teamDps.rotationHint')}
           slotProps={{ title: { variant: 'h6' } }}
         />
-        <Divider />
         <CardContent>
           {!dps.rotation.length && (
-            <Typography color="text.secondary">{t('teamDps.empty')}</Typography>
+            <Typography color="textSecondary">{t('teamDps.empty')}</Typography>
           )}
           {dps.rotation.map((step, index) => {
             const key = memberKey(step.teamCharId)
@@ -282,81 +432,53 @@ export default function TeamDps({
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 2,
-                  mb: 1,
+                  gap: 1.5,
+                  py: 0.75,
                   flexWrap: 'wrap',
+                  borderBottom:
+                    index < dps.rotation.length - 1
+                      ? '1px solid rgba(255,255,255,0.05)'
+                      : 'none',
                 }}
               >
+                <Typography
+                  variant="body2"
+                  color="textDisabled"
+                  sx={{
+                    width: 20,
+                    textAlign: 'right',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {index + 1}
+                </Typography>
                 {key && <CharacterName characterKey={key} gender={gender} />}
                 {node ? (
                   <NodeFieldDisplayText node={node} />
                 ) : (
-                  <Typography color="text.secondary">
+                  <Typography color="textSecondary">
                     {step.target?.length
                       ? t('teamDps.missingEntry')
                       : t('teamDps.emptyStep')}
                   </Typography>
                 )}
-                <Typography variant="body2" color="text.secondary">
-                  {t('actionBreakdown.hits', { hits: step.hits })}
-                </Typography>
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={t('actionBreakdown.hits', { hits: step.hits })}
+                />
                 <Box sx={{ flexGrow: 1 }} />
-                <Typography>
-                  <b>{fmt(stepDamage(step))}</b>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {fmt(stepDamage(step))}
                 </Typography>
               </Box>
             )
           })}
-        </CardContent>
-      </CardThemed>
-
-      <CardThemed>
-        <CardHeader
-          title={t('teamDps.result')}
-          slotProps={{ title: { variant: 'h6' } }}
-        />
-        <Divider />
-        <CardContent>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Typography color="text.secondary">
-                {t('teamDps.perRound')}
-              </Typography>
-              <Typography variant="h4">
-                <b>{fmt(perRound)}</b>
-              </Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Typography color="text.secondary">{t('teamDps.dps')}</Typography>
-              <Typography variant="h4" color="success.main">
-                <b>{fmt(dpsValue)}</b>
-              </Typography>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Typography color="text.secondary">
-                {t('teamDps.totalDamage', { seconds: duration })}
-              </Typography>
-              <Typography variant="h4">
-                <b>{fmt(totalDamage)}</b>
-              </Typography>
-            </Grid>
-          </Grid>
-          {!!perMember.length && (
-            <>
-              <Divider sx={{ my: 2 }} />
-              <Typography color="text.secondary" gutterBottom>
-                {t('teamDps.byCharacter')}
-              </Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                {perMember.map(([key, value]) => (
-                  <Box key={key} sx={{ display: 'flex', gap: 1 }}>
-                    <CharacterName characterKey={key} gender={gender} />
-                    <b>{fmt(value)}</b>
-                  </Box>
-                ))}
-              </Box>
-            </>
-          )}
         </CardContent>
       </CardThemed>
     </Box>

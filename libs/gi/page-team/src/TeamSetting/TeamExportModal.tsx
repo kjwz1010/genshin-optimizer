@@ -202,7 +202,7 @@ export default function TeamExportModal({
         <CardContent
           sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}
         >
-          <Button color="success" onClick={onExport}>
+          <Button variant="contained" onClick={onExport}>
             {t('exportModal.export')}
           </Button>
         </CardContent>

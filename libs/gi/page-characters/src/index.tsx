@@ -309,8 +309,8 @@ export default function PageCharacter() {
       </CardThemed>
       <Button
         fullWidth
+        variant="contained"
         onClick={() => setnewCharacter(true)}
-        color="info"
         startIcon={<AddIcon />}
       >
         {t('addNew')}

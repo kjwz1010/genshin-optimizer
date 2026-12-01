@@ -206,7 +206,12 @@ export default function PageTeams() {
       </CardThemed>
 
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <Button fullWidth onClick={onAdd} color="info" startIcon={<AddIcon />}>
+        <Button
+          fullWidth
+          variant="contained"
+          onClick={onAdd}
+          startIcon={<AddIcon />}
+        >
           {t('addTeamBtn')}
         </Button>
         <ModalWrapper open={showImport} onClose={onHideImport}>
@@ -227,6 +232,7 @@ export default function PageTeams() {
                 rows={4}
               />
               <Button
+                variant="contained"
                 startIcon={<UploadIcon />}
                 disabled={!data}
                 onClick={importData}
@@ -236,12 +242,7 @@ export default function PageTeams() {
             </CardContent>
           </CardThemed>
         </ModalWrapper>
-        <Button
-          fullWidth
-          onClick={onShowImport}
-          color="info"
-          startIcon={<UploadIcon />}
-        >
+        <Button fullWidth onClick={onShowImport} startIcon={<UploadIcon />}>
           {t('importTeamBtn')}
         </Button>
       </Box>

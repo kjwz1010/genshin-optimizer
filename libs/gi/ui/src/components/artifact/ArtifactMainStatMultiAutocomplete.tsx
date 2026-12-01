@@ -47,6 +47,7 @@ export function ArtifactMainStatMultiAutocomplete({
   )
   return (
     <GeneralAutocompleteMulti
+      size="small"
       options={options}
       valueKeys={mainStatKeys}
       onChange={setMainStatKeys}

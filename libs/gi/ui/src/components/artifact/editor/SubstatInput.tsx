@@ -1,10 +1,4 @@
-import {
-  CardThemed,
-  DropdownButton,
-  NumberInputLazy,
-  SqBadge,
-  TextButton,
-} from '@genshin-optimizer/common/ui'
+import { DropdownButton, NumberInputLazy } from '@genshin-optimizer/common/ui'
 import type { Unit } from '@genshin-optimizer/common/util'
 import { clamp, getUnitStr } from '@genshin-optimizer/common/util'
 import {
@@ -19,26 +13,27 @@ import {
   artDisplayValue,
   getSubstatSummedRolls,
   getSubstatValuesPercent,
-  sortedSubstatRolls,
 } from '@genshin-optimizer/gi/util'
+import DeleteOutlineOutlined from '@mui/icons-material/DeleteOutlineOutlined'
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp'
 import {
+  alpha,
   Box,
   Button,
-  ButtonGroup,
   FormControlLabel,
-  Grid,
+  IconButton,
   ListItemIcon,
   ListItemText,
   MenuItem,
   Slider,
   Typography,
+  useTheme,
 } from '@mui/material'
 import Checkbox from '@mui/material/Checkbox'
 import { useEffect, useMemo, useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
-import { PercentBadge } from '../../PercentBadge'
+import { useTranslation } from 'react-i18next'
 import { ArtifactStatWithUnit } from '../ArtifactStatKeyDisplay'
-import type { RollColorKey } from '../util'
 
 function isSubstatUnactivated(
   artifact: ICachedArtifact | undefined,
@@ -64,9 +59,15 @@ export function SubstatInput({
   setSubstat,
   setInitialSubstatValue,
   onChange,
+  active,
+  onActivate,
+  onMove,
 }: {
   index: number
   artifact: ICachedArtifact | undefined
+  active: boolean
+  onActivate: () => void
+  onMove?: (from: number, to: number) => void
   setSubstat: (
     index: number,
     substat: ISubstat,
@@ -81,7 +82,6 @@ export function SubstatInput({
     key = '',
     value = 0,
     rolls = [],
-    efficiency = 0,
     initialValue,
   } = getCorrectSubstats(artifact, index) ?? {}
   const isUnactivatedSubstat = isSubstatUnactivated(artifact, index)
@@ -100,11 +100,11 @@ export function SubstatInput({
     const maxRollNum = numUpgrades + high - 3
     allowedRolls = maxRollNum - rollNum
   }
+  const theme = useTheme()
   const rollData = artifact && key ? getSubstatValuesPercent(key, rarity) : []
   const rollOffset = 7 - rollData.length
 
-  if (!rollNum && key && value)
-    error = error || t('editor.substat.error.noCalc')
+  if (!rollNum && key) error = t('editor.substat.error.noCalc')
   if (allowedRolls < 0)
     error =
       error ||
@@ -177,59 +177,98 @@ export function SubstatInput({
   ])
 
   return (
-    <CardThemed bgt="light">
-      <Box sx={{ display: 'flex', height: '2.5em' }}>
-        <ButtonGroup size="small" sx={{ width: '100%', display: 'flex' }}>
-          <DropdownButton
-            startIcon={key ? <StatIcon statKey={key} /> : undefined}
-            title={
-              key ? (
-                <ArtifactStatWithUnit statKey={key} />
-              ) : (
-                t('editor.substat.substatFormat', { value: index + 1 })
-              )
-            }
-            disabled={!artifact}
-            color={key ? 'success' : 'primary'}
-            sx={{ whiteSpace: 'nowrap' }}
-          >
-            {key && (
+    <Box
+      onClick={onActivate}
+      sx={{
+        px: 1.5,
+        py: 1,
+        borderRadius: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0.5,
+        border: '1px solid var(--artifact-editor-border)',
+        bgcolor: active && key ? '#202F46' : 'var(--artifact-editor-panel)',
+        ...(error && {
+          bgcolor: '#33232C',
+          borderColor: '#784650',
+        }),
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          flexWrap: 'wrap',
+          '& .MuiButton-root': { minHeight: 40 },
+        }}
+      >
+        <DropdownButton
+          startIcon={key ? <StatIcon statKey={key} /> : undefined}
+          title={
+            key ? (
+              <ArtifactStatWithUnit statKey={key} />
+            ) : (
+              t('editor.substat.selectSub')
+            )
+          }
+          disabled={!artifact}
+          color="inherit"
+          sx={{
+            whiteSpace: 'nowrap',
+            ...(key && {
+              bgcolor: 'var(--artifact-editor-field)',
+              border: '1px solid var(--artifact-editor-border)',
+              '&:hover': { borderColor: 'var(--artifact-editor-accent)' },
+            }),
+            color: key
+              ? 'var(--artifact-editor-text)'
+              : 'var(--artifact-editor-muted)',
+            '& .MuiButton-startIcon': {
+              color:
+                key === 'hp' || key === 'hp_'
+                  ? '#91CF73'
+                  : 'var(--artifact-editor-muted)',
+            },
+          }}
+        >
+          {key && (
+            <MenuItem
+              onClick={() =>
+                setSubstat(index, { key: '', value: 0 }, isUnactivatedSubstat)
+              }
+            >
+              {t('editor.substat.noSubstat')}
+            </MenuItem>
+          )}
+          {allSubstatKeys
+            .filter((key) => mainStatKey !== key)
+            .map((k) => (
               <MenuItem
+                key={k}
+                selected={key === k}
+                disabled={key === k}
                 onClick={() =>
-                  setSubstat(index, { key: '', value: 0 }, isUnactivatedSubstat)
+                  setSubstat(index, { key: k, value: 0 }, isUnactivatedSubstat)
                 }
               >
-                {t('editor.substat.noSubstat')}
+                <ListItemIcon>
+                  <StatIcon statKey={k} />
+                </ListItemIcon>
+                <ListItemText>
+                  <ArtifactStatWithUnit statKey={k} />
+                </ListItemText>
               </MenuItem>
-            )}
-            {allSubstatKeys
-              .filter((key) => mainStatKey !== key)
-              .map((k) => (
-                <MenuItem
-                  key={k}
-                  selected={key === k}
-                  disabled={key === k}
-                  onClick={() =>
-                    setSubstat(
-                      index,
-                      { key: k, value: 0 },
-                      isUnactivatedSubstat
-                    )
-                  }
-                >
-                  <ListItemIcon>
-                    <StatIcon statKey={k} />
-                  </ListItemIcon>
-                  <ListItemText>
-                    <ArtifactStatWithUnit statKey={k} />
-                  </ListItemText>
-                </MenuItem>
-              ))}
-          </DropdownButton>
+            ))}
+        </DropdownButton>
+        {!!key && (
           <NumberInputLazy
+            size="small"
+            onKeyDownCapture={onActivate}
             sx={{
-              flexBasis: 30,
-              flexGrow: 1,
+              flexBasis: 88,
+              flexGrow: 0,
+              width: 88,
               padding: 0,
               div: {
                 width: '100%',
@@ -250,159 +289,152 @@ export function SubstatInput({
             error={!!error}
             slotProps={{
               htmlInput: {
-                sx: { textAlign: 'right' },
+                sx: { textAlign: 'center' },
               },
             }}
           />
-          {!!rollData.length && (
-            <TextButton>{t('editor.substat.nextRolls')}</TextButton>
-          )}
-          {rollData.map((v, i) => {
-            let newValue = artDisplayValue(accurateValue + v, unit)
-            newValue =
-              allStats.art.subRollCorrection[rarity]?.[key]?.[newValue] ??
-              newValue
-            return (
-              <Button
-                key={i}
-                color={`roll${clamp(rollOffset + i, 1, 6)}` as any}
-                disabled={
-                  (value && !rollNum) ||
-                  allowedRolls <= 0 ||
-                  (isUnactivatedSubstat && rollNum > 0 && index === 3)
-                }
-                onClick={() =>
-                  setSubstat(
-                    index,
-                    { key, value: Number.parseFloat(newValue) },
-                    isUnactivatedSubstat
-                  )
-                }
-              >
-                {newValue}
-              </Button>
-            )
-          })}
-        </ButtonGroup>
-      </Box>
-      <Box
-        sx={{
-          px: 2,
-        }}
-      >
-        <SliderWrapper
-          value={value}
-          marks={marks}
-          setValue={(v) =>
-            setSubstat(
-              index,
-              { key, value: (v as number) ?? 0 },
-              isUnactivatedSubstat
-            )
-          }
-          disabled={!key || (isUnactivatedSubstat && index === 3)}
-          initialRollValues={initialRollValues}
-          initialValue={initialValue}
-          unit={unit}
-          setInitialValue={(v) => setInitialSubstatValue(index, v)}
-        />
-      </Box>
-      <Box sx={{ px: 1, pb: 1 }}>
-        {error ? (
-          <SqBadge color="error">{t('ui:error')}</SqBadge>
-        ) : (
-          <Grid container>
-            <Grid>
-              <SqBadge
-                color={
-                  rollNum === 0
-                    ? 'secondary'
-                    : (`roll${clamp(rollNum, 1, 6)}` as RollColorKey)
-                }
-              >
-                {rollNum
-                  ? t('editor.substat.RollCount', { count: rollNum })
-                  : t('editor.substat.noRoll')}
-              </SqBadge>
-            </Grid>
-            <Grid>
-              {!!rolls.length &&
-                sortedSubstatRolls(rolls, initialValue !== undefined).map(
-                  (val, i) => (
-                    <Typography
-                      component="span"
-                      key={`${i}.${val}`}
-                      color={`roll${clamp(
-                        rollOffset + rollData.indexOf(val),
-                        1,
-                        6
-                      )}`}
-                      sx={{ ml: 1 }}
-                    >
-                      {artDisplayValue(val, unit)}
-                    </Typography>
-                  )
-                )}
-            </Grid>
-            <Grid
-              sx={{
-                flexGrow: 1,
-              }}
+        )}
+        {active && !!rollData.length && (
+          <>
+            <Typography
+              variant="body2"
+              color="var(--artifact-editor-muted)"
+              sx={{ ml: 0.5 }}
             >
-              {index === 3 ? (
-                <FormControlLabel
-                  label={t('editor.unactivated')}
-                  control={
-                    <Checkbox
-                      checked={isUnactivatedSubstat}
-                      onChange={(e) =>
-                        onChange(
-                          index,
-                          { key: key, value: value },
-                          e.target.checked
-                        )
-                      }
-                      sx={{ padding: 0 }}
-                      disabled={!artifact || level > 0}
-                    />
+              {t('editor.substat.nextRolls')}
+            </Typography>
+            {rollData.map((v, i) => {
+              let newValue = artDisplayValue(accurateValue + v, unit)
+              newValue =
+                allStats.art.subRollCorrection[rarity]?.[key]?.[newValue] ??
+                newValue
+              const rollColor =
+                `roll${clamp(rollOffset + i, 1, 6)}` as keyof typeof theme.palette
+              const rollPalette = theme.palette[rollColor] as
+                | { main?: string; light?: string }
+                | undefined
+              const rollMain = rollPalette?.main ?? '#A7B4C8'
+              const rollText = rollPalette?.light ?? rollMain
+              return (
+                <Button
+                  key={i}
+                  size="small"
+                  color="inherit"
+                  sx={{
+                    minWidth: 44,
+                    color: rollText,
+                    bgcolor: '#2B3950',
+                    border: '1px solid transparent',
+                    '&:hover': { borderColor: rollText, bgcolor: '#32455F' },
+                    '&.Mui-disabled': {
+                      color: alpha(rollMain, 0.4),
+                      borderColor: alpha(rollMain, 0.2),
+                      backgroundColor: 'rgba(255,255,255,0.02)',
+                    },
+                  }}
+                  disabled={
+                    (value && !rollNum) ||
+                    allowedRolls <= 0 ||
+                    (isUnactivatedSubstat && rollNum > 0 && index === 3)
                   }
-                  sx={{ ml: 1 }}
-                />
-              ) : (
-                ''
-              )}
-            </Grid>
-            <Grid
-              size="auto"
-              sx={{
-                flexShrink: 1,
+                  onClick={() =>
+                    setSubstat(
+                      index,
+                      { key, value: Number.parseFloat(newValue) },
+                      isUnactivatedSubstat
+                    )
+                  }
+                >
+                  {newValue}
+                </Button>
+              )
+            })}
+          </>
+        )}
+        <Box sx={{ flexGrow: 1 }} />
+        {!!key && !active && (
+          <>
+            <IconButton
+              size="small"
+              sx={{ color: 'var(--artifact-editor-muted)' }}
+              disabled={!onMove || index === 0}
+              onClick={(e) => {
+                e.stopPropagation()
+                onMove?.(index, index - 1)
               }}
             >
-              <Typography>
-                <Trans
-                  t={t}
-                  i18nKey="editor.substat.eff"
-                  color="text.secondary"
-                >
-                  {'Efficiency: '}
-                  <PercentBadge
-                    valid={true}
-                    max={rollNum}
-                    value={
-                      efficiency
-                        ? efficiency
-                        : (t('editor.substat.noStat') as string)
-                    }
-                  />
-                </Trans>
-              </Typography>
-            </Grid>
-          </Grid>
+              <KeyboardArrowUp />
+            </IconButton>
+            <IconButton
+              size="small"
+              sx={{ color: 'var(--artifact-editor-muted)' }}
+              disabled={!onMove || index === 3}
+              onClick={(e) => {
+                e.stopPropagation()
+                onMove?.(index, index + 1)
+              }}
+            >
+              <KeyboardArrowDown />
+            </IconButton>
+            <IconButton
+              size="small"
+              sx={{ color: 'text.secondary' }}
+              onClick={(e) => {
+                e.stopPropagation()
+                setSubstat(index, { key: '', value: 0 }, isUnactivatedSubstat)
+              }}
+            >
+              <DeleteOutlineOutlined />
+            </IconButton>
+          </>
+        )}
+        {index === 3 && !!key && !active && (
+          <FormControlLabel
+            onClick={(e) => e.stopPropagation()}
+            label={t('editor.unactivated')}
+            sx={{ m: 0, gap: 0.5, color: 'var(--artifact-editor-muted)' }}
+            control={
+              <Checkbox
+                size="small"
+                checked={isUnactivatedSubstat}
+                onChange={(e) =>
+                  onChange(index, { key, value }, e.target.checked)
+                }
+                disabled={level > 0}
+              />
+            }
+          />
         )}
       </Box>
-    </CardThemed>
+      {!!error && (
+        <Typography variant="caption" color="var(--artifact-editor-error)">
+          {error}
+        </Typography>
+      )}
+      {active && !!key && (
+        <Box>
+          <SliderWrapper
+            value={value}
+            marks={marks}
+            setValue={(v) =>
+              setSubstat(
+                index,
+                { key, value: (v as number) ?? 0 },
+                isUnactivatedSubstat
+              )
+            }
+            disabled={!key || (isUnactivatedSubstat && index === 3)}
+            initialRollValues={initialRollValues}
+            initialValue={initialValue}
+            unit={unit}
+            setInitialValue={(v) => setInitialSubstatValue(index, v)}
+          />
+        </Box>
+      )}
+    </Box>
   )
 }
+
 function SliderWrapper({
   value,
   setValue,
@@ -431,6 +463,13 @@ function SliderWrapper({
         value={innerValue}
         step={null}
         disabled={disabled}
+        sx={{
+          '&:not(.Mui-disabled)': { color: 'var(--artifact-editor-accent)' },
+          '& .MuiSlider-rail': { bgcolor: '#536580', opacity: 1 },
+          '& .MuiSlider-mark': { display: 'none' },
+          '& .MuiSlider-markLabel': { display: 'none' },
+          '& .MuiSlider-track': { border: 'none' },
+        }}
         marks={marks}
         min={0}
         max={max}

@@ -3,6 +3,7 @@ import {
   CardThemed,
   DropdownButton,
   ImgIcon,
+  InfoTooltip,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
 import {
@@ -51,10 +52,10 @@ import {
   Alert,
   Box,
   Button,
-  ButtonGroup,
   CardContent,
   CardHeader,
   CircularProgress,
+  Divider,
   Grid,
   IconButton,
   LinearProgress,
@@ -66,6 +67,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material'
 import type { ChangeEvent, ReactNode } from 'react'
 import {
   Suspense,
@@ -79,6 +81,7 @@ import {
 import { Trans, useTranslation } from 'react-i18next'
 import { CustomNumberTextField } from '../../CustomNumberTextField'
 import { LocationAutocomplete } from '../../character'
+import { PercentBadge } from '../../PercentBadge'
 import { ArtifactCardObj } from '../ArtifactCard'
 import { ArtifactRarityDropdown } from '../ArtifactRarityDropdown'
 import { ArtifactSetAutocomplete } from '../ArtifactSetAutocomplete'
@@ -90,7 +93,6 @@ import {
 import { ArtifactSetSlotName } from '../ArtifactTrans'
 import { artifactReducer } from './ArtifactReducer'
 import { textsFromImage } from './ScanningUtil'
-import { SubstatEfficiencyDisplayCard } from './SubstatEfficiencyDisplayCard'
 import { SubstatInput } from './SubstatInput'
 import { UploadExplainationModal } from './UploadExplainationModal'
 
@@ -101,6 +103,65 @@ const InputInvis = styled('input')({
 })
 
 const LineBreak = styled('br')()
+
+const editorStyles: SxProps<Theme> = {
+  '--artifact-editor-panel': '#1E293B',
+  '--artifact-editor-field': '#172235',
+  '--artifact-editor-border': '#344259',
+  '--artifact-editor-text': '#E8EDF5',
+  '--artifact-editor-muted': '#A7B4C8',
+  '--artifact-editor-accent': '#7DB7FF',
+  '--artifact-editor-error': '#FF9B94',
+  bgcolor: '#151E2E',
+  color: 'var(--artifact-editor-text)',
+  borderColor: 'var(--artifact-editor-border)',
+  '& .MuiTypography-colorTextSecondary, & .MuiFormLabel-root:not(.Mui-focused):not(.Mui-disabled)':
+    { color: 'var(--artifact-editor-muted)' },
+  '& .MuiInputBase-root': {
+    bgcolor: 'var(--artifact-editor-field)',
+  },
+  '& .MuiOutlinedInput-root:not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
+    borderColor: 'var(--artifact-editor-border)',
+  },
+  '& .MuiOutlinedInput-root.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline':
+    { borderColor: 'var(--artifact-editor-accent)' },
+  '& .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline': {
+    borderColor: 'var(--artifact-editor-error)',
+  },
+  '& .MuiButtonBase-root.Mui-focusVisible': {
+    outline: '2px solid var(--artifact-editor-accent)',
+    outlineOffset: -2,
+  },
+  '& .MuiButton-textPrimary:not(.Mui-disabled), & .MuiButton-outlinedPrimary:not(.Mui-disabled)':
+    { color: 'var(--artifact-editor-accent)' },
+}
+
+const panelStyles: SxProps<Theme> = {
+  p: { xs: 1.25, sm: 1.75 },
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 1.25,
+  bgcolor: 'var(--artifact-editor-panel)',
+  borderColor: 'var(--artifact-editor-border)',
+}
+
+const fieldStyles = {
+  bgcolor: 'var(--artifact-editor-field)',
+  border: '1px solid var(--artifact-editor-border)',
+  '&:hover:not(.Mui-disabled)': {
+    borderColor: 'var(--artifact-editor-accent)',
+  },
+} satisfies SxProps<Theme>
+
+const primaryActionStyles: SxProps<Theme> = {
+  minWidth: 140,
+  minHeight: 40,
+  bgcolor: '#2563C8',
+  color: '#fff',
+  '&:hover': { bgcolor: '#2159B5' },
+  '&.Mui-disabled': { bgcolor: '#2B374A', color: '#A7B4C8' },
+}
 
 function getDefaultSlotKey(
   artifactSet?: ArtifactSetKey
@@ -137,6 +198,8 @@ export function ArtifactEditor({
   const database = useDatabase()
 
   const [show, setShow] = useState(false)
+  const [activeSubstat, setActiveSubstat] = useState(0)
+  useEffect(() => setActiveSubstat(0), [artifactIdToEdit, show])
 
   const [artifact, artifactDispatch] = useReducer(artifactReducer, undefined)
 
@@ -403,13 +466,19 @@ export function ArtifactEditor({
 
   const removeId = (artifactIdToEdit !== 'new' && artifactIdToEdit) || old?.id
   return (
-    <ModalWrapper open={show} onClose={onClose} data-testid="artifact-editor">
-      <CardThemed>
+    <ModalWrapper
+      open={show}
+      onClose={onClose}
+      data-testid="artifact-editor"
+      containerProps={{ maxWidth: 'xl', sx: { py: 1 } }}
+    >
+      <CardThemed sx={editorStyles}>
         <UploadExplainationModal
           modalShow={modalShow}
           hide={() => setModalShow(false)}
         />
         <CardHeader
+          sx={{ px: { xs: 1.5, sm: 2.5 }, pt: 2, pb: 1.5 }}
           title={
             <Trans t={t} i18nKey="editor.title">
               Artifact Editor
@@ -421,352 +490,468 @@ export function ArtifactEditor({
             </IconButton>
           }
         />
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Grid container spacing={1} columns={{ xs: 1, md: 2 }}>
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.5,
+            px: { xs: 1, sm: 2 },
+            pt: 0.5,
+            '&:last-child': { pb: 1.5 },
+          }}
+        >
+          <Grid container spacing={1.5} columns={{ xs: 1, md: 2 }}>
             {/* Left column */}
-            <Grid
-              size={1}
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 1,
-              }}
-            >
-              {/* set & rarity */}
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                {/* Artifact Set */}
-                <ArtifactSetAutocomplete
-                  disabled={disableSet}
-                  size="small"
-                  artSetKey={artifact?.setKey ?? ''}
-                  setArtSetKey={updateSetKey}
-                  sx={{ flexGrow: 1 }}
-                  label={artifact?.setKey ? '' : t('editor.unknownSetName')}
-                  getOptionDisabled={({ key }) => setACDisable(key)}
-                />
-                {/* rarity dropdown */}
-                <ArtifactRarityDropdown
-                  rarity={artifact ? rarity : undefined}
-                  onChange={(r) => update({ rarity: r })}
-                  filter={(r) => !!artStat?.rarities?.includes?.(r)}
-                  disabled={!artStat}
-                />
-              </Box>
-
-              {/* level */}
-              <Box
-                component="div"
-                sx={{
-                  display: 'flex',
-                }}
-              >
-                <CustomNumberTextField
-                  id="filled-basic"
-                  label={t('editor.level')}
-                  variant="filled"
-                  sx={{ flexShrink: 1, flexGrow: 1, mr: 1, my: 0 }}
-                  margin="dense"
-                  size="small"
-                  value={level}
-                  disabled={!artStat}
-                  placeholder={`0~${rarity * 4}`}
-                  onChange={(l) => update({ level: l })}
-                />
-                <ButtonGroup>
-                  <Button
-                    onClick={() => update({ level: level - 1 })}
-                    disabled={!artStat || level === 0}
-                  >
-                    -
-                  </Button>
-                  {rarity
-                    ? [...Array(rarity + 1).keys()]
-                        .map((i) => 4 * i)
-                        .map((i) => (
-                          <Button
-                            key={i}
-                            onClick={() => update({ level: i })}
-                            disabled={!artStat || level === i}
-                          >
-                            {i}
-                          </Button>
-                        ))
-                    : null}
-                  <Button
-                    onClick={() => update({ level: level + 1 })}
-                    disabled={!artStat || level === rarity * 4}
-                  >
-                    +
-                  </Button>
-                </ButtonGroup>
-              </Box>
-
-              {/* slot */}
-              <Box
-                component="div"
-                sx={{
-                  display: 'flex',
-                }}
-              >
-                <ArtifactSlotDropdown
-                  disabled={
-                    disableEditSlot ||
-                    !artStat ||
-                    artifact?.setKey?.startsWith('Prayer')
-                  }
-                  slotKey={slotKey}
-                  onChange={(slotKey) =>
-                    update({ slotKey: slotKey ? slotKey : undefined })
-                  }
-                />
-                <CardThemed bgt="light" sx={{ p: 1, ml: 1, flexGrow: 1 }}>
-                  <Suspense fallback={<Skeleton width="60%" />}>
-                    <Typography
-                      sx={{
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {artifact ? (
-                        <span>
-                          <ImgIcon
-                            size={2}
-                            src={artifactAsset(
-                              artifact.setKey,
-                              artifact.slotKey
-                            )}
-                          />
-                          <ArtifactSetSlotName
-                            setKey={artifact.setKey}
-                            slotKey={artifact.slotKey}
-                          />
-                        </span>
-                      ) : (
-                        t('editor.unknownPieceName')
-                      )}
-                    </Typography>
-                  </Suspense>
-                </CardThemed>
-              </Box>
-
-              {/* main stat */}
-              <Box
-                component="div"
-                data-testid="main-stat"
-                sx={{
-                  display: 'flex',
-                  gap: 1,
-                }}
-              >
-                <DropdownButton
-                  startIcon={
-                    artifact?.mainStatKey ? (
-                      <StatIcon statKey={artifact.mainStatKey} />
-                    ) : undefined
-                  }
-                  title={
-                    <b>
-                      {artifact ? (
-                        <ArtifactStatWithUnit statKey={artifact.mainStatKey} />
-                      ) : (
-                        t('mainStat')
-                      )}
-                    </b>
-                  }
-                  disabled={!artStat}
-                  color={color}
-                >
-                  {artSlotMainKeys[slotKey].map((mainStatK) => (
-                    <MenuItem
-                      key={mainStatK}
-                      selected={artifact?.mainStatKey === mainStatK}
-                      disabled={artifact?.mainStatKey === mainStatK}
-                      onClick={() => update({ mainStatKey: mainStatK })}
-                    >
-                      <ArtifactColoredIconStatWithUnit statKey={mainStatK} />
-                    </MenuItem>
-                  ))}
-                </DropdownButton>
-                <CardThemed bgt="light" sx={{ p: 1, flexGrow: 1 }}>
-                  <Typography
+            <Grid size={1}>
+              <CardThemed sx={panelStyles}>
+                {/* set & rarity */}
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  {/* Artifact Set */}
+                  <ArtifactSetAutocomplete
+                    disabled={disableSet}
+                    size="small"
+                    artSetKey={artifact?.setKey ?? ''}
+                    setArtSetKey={updateSetKey}
+                    sx={{ flexGrow: 1, minWidth: 0 }}
+                    label={artifact?.setKey ? '' : t('editor.unknownSetName')}
+                    getOptionDisabled={({ key }) => setACDisable(key)}
+                  />
+                  {/* rarity dropdown */}
+                  <ArtifactRarityDropdown
+                    rarity={artifact ? rarity : undefined}
+                    onChange={(r) => update({ rarity: r })}
+                    filter={(r) => !!artStat?.rarities?.includes?.(r)}
+                    disabled={!artStat}
                     sx={{
-                      color: 'text.secondary',
+                      ...fieldStyles,
+                      flexShrink: 0,
+                      '&.MuiButton-root:not(.Mui-disabled)': {
+                        color: 'var(--artifact-editor-muted)',
+                      },
+                    }}
+                  />
+                </Box>
+
+                {/* level */}
+                <Box
+                  component="div"
+                  sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}
+                >
+                  <CustomNumberTextField
+                    id="filled-basic"
+                    label={t('editor.level')}
+                    variant="outlined"
+                    sx={{ flex: '1 1 76px', minWidth: 0, my: 0 }}
+                    margin="dense"
+                    size="small"
+                    value={level}
+                    disabled={!artStat}
+                    placeholder={`0~${rarity * 4}`}
+                    onChange={(l) => update({ level: l })}
+                  />
+                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                    {rarity
+                      ? [...Array(rarity + 1).keys()]
+                          .map((i) => 4 * i)
+                          .map((i) => (
+                            <Button
+                              key={i}
+                              sx={{
+                                ...fieldStyles,
+                                px: 0.75,
+                                minWidth: { xs: 32, sm: 38 },
+                                ...(level === i && {
+                                  bgcolor: '#2B405E',
+                                  borderColor: '#6285B0',
+                                  '&.MuiButton-root:not(.Mui-disabled)': {
+                                    color: 'var(--artifact-editor-text)',
+                                  },
+                                }),
+                              }}
+                              aria-pressed={level === i}
+                              onClick={() => update({ level: i })}
+                              disabled={!artStat}
+                            >
+                              {i}
+                            </Button>
+                          ))
+                      : null}
+                  </Box>
+                </Box>
+
+                {/* slot */}
+                <Box
+                  component="div"
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
+                  <ArtifactSlotDropdown
+                    sx={{
+                      ...fieldStyles,
+                      flexShrink: 0,
+                      '&.MuiButton-root:not(.Mui-disabled)': {
+                        color: 'var(--artifact-editor-text)',
+                      },
+                      '& .MuiButton-startIcon': { color: '#91CF73' },
+                    }}
+                    disabled={
+                      disableEditSlot ||
+                      !artStat ||
+                      artifact?.setKey?.startsWith('Prayer')
+                    }
+                    slotKey={slotKey}
+                    onChange={(slotKey) =>
+                      update({ slotKey: slotKey ? slotKey : undefined })
+                    }
+                  />
+                  <Box
+                    sx={{
+                      p: 1,
+                      ml: 1,
+                      flexGrow: 1,
+                      borderRadius: 1,
+                      ...fieldStyles,
                     }}
                   >
-                    {artifact
-                      ? getMainStatDisplayStr(
-                          artifact.mainStatKey,
-                          rarity,
-                          level
-                        )
-                      : t('mainStat')}
-                  </Typography>
-                </CardThemed>
-                <Button
-                  disabled={!artifact}
-                  onClick={() => update({ lock: !artifact?.lock })}
-                  color={artifact?.lock ? 'success' : 'primary'}
-                >
-                  {artifact?.lock ? <LockIcon /> : <LockOpenIcon />}
-                </Button>
-              </Box>
-              <LocationAutocomplete
-                location={artifact?.location ?? ''}
-                setLocation={(location) => update({ location })}
-                autoCompleteProps={{ disabled: !artifact }}
-              />
-
-              {/* Current/Max Substats Efficiency */}
-              <SubstatEfficiencyDisplayCard
-                valid={isValid}
-                efficiency={currentEfficiency}
-                t={t}
-              />
-              {currentEfficiency !== maxEfficiency && (
-                <SubstatEfficiencyDisplayCard
-                  max
-                  valid={isValid}
-                  efficiency={maxEfficiency}
-                  t={t}
-                />
-              )}
-              {/* Image OCR */}
-              {allowUpload && (
-                <CardThemed bgt="light">
-                  <CardContent
-                    sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
-                  >
-                    {/* TODO: artifactDispatch not overwrite */}
-                    <Suspense fallback={<Skeleton width="100%" height="100" />}>
-                      <Grid
-                        container
-                        spacing={1}
+                    <Suspense fallback={<Skeleton width="60%" />}>
+                      <Typography
                         sx={{
-                          alignItems: 'center',
+                          color: 'var(--artifact-editor-text)',
                         }}
                       >
-                        <Grid
-                          sx={{
-                            flexGrow: 1,
-                          }}
-                        >
-                          <label htmlFor="contained-button-file">
-                            <InputInvis
-                              accept="image/*"
-                              id="contained-button-file"
-                              multiple
-                              type="file"
-                              onChange={onUpload}
+                        {artifact ? (
+                          <span>
+                            <ImgIcon
+                              size={2}
+                              src={artifactAsset(
+                                artifact.setKey,
+                                artifact.slotKey
+                              )}
                             />
-                            <Button
-                              component="span"
-                              nativeButton={false}
-                              startIcon={<PhotoCamera />}
-                            >
-                              {t('editor.uploadBtn')}
-                            </Button>
-                            {/* https://github.com/frzyc/genshin-optimizer/pull/2597 */}
-                            <LineBreak />
-                          </label>
-                        </Grid>
-                        {shouldShowDevComponents && debugImgs && (
-                          <Grid>
-                            <DebugModal imgs={debugImgs} />
-                          </Grid>
+                            <ArtifactSetSlotName
+                              setKey={artifact.setKey}
+                              slotKey={artifact.slotKey}
+                            />
+                          </span>
+                        ) : (
+                          t('editor.unknownPieceName')
                         )}
-                        <Grid>
-                          <Button
-                            color="info"
-                            sx={{ px: 2, minWidth: 0 }}
-                            onClick={() => setModalShow(true)}
-                          >
-                            <HelpIcon />
-                          </Button>
-                        </Grid>
-                      </Grid>
+                      </Typography>
+                    </Suspense>
+                  </Box>
+                </Box>
 
-                      {imageURL && (
-                        <Box
+                {/* main stat */}
+                <Box
+                  component="div"
+                  data-testid="main-stat"
+                  sx={{
+                    display: 'flex',
+                    gap: 1,
+                  }}
+                >
+                  <DropdownButton
+                    startIcon={
+                      artifact?.mainStatKey ? (
+                        <StatIcon statKey={artifact.mainStatKey} />
+                      ) : undefined
+                    }
+                    title={
+                      <b>
+                        {artifact ? (
+                          <ArtifactStatWithUnit
+                            statKey={artifact.mainStatKey}
+                          />
+                        ) : (
+                          t('mainStat')
+                        )}
+                      </b>
+                    }
+                    disabled={!artStat}
+                    color={color}
+                    sx={{
+                      ...fieldStyles,
+                      flexShrink: 0,
+                      '&.MuiButton-root:not(.Mui-disabled)': {
+                        color: 'var(--artifact-editor-text)',
+                      },
+                      '& .MuiButton-startIcon': {
+                        color: element ? `${element}.light` : '#91CF73',
+                      },
+                    }}
+                  >
+                    {artSlotMainKeys[slotKey].map((mainStatK) => (
+                      <MenuItem
+                        key={mainStatK}
+                        selected={artifact?.mainStatKey === mainStatK}
+                        disabled={artifact?.mainStatKey === mainStatK}
+                        onClick={() => update({ mainStatKey: mainStatK })}
+                      >
+                        <ArtifactColoredIconStatWithUnit statKey={mainStatK} />
+                      </MenuItem>
+                    ))}
+                  </DropdownButton>
+                  <Box
+                    sx={{
+                      p: 1,
+                      flexGrow: 1,
+                      borderRadius: 1,
+                      ...fieldStyles,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: 'var(--artifact-editor-text)',
+                      }}
+                    >
+                      {artifact
+                        ? getMainStatDisplayStr(
+                            artifact.mainStatKey,
+                            rarity,
+                            level
+                          )
+                        : t('mainStat')}
+                    </Typography>
+                  </Box>
+                  <Button
+                    disabled={!artifact}
+                    onClick={() => update({ lock: !artifact?.lock })}
+                    color={artifact?.lock ? 'success' : 'primary'}
+                    sx={{ ...fieldStyles, minWidth: 44 }}
+                  >
+                    {artifact?.lock ? <LockIcon /> : <LockOpenIcon />}
+                  </Button>
+                </Box>
+                <LocationAutocomplete
+                  location={artifact?.location ?? ''}
+                  setLocation={(location) => update({ location })}
+                  autoCompleteProps={{ disabled: !artifact }}
+                />
+
+                {/* Current/Max Substats Efficiency */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    flexWrap: 'wrap',
+                    px: 1.5,
+                    py: 1,
+                    borderRadius: 1,
+                    border: '1px solid var(--artifact-editor-border)',
+                    bgcolor: 'var(--artifact-editor-field)',
+                  }}
+                >
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {t('editor.scoreOverview')}
+                  </Typography>
+                  <InfoTooltip
+                    title={
+                      <span>
+                        <Typography variant="h6">
+                          {t('editor.curSubEff')}
+                        </Typography>
+                        <Typography>
+                          <Trans t={t} i18nKey="editor.curSubEffDesc" />
+                        </Typography>
+                      </span>
+                    }
+                  />
+                  <Box sx={{ flexGrow: 1 }} />
+                  <Typography
+                    variant="body2"
+                    color="var(--artifact-editor-muted)"
+                  >
+                    {t('editor.curSubEff')}:{' '}
+                    {cArtifact && isValid ? (
+                      <PercentBadge valid max={9} value={currentEfficiency} />
+                    ) : (
+                      '—'
+                    )}
+                  </Typography>
+                  <Divider orientation="vertical" flexItem />
+                  <Typography
+                    variant="body2"
+                    color="var(--artifact-editor-muted)"
+                  >
+                    {t('editor.maxSubEff')}:{' '}
+                    {cArtifact && isValid ? (
+                      <PercentBadge valid max={9} value={maxEfficiency} />
+                    ) : (
+                      '—'
+                    )}
+                  </Typography>
+                  {!isValid && (
+                    <Typography
+                      variant="body2"
+                      color="var(--artifact-editor-muted)"
+                    >
+                      {t('editor.fixToCalc')}
+                    </Typography>
+                  )}
+                </Box>
+                {/* Image OCR */}
+                {allowUpload && (
+                  <CardThemed
+                    sx={{
+                      bgcolor: 'var(--artifact-editor-field)',
+                      borderColor: 'var(--artifact-editor-border)',
+                    }}
+                  >
+                    <CardContent
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 1,
+                        p: 1,
+                        '&:last-child': { pb: 1 },
+                      }}
+                    >
+                      {/* TODO: artifactDispatch not overwrite */}
+                      <Suspense
+                        fallback={<Skeleton width="100%" height="100" />}
+                      >
+                        <Grid
+                          container
+                          spacing={1}
                           sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
+                            alignItems: 'center',
                           }}
                         >
-                          <Box
-                            component="img"
-                            src={imageURL}
-                            alt={fileName || t('editor.screenshotAlt')}
+                          <Grid
                             sx={{
-                              width: '100%',
-                              maxWidth: 350,
-                              height: 'auto',
+                              flexGrow: 1,
                             }}
-                          />
-                        </Box>
-                      )}
-                      {!!queueTotal && (
-                        <LinearProgress
-                          variant="buffer"
-                          value={(100 * processedNum) / queueTotal}
-                          valueBuffer={
-                            (100 * (processedNum + scanningNum)) / queueTotal
-                          }
-                        />
-                      )}
-                      {!!queueTotal && (
-                        <CardThemed sx={{ pl: 2 }}>
+                          >
+                            <label htmlFor="contained-button-file">
+                              <InputInvis
+                                accept="image/*"
+                                id="contained-button-file"
+                                multiple
+                                type="file"
+                                onChange={onUpload}
+                              />
+                              <Button
+                                component="span"
+                                nativeButton={false}
+                                startIcon={<PhotoCamera />}
+                              >
+                                {t('editor.uploadBtn')}
+                              </Button>
+                              {/* https://github.com/frzyc/genshin-optimizer/pull/2597 */}
+                              <LineBreak />
+                            </label>
+                          </Grid>
+                          {shouldShowDevComponents && debugImgs && (
+                            <Grid>
+                              <DebugModal imgs={debugImgs} />
+                            </Grid>
+                          )}
+                          <Grid>
+                            <Button
+                              color="primary"
+                              sx={{ px: 2, minWidth: 0 }}
+                              onClick={() => setModalShow(true)}
+                            >
+                              <HelpIcon />
+                            </Button>
+                          </Grid>
+                        </Grid>
+
+                        {imageURL && (
                           <Box
                             sx={{
                               display: 'flex',
-                              alignItems: 'center',
+                              justifyContent: 'center',
                             }}
                           >
-                            {!!scanningNum && <CircularProgress size="1em" />}
-                            <Typography sx={{ flexGrow: 1, ml: 1 }}>
-                              <span>
-                                {t('editor.screenshotsInQueue')}
-                                <b>{queueTotal}</b>
-                                {/* {process.env.NODE_ENV === "development" && ` (Debug: Processed ${processed.length}/${maxProcessedCount}, Processing: ${outstanding.filter(entry => entry.result).length}/${maxProcessingCount}, Outstanding: ${outstanding.length})`} */}
-                              </span>
-                            </Typography>
-
-                            <Button
-                              size="small"
-                              color="error"
-                              onClick={clearQueue}
-                            >
-                              {t('editor.clearQueue')}
-                            </Button>
+                            <Box
+                              component="img"
+                              src={imageURL}
+                              alt={fileName || t('editor.screenshotAlt')}
+                              sx={{
+                                width: '100%',
+                                maxWidth: 350,
+                                height: 'auto',
+                              }}
+                            />
                           </Box>
-                        </CardThemed>
-                      )}
-                    </Suspense>
-                  </CardContent>
-                </CardThemed>
-              )}
+                        )}
+                        {!!queueTotal && (
+                          <LinearProgress
+                            variant="buffer"
+                            value={(100 * processedNum) / queueTotal}
+                            valueBuffer={
+                              (100 * (processedNum + scanningNum)) / queueTotal
+                            }
+                          />
+                        )}
+                        {!!queueTotal && (
+                          <CardThemed sx={{ pl: 2 }}>
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                              }}
+                            >
+                              {!!scanningNum && <CircularProgress size="1em" />}
+                              <Typography sx={{ flexGrow: 1, ml: 1 }}>
+                                <span>
+                                  {t('editor.screenshotsInQueue')}
+                                  <b>{queueTotal}</b>
+                                  {/* {process.env.NODE_ENV === "development" && ` (Debug: Processed ${processed.length}/${maxProcessedCount}, Processing: ${outstanding.filter(entry => entry.result).length}/${maxProcessingCount}, Outstanding: ${outstanding.length})`} */}
+                                </span>
+                              </Typography>
+
+                              <Button
+                                size="small"
+                                color="error"
+                                onClick={clearQueue}
+                              >
+                                {t('editor.clearQueue')}
+                              </Button>
+                            </Box>
+                          </CardThemed>
+                        )}
+                      </Suspense>
+                    </CardContent>
+                  </CardThemed>
+                )}
+              </CardThemed>
             </Grid>
             {/* Right column */}
-            <Grid
-              size={1}
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 1,
-              }}
-            >
-              {/* substat selections */}
-              {[0, 1, 2, 3].map((index) => (
-                <SubstatInput
-                  key={index}
-                  index={index}
-                  artifact={cArtifact}
-                  setSubstat={setSubstat}
-                  setInitialSubstatValue={setInitialSubstatValue}
-                  onChange={handleChange}
-                />
-              ))}
-              {texts && (
-                <CardThemed bgt="light">
-                  <CardContent>
+            <Grid size={1}>
+              <CardThemed sx={panelStyles}>
+                <Typography variant="h6" component="h2">
+                  {t('editor.substatsTitle')}
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                  }}
+                >
+                  {[0, 1, 2, 3].map((index) => (
+                    <Box key={index}>
+                      <SubstatInput
+                        index={index}
+                        artifact={cArtifact}
+                        setSubstat={setSubstat}
+                        setInitialSubstatValue={setInitialSubstatValue}
+                        onChange={handleChange}
+                        active={activeSubstat === index}
+                        onActivate={() => setActiveSubstat(index)}
+                        onMove={(from, to) =>
+                          artifactDispatch({ type: 'moveSubstat', from, to })
+                        }
+                      />
+                    </Box>
+                  ))}
+                </Box>
+                {texts && (
+                  <CardContent sx={{ p: 1 }}>
                     <div>{texts.slotKey}</div>
                     <div>{texts.mainStatKey}</div>
                     <div>{texts.mainStatVal}</div>
@@ -778,8 +963,8 @@ export function ArtifactEditor({
                     <div>{texts.setKey}</div>
                     <div>{texts.location}</div>
                   </CardContent>
-                </CardThemed>
-              )}
+                )}
+              </CardThemed>
             </Grid>
           </Grid>
 
@@ -853,7 +1038,16 @@ export function ArtifactEditor({
 
           {/* Error alert */}
           {!isValid && (
-            <Alert variant="filled" severity="error">
+            <Alert
+              variant="outlined"
+              severity="error"
+              sx={{
+                bgcolor: '#33232C',
+                borderColor: '#784650',
+                color: 'var(--artifact-editor-error)',
+                '& .MuiAlert-icon': { color: 'inherit' },
+              }}
+            >
               {errors.map((e, i) => (
                 <div key={i}>{e}</div>
               ))}
@@ -863,42 +1057,13 @@ export function ArtifactEditor({
           <Box
             sx={{
               display: 'flex',
-              gap: 2,
+              gap: 1,
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              pt: 1.25,
+              borderTop: '1px solid var(--artifact-editor-border)',
             }}
           >
-            {oldType === 'edit' ? (
-              <Button
-                startIcon={<Add />}
-                onClick={() => {
-                  artifact && database.arts.set(old!.id, artifact)
-                  if (!allowEmpty) {
-                    setShow(false)
-                    cancelEdit()
-                  }
-                  reset()
-                }}
-                disabled={!artifact || !isValid}
-                color="primary"
-              >
-                {t('editor.btnSave')}
-              </Button>
-            ) : (
-              <Button
-                startIcon={<Add />}
-                onClick={() => {
-                  database.arts.new(artifact!)
-                  if (!allowEmpty) {
-                    setShow(false)
-                    cancelEdit()
-                  }
-                  reset()
-                }}
-                disabled={!artifact || !isValid}
-                color={oldType === 'duplicate' ? 'warning' : 'primary'}
-              >
-                {t('editor.btnAdd')}
-              </Button>
-            )}
             {allowEmpty && (
               <Button
                 startIcon={<Replay />}
@@ -907,13 +1072,15 @@ export function ArtifactEditor({
                   canClearArtifact() && reset()
                 }}
                 color="error"
+                variant="outlined"
+                sx={{ color: 'var(--artifact-editor-error)' }}
               >
                 {t('editor.btnClear')}
               </Button>
             )}
             {process.env['NODE_ENV'] === 'development' && (
               <Button
-                color="info"
+                variant="outlined"
                 startIcon={<Shuffle />}
                 onClick={() =>
                   artifactDispatch({
@@ -923,20 +1090,6 @@ export function ArtifactEditor({
                 }
               >
                 {t('editor.btnRandom')}
-              </Button>
-            )}
-            {old && oldType !== 'edit' && (
-              <Button
-                startIcon={<Update />}
-                onClick={() => {
-                  artifact && database.arts.set(old.id, artifact)
-                  reset()
-                  if (!allowEmpty) setShow(false)
-                }}
-                disabled={!artifact || !isValid}
-                color="success"
-              >
-                {t('editor.btnUpdate')}
               </Button>
             )}
             {!!removeId && (
@@ -952,6 +1105,67 @@ export function ArtifactEditor({
                 color="error"
               >
                 {t('editor.delete')}
+              </Button>
+            )}
+            <Box sx={{ flexGrow: 1 }} />
+            {!isValid && (
+              <Typography
+                variant="body2"
+                color="var(--artifact-editor-error)"
+                sx={{ mr: 1 }}
+              >
+                {t('editor.errorsRemaining', { count: errors.length })}
+              </Typography>
+            )}
+            {old && oldType !== 'edit' && (
+              <Button
+                startIcon={<Update />}
+                onClick={() => {
+                  artifact && database.arts.set(old.id, artifact)
+                  reset()
+                  if (!allowEmpty) setShow(false)
+                }}
+                disabled={!artifact || !isValid}
+                variant="outlined"
+              >
+                {t('editor.btnUpdate')}
+              </Button>
+            )}
+            {oldType === 'edit' ? (
+              <Button
+                startIcon={<Add />}
+                onClick={() => {
+                  artifact && database.arts.set(old!.id, artifact)
+                  if (!allowEmpty) {
+                    setShow(false)
+                    cancelEdit()
+                  }
+                  reset()
+                }}
+                disabled={!artifact || !isValid}
+                variant="contained"
+                color="inherit"
+                sx={primaryActionStyles}
+              >
+                {t('editor.btnSave')}
+              </Button>
+            ) : (
+              <Button
+                startIcon={<Add />}
+                onClick={() => {
+                  database.arts.new(artifact!)
+                  if (!allowEmpty) {
+                    setShow(false)
+                    cancelEdit()
+                  }
+                  reset()
+                }}
+                disabled={!artifact || !isValid}
+                variant="contained"
+                color="inherit"
+                sx={primaryActionStyles}
+              >
+                {t('editor.btnAdd')}
               </Button>
             )}
           </Box>

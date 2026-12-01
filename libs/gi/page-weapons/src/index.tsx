@@ -254,8 +254,8 @@ export default function PageWeapon() {
       >
         <Button
           fullWidth
+          variant="contained"
           onClick={onNewWeaponModalShow}
-          color="info"
           startIcon={<AddIcon />}
         >
           {t('page_weapon:addWeapon')}

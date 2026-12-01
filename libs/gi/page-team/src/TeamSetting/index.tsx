@@ -1,5 +1,6 @@
 import { AdResponsive } from '@genshin-optimizer/common/ad'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { CardThemed } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -26,7 +27,9 @@ import {
   Box,
   Button,
   CardContent,
+  Chip,
   Grid,
+  IconButton,
   Typography,
 } from '@mui/material'
 import { Suspense, useMemo, useState } from 'react'
@@ -353,19 +356,52 @@ function CharSelButton({
   }, [charUIData, teamData])
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, flexDirection: 'column' }}>
-      <Box sx={{ display: 'flex', gap: 1 }}>
+    <CardThemed
+      bgt="dark"
+      sx={{
+        height: '100%',
+        p: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1,
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <Button
           onClick={onClickChar}
-          color={'success'}
-          sx={{ flexGrow: 1 }}
+          color="inherit"
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            justifyContent: 'flex-start',
+            gap: 1,
+            px: 0.5,
+            textAlign: 'left',
+          }}
           startIcon={<CharIconSide characterKey={characterKey} />}
         >
           <CharacterName characterKey={characterKey} gender={gender} />
+          {!index && (
+            <Chip
+              size="small"
+              color="success"
+              variant="outlined"
+              label={t('teamSettings.onFieldBtn')}
+              sx={{ ml: 1 }}
+            />
+          )}
         </Button>
-        <Button onClick={onDel} color="error" sx={{ p: 1, minWidth: 0 }}>
-          <CloseIcon />
-        </Button>
+        <IconButton
+          size="small"
+          onClick={onDel}
+          aria-label={t('teamSettings.removeCharBtn')}
+          sx={{
+            color: 'text.disabled',
+            '&:hover': { color: 'error.main' },
+          }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </Box>
       <LoadoutDropdown
         teamCharId={teamCharId}
@@ -377,13 +413,9 @@ function CharSelButton({
         loadoutDatum={loadoutDatum}
         dropdownBtnProps={{ fullWidth: true }}
       />
-      {index ? (
-        <Button onClick={onActive} color="info">
+      {!!index && (
+        <Button onClick={onActive} color="info" size="small">
           {t('teamSettings.toFieldBtn')}
-        </Button>
-      ) : (
-        <Button disabled color="info">
-          {t('teamSettings.onFieldBtn')}
         </Button>
       )}
       {dataContextValue && (
@@ -393,6 +425,6 @@ function CharSelButton({
           teamId={teamId}
         />
       )}
-    </Box>
+    </CardThemed>
   )
 }

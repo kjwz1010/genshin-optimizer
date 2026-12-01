@@ -509,7 +509,8 @@ function GOUploadAction({
       <Divider />
       <CardContent sx={{ py: 1 }}>
         <Button
-          color={importedDatabase ? 'success' : 'error'}
+          variant="contained"
+          color={importedDatabase ? 'primary' : 'error'}
           disabled={!importedDatabase}
           onClick={replaceDB}
           startIcon={<UploadFileIcon />}

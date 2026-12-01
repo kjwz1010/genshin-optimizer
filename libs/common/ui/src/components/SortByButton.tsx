@@ -31,7 +31,7 @@ export function SortByButton<Key extends string>({
       <Trans t={t} i18nKey="sortBy">
         Sort by:{' '}
       </Trans>
-      <ButtonGroup {...props}>
+      <ButtonGroup variant="text" {...props}>
         <DropdownButton
           title={
             <Trans t={t} i18nKey={`sortMap.${value}`}>

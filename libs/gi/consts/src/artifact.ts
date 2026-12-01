@@ -17,6 +17,7 @@ export const allArtifactSetKeys = [
   'DisenchantmentInDeepShadow',
   'EchoesOfAnOffering',
   'EmblemOfSeveredFate',
+  'EpochalAdventBeta',
   'FinaleOfTheDeepGalleries',
   'FlowerOfParadiseLost',
   'FragmentOfHarmonicWhimsy',

@@ -104,6 +104,7 @@ export function LocationFilterMultiAutocomplete({
   return (
     <Suspense fallback={<Skeleton variant="text" width={100} />}>
       <GeneralAutocompleteMulti
+        size="small"
         disabled={disabled}
         options={values}
         valueKeys={locations}

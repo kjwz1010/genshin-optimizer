@@ -191,10 +191,8 @@ function Content({
             marginTop: 4,
           }}
         >
-          <Button color="error" onClick={onHide}>
-            {t('equipBuildModal.cancel')}
-          </Button>
-          <Button color="success" onClick={toEquip}>
+          <Button onClick={onHide}>{t('equipBuildModal.cancel')}</Button>
+          <Button variant="contained" onClick={toEquip}>
             {t('equipBuildModal.equip')}
           </Button>
         </Box>

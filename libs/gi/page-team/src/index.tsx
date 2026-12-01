@@ -49,9 +49,9 @@ import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
 import Content from './CharacterDisplay/Content'
 import TeamCharacterSelector from './TeamCharacterSelector'
+import TeamDps from './TeamDps'
 import TeamSetting from './TeamSetting'
 import { useAutoEnableTeamBuffs } from './TeamSetting/TeamComponents'
-import TeamDps from './TeamDps'
 
 export default function PageTeam() {
   const database = useDatabase()
@@ -205,14 +205,14 @@ function Page({ teamId }: { teamId: string }) {
             const hex = theme.palette[elementKey].main as string
             const color = hexToColor(hex)
             if (!color) return {}
-            const rgba = colorToRgbaString(color, 0.1)
+            const rgba = colorToRgbaString(color, 0.06)
             return {
-              background: `linear-gradient(to bottom, ${rgba} 0%, rgba(0,0,0,0)) 25%`,
+              background: `linear-gradient(to bottom, ${rgba} 0%, rgba(0,0,0,0)) 20%`,
             }
           }}
         >
           {isDpsTab ? (
-            <TeamDps teamId={teamId} teamData={teamData} />
+            <TeamDps key={teamId} teamId={teamId} teamData={teamData} />
           ) : teamCharacterContextValue ? (
             dataContextValue ? (
               <TeamCharacterContext.Provider value={teamCharacterContextValue}>

@@ -27,5 +27,7 @@ export const CardThemed = styled(Card, {
   const paletteColor = theme.palette[palette] as PaletteColor
   return {
     backgroundColor: paletteColor?.main,
+    border: '1px solid rgba(255,255,255,0.06)',
+    backgroundImage: 'none',
   }
 })

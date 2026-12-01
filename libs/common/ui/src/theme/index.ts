@@ -171,7 +171,7 @@ export const theme = createTheme({
   palette: {
     mode: 'dark',
     primary: defaultTheme.palette.augmentColor({
-      color: { main: '#1e78c8' },
+      color: { main: '#2563c8' },
       name: 'primary',
     }),
     secondary: defaultTheme.palette.augmentColor({
@@ -199,7 +199,8 @@ export const theme = createTheme({
       name: 'info',
     }),
     text: {
-      primary: 'rgba(255,255,255,0.9)',
+      primary: '#E8EDF5',
+      secondary: '#A7B4C8',
     },
     contentNormal: defaultTheme.palette.augmentColor({
       color: { main: '#1b263b' },
@@ -210,7 +211,7 @@ export const theme = createTheme({
       name: 'contentDark',
     }),
     contentLight: defaultTheme.palette.augmentColor({
-      color: { main: '#2a364d' },
+      color: { main: '#242f45' },
       name: 'contentLight',
     }),
 
@@ -329,10 +330,22 @@ export const theme = createTheme({
       name: 'rarity5',
     }),
   },
+  shape: {
+    borderRadius: 8,
+  },
   typography: {
     button: {
       textTransform: 'none',
     },
+    fontFamily: [
+      'Roboto',
+      'Segoe UI',
+      'PingFang SC',
+      'Hiragino Sans GB',
+      'Microsoft YaHei',
+      'Noto Sans SC',
+      'sans-serif',
+    ].join(','),
   },
   components: {
     MuiAppBar: {
@@ -345,9 +358,91 @@ export const theme = createTheme({
         elevation: 0,
       },
     },
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          fontVariantNumeric: 'tabular-nums',
+        },
+      },
+    },
     MuiButton: {
       defaultProps: {
-        variant: 'contained',
+        variant: 'text',
+      },
+      styleOverrides: {
+        root: {
+          '&.MuiButton-contained.Mui-disabled.MuiButton-colorPrimary': {
+            backgroundColor: 'rgba(37,99,200,0.7)',
+            color: 'rgba(255,255,255,0.9)',
+          },
+          '&.MuiButton-text.MuiButton-colorPrimary, &.MuiButton-outlined.MuiButton-colorPrimary':
+            {
+              color: '#7DB7FF',
+            },
+        },
+        text: {
+          backgroundColor: 'rgba(255,255,255,0.045)',
+          '&:hover': {
+            backgroundColor: 'rgba(255,255,255,0.09)',
+          },
+          '&.Mui-disabled': {
+            backgroundColor: 'rgba(255,255,255,0.02)',
+          },
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          borderColor: 'rgba(255,255,255,0.08)',
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        notchedOutline: {
+          borderColor: '#2E3F57',
+        },
+        root: {
+          backgroundColor: '#1B2A3C',
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#3D5070',
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#7DB7FF',
+            borderWidth: '1px',
+          },
+        },
+      },
+    },
+    MuiSlider: {
+      styleOverrides: {
+        root: {
+          color: '#7DB7FF',
+        },
+        rail: {
+          backgroundColor: 'rgba(255,255,255,0.14)',
+          opacity: 1,
+        },
+      },
+    },
+    MuiFilledInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#1B2A3C',
+          '&:hover': {
+            backgroundColor: 'rgba(255,255,255,0.06)',
+          },
+          '&.Mui-focused': {
+            backgroundColor: 'rgba(255,255,255,0.08)',
+          },
+          '&:before': {
+            borderBottomColor: 'rgba(255,255,255,0.10)',
+          },
+          '&:hover:before': {
+            borderBottomColor: 'rgba(255,255,255,0.2)',
+          },
+        },
       },
     },
     MuiButtonGroup: {

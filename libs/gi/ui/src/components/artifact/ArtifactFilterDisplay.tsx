@@ -2,7 +2,6 @@ import {
   BootstrapTooltip,
   SolidToggleButtonGroup,
   StarsDisplay,
-  theme,
 } from '@genshin-optimizer/common/ui'
 import {
   bulkCatTotal,
@@ -23,15 +22,7 @@ import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import PersonSearchIcon from '@mui/icons-material/PersonSearch'
-import {
-  Box,
-  Button,
-  Card,
-  Chip,
-  Divider,
-  Grid,
-  ToggleButton,
-} from '@mui/material'
+import { Box, Card, Chip, ToggleButton, Typography } from '@mui/material'
 import Stack from '@mui/system/Stack'
 import { Suspense, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -168,263 +159,245 @@ export function ArtifactFilterDisplay({
   const { effFilter } = useDisplayArtifact()
 
   return (
-    <Box>
-      <Grid container spacing={1}>
-        {/* left */}
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {/* General */}
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+        gridTemplateAreas: {
+          xs: `"gh1" "a1" "a2" "a3" "a4" "a5" "a6" "a7" "gh2" "b1" "b2" "b3" "gh3" "b4" "b5"`,
+          md: `"gh1 gh2" "a1 b1" "a2 b2" "a3 b3" "a4 gh3" "a5 b4" "a6 b5" "a7 b5"`,
+        },
+        columnGap: 2,
+        rowGap: 1,
+        alignItems: 'start',
+      }}
+    >
+      <Box sx={{ gridArea: 'gh1' }}>
+        <Typography variant="overline" color="textSecondary">
           <Trans t={t} i18nKey="subheadings.general" />
-          <Stack spacing={1}>
-            <Divider sx={{ bgcolor: theme.palette.contentNormal.light }} />
-            {/* Artiface level filter */}
-            <Card>
-              <ArtifactLevelSlider
-                showLevelText
-                levelLow={levelLow}
-                levelHigh={levelHigh}
-                setLow={(levelLow) => filterOptionDispatch({ levelLow })}
-                setHigh={(levelHigh) => filterOptionDispatch({ levelHigh })}
-                setBoth={(levelLow, levelHigh) =>
-                  filterOptionDispatch({ levelLow, levelHigh })
+        </Typography>
+      </Box>
+      <Box sx={{ gridArea: 'gh2' }}>
+        <Typography variant="overline" color="textSecondary">
+          <Trans t={t} i18nKey="subheadings.inventory" />
+        </Typography>
+      </Box>
+      <Box sx={{ gridArea: 'gh3' }}>
+        <Typography variant="overline" color="textSecondary">
+          <Trans t={t} i18nKey="subheadings.rollvalue" />
+        </Typography>
+      </Box>
+
+      {/* Artifact level filter */}
+      <Box sx={{ gridArea: 'a1', minWidth: 0 }}>
+        <Card>
+          <ArtifactLevelSlider
+            showLevelText
+            levelLow={levelLow}
+            levelHigh={levelHigh}
+            setLow={(levelLow) => filterOptionDispatch({ levelLow })}
+            setHigh={(levelHigh) => filterOptionDispatch({ levelHigh })}
+            setBoth={(levelLow, levelHigh) =>
+              filterOptionDispatch({ levelLow, levelHigh })
+            }
+          />
+        </Card>
+      </Box>
+      {/* Artifact rarity filter */}
+      <Box sx={{ gridArea: 'a2', minWidth: 0 }}>
+        <SolidToggleButtonGroup fullWidth value={rarity} size="small">
+          {allArtifactRarityKeys.map((star) => (
+            <ToggleButton
+              key={star}
+              sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}
+              value={star}
+              onClick={() =>
+                filterOptionDispatch({
+                  rarity: rarityHandler(rarity, star),
+                })
+              }
+            >
+              <StarsDisplay stars={star} inline />
+              <Chip label={rarityTotal[star]} size="small" />
+            </ToggleButton>
+          ))}
+        </SolidToggleButtonGroup>
+      </Box>
+      {/* Number of Sub stats filter */}
+      <Box sx={{ gridArea: 'a3', minWidth: 0 }}>
+        <SolidToggleButtonGroup fullWidth value={lines} size="small">
+          {[1, 2, 3, 4].map((line) => (
+            <ToggleButton
+              key={line}
+              sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}
+              value={line}
+              onClick={() =>
+                filterOptionDispatch({
+                  lines: lineHandler(lines, line) as Array<1 | 2 | 3 | 4>,
+                })
+              }
+            >
+              <Box
+                sx={{
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {t('sub', { count: line })}
+              </Box>
+              <Chip label={linesTotal[line]} size="small" />
+            </ToggleButton>
+          ))}
+        </SolidToggleButtonGroup>
+      </Box>
+      {/* Artifact Slot */}
+      <Box sx={{ gridArea: 'a4', minWidth: 0 }}>
+        <ArtifactSlotToggle
+          disabled={disableSlotFilter}
+          onChange={(slotKeys) => filterOptionDispatch({ slotKeys })}
+          totals={slotTotal}
+          value={slotKeys}
+        />
+      </Box>
+      {/* Artifact set dropdown */}
+      <Box sx={{ gridArea: 'a5', minWidth: 0 }}>
+        <ArtifactSetMultiAutocomplete
+          totals={setTotal}
+          artSetKeys={artSetKeys}
+          setArtSetKeys={(artSetKeys) => filterOptionDispatch({ artSetKeys })}
+        />
+      </Box>
+      {/* Main stat dropdown */}
+      <Box sx={{ gridArea: 'a6', minWidth: 0 }}>
+        <ArtifactMainStatMultiAutocomplete
+          totals={mainStatTotal}
+          mainStatKeys={mainStatKeys}
+          setMainStatKeys={(mainStatKeys) =>
+            filterOptionDispatch({ mainStatKeys })
+          }
+        />
+      </Box>
+      {/* Sub stat dropdown */}
+      <Box sx={{ gridArea: 'a7', minWidth: 0 }}>
+        <SubstatMultiAutocomplete
+          fullWidth
+          totals={subStatTotal}
+          substatKeys={substats}
+          setSubstatKeys={(substats) => filterOptionDispatch({ substats })}
+          allSubstatKeys={[...allSubstatKeys]}
+        />
+      </Box>
+
+      <Box sx={{ gridArea: 'b1', minWidth: 0 }}>
+        <Stack spacing={1}>
+          <SolidToggleButtonGroup fullWidth value={locked} size="small">
+            {lockedValues.map((v, i) => (
+              <ToggleButton
+                key={v}
+                value={v}
+                sx={{ display: 'flex', gap: 1 }}
+                onClick={() =>
+                  filterOptionDispatch({ locked: lockedHandler(locked, v) })
                 }
-              />
-            </Card>
-            {/* Artifact rarity filter */}
-            <SolidToggleButtonGroup fullWidth value={rarity} size="small">
-              {allArtifactRarityKeys.map((star) => (
+              >
+                {i ? <LockOpenIcon /> : <LockIcon />}
+                <Trans i18nKey={`ui:${v}`} t={t} />
+                <Chip
+                  label={lockedTotal[i ? 'unlocked' : 'locked']}
+                  size="small"
+                />
+              </ToggleButton>
+            ))}
+          </SolidToggleButtonGroup>
+          {enableExclusionFilter && (
+            <SolidToggleButtonGroup fullWidth value={excluded} size="small">
+              {excludedValues.map((v, i) => (
                 <ToggleButton
-                  key={star}
-                  sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}
-                  value={star}
+                  key={v}
+                  value={v}
+                  sx={{ display: 'flex', gap: 1 }}
                   onClick={() =>
                     filterOptionDispatch({
-                      rarity: rarityHandler(rarity, star),
+                      excluded: excludedHandler(excluded, v),
                     })
                   }
                 >
-                  <StarsDisplay stars={star} inline />
-                  <Chip label={rarityTotal[star]} size="small" />
+                  {i ? <OptimizationIcon /> : <ExcludeIcon />}
+                  <Trans i18nKey={`ui:${v}`} t={t} />
+                  <Chip
+                    label={excludedTotal[i ? 'included' : 'excluded']}
+                    size="small"
+                  />
                 </ToggleButton>
               ))}
             </SolidToggleButtonGroup>
-            {/* Number of Sub stats filter */}
-            <SolidToggleButtonGroup fullWidth value={lines} size="small">
-              {[1, 2, 3, 4].map((line) => (
-                <ToggleButton
-                  key={line}
-                  sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}
-                  value={line}
-                  onClick={() =>
-                    filterOptionDispatch({
-                      lines: lineHandler(lines, line) as Array<1 | 2 | 3 | 4>,
-                    })
-                  }
-                >
-                  <Box
-                    sx={{
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {t('sub', { count: line })}
-                  </Box>
-                  <Chip label={linesTotal[line]} size="small" />
-                </ToggleButton>
-              ))}
-            </SolidToggleButtonGroup>
-            {/* Artifact Slot */}
-            <ArtifactSlotToggle
-              disabled={disableSlotFilter}
-              onChange={(slotKeys) => filterOptionDispatch({ slotKeys })}
-              totals={slotTotal}
-              value={slotKeys}
-            />
-          </Stack>
-          <Stack
-            spacing={1.5}
-            sx={{
-              pt: 1.5,
-            }}
-          >
-            {/* Artifact set dropdown */}
-            <ArtifactSetMultiAutocomplete
-              totals={setTotal}
-              artSetKeys={artSetKeys}
-              setArtSetKeys={(artSetKeys) =>
-                filterOptionDispatch({ artSetKeys })
-              }
-            />
-            {/* Main stat dropdown */}
-            <ArtifactMainStatMultiAutocomplete
-              totals={mainStatTotal}
-              mainStatKeys={mainStatKeys}
-              setMainStatKeys={(mainStatKeys) =>
-                filterOptionDispatch({ mainStatKeys })
-              }
-            />
-            {/* Sub stat dropdown */}
-            <SubstatMultiAutocomplete
-              fullWidth
-              totals={subStatTotal}
-              substatKeys={substats}
-              setSubstatKeys={(substats) => filterOptionDispatch({ substats })}
-              allSubstatKeys={[...allSubstatKeys]}
-            />
-          </Stack>
-        </Grid>
-        {/* right */}
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1,
+          )}
+        </Stack>
+      </Box>
+      <Box sx={{ gridArea: 'b2', minWidth: 0 }}>
+        <SolidToggleButtonGroup
+          fullWidth
+          size="small"
+          value={[
+            ...(showInventory ? ['inventory'] : []),
+            ...(showEquipped ? ['equipped'] : []),
+          ]}
+          onChange={(_, value) => {
+            const next = value as string[]
+            filterOptionDispatch({
+              showInventory: next.includes('inventory'),
+              showEquipped: next.includes('equipped'),
+            })
           }}
         >
-          {/* Inventory */}
-          <Box>
-            <Trans t={t} i18nKey="subheadings.inventory" />
-            <Stack spacing={1}>
-              <Divider sx={{ bgcolor: theme.palette.contentNormal.light }} />
-              {/* exclusion + locked */}
-              <SolidToggleButtonGroup fullWidth value={locked} size="small">
-                {lockedValues.map((v, i) => (
-                  <ToggleButton
-                    key={v}
-                    value={v}
-                    sx={{ display: 'flex', gap: 1 }}
-                    onClick={() =>
-                      filterOptionDispatch({ locked: lockedHandler(locked, v) })
-                    }
-                  >
-                    {i ? <LockOpenIcon /> : <LockIcon />}
-                    <Trans i18nKey={`ui:${v}`} t={t} />
-                    <Chip
-                      label={lockedTotal[i ? 'unlocked' : 'locked']}
-                      size="small"
-                    />
-                  </ToggleButton>
-                ))}
-              </SolidToggleButtonGroup>
-              {/* Excluded from optimization */}
-              {enableExclusionFilter && (
-                <SolidToggleButtonGroup fullWidth value={excluded} size="small">
-                  {excludedValues.map((v, i) => (
-                    <ToggleButton
-                      key={v}
-                      value={v}
-                      sx={{ display: 'flex', gap: 1 }}
-                      onClick={() =>
-                        filterOptionDispatch({
-                          excluded: excludedHandler(excluded, v),
-                        })
-                      }
-                    >
-                      {i ? <OptimizationIcon /> : <ExcludeIcon />}
-                      <Trans i18nKey={`ui:${v}`} t={t} />
-                      <Chip
-                        label={excludedTotal[i ? 'included' : 'excluded']}
-                        size="small"
-                      />
-                    </ToggleButton>
-                  ))}
-                </SolidToggleButtonGroup>
-              )}
-              {/* All inventory toggle */}
-              <Button
-                startIcon={<BusinessCenterIcon />}
-                color={showInventory ? 'success' : 'secondary'}
-                onClick={() =>
-                  filterOptionDispatch({ showInventory: !showInventory })
+          <ToggleButton value="inventory" sx={{ display: 'flex', gap: 1 }}>
+            <BusinessCenterIcon />
+            {t('artInInv')}
+            <Chip label={equippedTotal['unequipped']} size="small" />
+          </ToggleButton>
+          <ToggleButton value="equipped" sx={{ display: 'flex', gap: 1 }}>
+            <PersonSearchIcon />
+            {t('equippedArt')}
+            <Chip label={equippedTotal['equipped']} size="small" />
+          </ToggleButton>
+        </SolidToggleButtonGroup>
+      </Box>
+      <Box sx={{ gridArea: 'b3', minWidth: 0 }}>
+        <Suspense fallback={null}>
+          <BootstrapTooltip
+            title={showEquipped ? t('locationsTooltip') : ''}
+            placement="top"
+          >
+            <span>
+              <LocationFilterMultiAutocomplete
+                totals={locationTotal}
+                locations={showEquipped ? [] : locations}
+                setLocations={(locations) =>
+                  filterOptionDispatch({ locations })
                 }
-              >
-                {t('artInInv')}{' '}
-                <Chip
-                  sx={{ ml: 1 }}
-                  label={equippedTotal['unequipped']}
-                  size="small"
-                />
-              </Button>
-              {/* All equipped toggle */}
-              <Button
-                startIcon={<PersonSearchIcon />}
-                color={showEquipped ? 'success' : 'secondary'}
-                onClick={() =>
-                  filterOptionDispatch({ showEquipped: !showEquipped })
-                }
-              >
-                {t('equippedArt')}{' '}
-                <Chip
-                  sx={{ ml: 1 }}
-                  label={equippedTotal['equipped']}
-                  size="small"
-                />
-              </Button>
-            </Stack>
-            <Stack
-              spacing={1.5}
-              sx={{
-                pt: 1.5,
-              }}
-            >
-              {/* Filter characters */}
-              <Suspense fallback={null}>
-                <BootstrapTooltip
-                  title={showEquipped ? t('locationsTooltip') : ''}
-                  placement="top"
-                >
-                  <span>
-                    <LocationFilterMultiAutocomplete
-                      totals={locationTotal}
-                      locations={showEquipped ? [] : locations}
-                      setLocations={(locations) =>
-                        filterOptionDispatch({ locations })
-                      }
-                      disabled={showEquipped}
-                    />
-                  </span>
-                </BootstrapTooltip>
-              </Suspense>
-            </Stack>
-          </Box>
-          {/* Role Value */}
-          <Box>
-            <Trans t={t} i18nKey="subheadings.rollvalue" />
-            <Stack spacing={1}>
-              <Divider sx={{ bgcolor: theme.palette.contentNormal.light }} />
-              {/* RV slide */}
-              <RVSlide
-                showLevelText
-                rvLow={rvLow}
-                rvHigh={rvHigh}
-                useMaxRV={useMaxRV}
-                switchFilter={(useMaxRV) => filterOptionDispatch({ useMaxRV })}
-                setLow={(rvLow) => filterOptionDispatch({ rvLow })}
-                setHigh={(rvHigh) => filterOptionDispatch({ rvHigh })}
-                setBoth={(rvLow, rvHigh) =>
-                  filterOptionDispatch({ rvLow, rvHigh })
-                }
+                disabled={showEquipped}
               />
-              {/* RV filter */}
-              <SubstatToggle
-                selectedKeys={effFilter}
-                onChange={(n) => database.displayArtifact.set({ effFilter: n })}
-              />
-            </Stack>
-          </Box>
-        </Grid>
-      </Grid>
+            </span>
+          </BootstrapTooltip>
+        </Suspense>
+      </Box>
+      <Box sx={{ gridArea: 'b4', minWidth: 0 }}>
+        <RVSlide
+          showLevelText
+          rvLow={rvLow}
+          rvHigh={rvHigh}
+          useMaxRV={useMaxRV}
+          switchFilter={(useMaxRV) => filterOptionDispatch({ useMaxRV })}
+          setLow={(rvLow) => filterOptionDispatch({ rvLow })}
+          setHigh={(rvHigh) => filterOptionDispatch({ rvHigh })}
+          setBoth={(rvLow, rvHigh) => filterOptionDispatch({ rvLow, rvHigh })}
+        />
+      </Box>
+      <Box sx={{ gridArea: 'b5', minWidth: 0 }}>
+        <SubstatToggle
+          selectedKeys={effFilter}
+          onChange={(n) => database.displayArtifact.set({ effFilter: n })}
+        />
+      </Box>
     </Box>
   )
 }

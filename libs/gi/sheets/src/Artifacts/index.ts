@@ -19,6 +19,7 @@ import DesertPavilionChronicle from './DesertPavilionChronicle'
 import DisenchantmentInDeepShadow from './DisenchantmentInDeepShadow'
 import EchoesOfAnOffering from './EchoesOfAnOffering'
 import EmblemOfSeveredFate from './EmblemOfSeveredFate'
+import EpochalAdventBeta from './EpochalAdventBeta'
 import FinaleOfTheDeepGalleries from './FinaleOfTheDeepGalleries'
 import FlowerOfParadiseLost from './FlowerOfParadiseLost'
 import FragmentOfHarmonicWhimsy from './FragmentOfHarmonicWhimsy'
@@ -84,6 +85,7 @@ export const artifactSheets: Record<ArtifactSetKey, ArtifactSheet> = {
   DisenchantmentInDeepShadow,
   EchoesOfAnOffering,
   EmblemOfSeveredFate,
+  EpochalAdventBeta,
   FinaleOfTheDeepGalleries,
   FlowerOfParadiseLost,
   FragmentOfHarmonicWhimsy,

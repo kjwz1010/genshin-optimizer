@@ -8,6 +8,7 @@ import {
   min,
   percent,
   prod,
+  subscript,
   sum,
   target,
   unequal,
@@ -76,7 +77,7 @@ const dm = {
   },
   burst: {
     burstDmg: skillParam_gen.burst[b++],
-    stellarswirl_dmg_: skillParam_gen.burst[b++][0],
+    stellarswirl_dmg_: skillParam_gen.burst[b++],
     coronaExtraStellarconductDmg: skillParam_gen.burst[b++],
     coronaExtraStellarswirlDmg: skillParam_gen.burst[b++],
     triumphStellarconductDmg: skillParam_gen.burst[b++],
@@ -179,7 +180,11 @@ const teamStellarswirl_specialDmg_ = sum(
   c2Team_stellarswirl_specialDmg_,
   c6Team_stellarswirl_specialDmg_
 )
-const burstTeam_stellarswirl_dmg_ = percent(dm.burst.stellarswirl_dmg_)
+const burstTeam_stellarswirl_dmg_ = subscript(
+  input.total.burstIndex,
+  dm.burst.stellarswirl_dmg_,
+  { unit: '%' }
+)
 
 const c2GloryMult = sum(
   1,

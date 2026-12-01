@@ -59,6 +59,7 @@ export function ArtifactSetMultiAutocomplete({
 
   return (
     <GeneralAutocompleteMulti
+      size="small"
       options={allArtifactSetsAndRarities}
       valueKeys={artSetKeys}
       label={t('artifact:autocompleteLabels.sets')}

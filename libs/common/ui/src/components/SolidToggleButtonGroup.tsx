@@ -3,7 +3,7 @@ import type {
   PaletteColor,
   ToggleButtonGroupProps,
 } from '@mui/material'
-import { styled, ToggleButtonGroup } from '@mui/material'
+import { alpha, styled, ToggleButtonGroup } from '@mui/material'
 
 export type SolidToggleButtonGroupProps = SolidToggleButtonGroupPropsPartial &
   ToggleButtonGroupProps
@@ -14,34 +14,50 @@ type SolidToggleButtonGroupPropsPartial = {
 
 export const SolidToggleButtonGroup = styled(ToggleButtonGroup, {
   shouldForwardProp: (prop) => prop !== 'baseColor' && prop !== 'selectedColor',
-})<SolidToggleButtonGroupPropsPartial>(
-  ({ theme, baseColor = 'secondary', selectedColor = 'success' }) => {
-    const basePalette = theme.palette[baseColor] as PaletteColor
-    const selectedPalette = theme.palette[selectedColor] as PaletteColor
-    return {
-      '& .MuiToggleButtonGroup-grouped': {
-        '&': {
-          backgroundColor: basePalette.main,
-          color: basePalette.contrastText,
-        },
-        '&:hover': {
-          backgroundColor: basePalette.dark,
-          transition: 'background-color 0.25s ease',
-        },
-        '&.Mui-selected': {
-          backgroundColor: selectedPalette.main,
-          color: selectedPalette.contrastText,
-        },
-        '&.Mui-selected:hover': {
-          backgroundColor: selectedPalette.dark,
-        },
-        '&.Mui-disabled': {
-          backgroundColor: basePalette.dark,
-        },
-        '&.Mui-selected.Mui-disabled': {
-          backgroundColor: selectedPalette.dark,
-        },
+})<SolidToggleButtonGroupPropsPartial>(({ theme, selectedColor }) => {
+  const selectedPalette = selectedColor
+    ? (theme.palette[selectedColor] as PaletteColor)
+    : undefined
+  return {
+    '& .MuiToggleButtonGroup-grouped': {
+      '&': {
+        minHeight: 40,
+        backgroundColor: alpha(theme.palette.common.white, 0.04),
+        color: theme.palette.text.secondary,
+        borderColor: alpha(theme.palette.common.white, 0.08),
       },
-    }
+      '&:hover': {
+        backgroundColor: alpha(theme.palette.common.white, 0.08),
+        transition: 'background-color 0.25s ease',
+      },
+      '&.Mui-selected': {
+        backgroundColor: selectedPalette
+          ? alpha(selectedPalette.main, 0.22)
+          : alpha(theme.palette.common.white, 0.12),
+        color: theme.palette.common.white,
+        borderColor: selectedPalette
+          ? alpha(selectedPalette.main, 0.55)
+          : alpha(theme.palette.common.white, 0.25),
+      },
+      '&.Mui-selected:hover': {
+        backgroundColor: selectedPalette
+          ? alpha(selectedPalette.main, 0.3)
+          : alpha(theme.palette.common.white, 0.18),
+      },
+      '&.Mui-disabled': {
+        backgroundColor: alpha(theme.palette.common.white, 0.02),
+        color: theme.palette.text.disabled,
+        borderColor: alpha(theme.palette.common.white, 0.05),
+      },
+      '&.Mui-selected.Mui-disabled': {
+        backgroundColor: selectedPalette
+          ? alpha(selectedPalette.main, 0.1)
+          : alpha(theme.palette.common.white, 0.05),
+        color: alpha(theme.palette.common.white, 0.5),
+        borderColor: selectedPalette
+          ? alpha(selectedPalette.main, 0.2)
+          : alpha(theme.palette.common.white, 0.1),
+      },
+    },
   }
-)
+})

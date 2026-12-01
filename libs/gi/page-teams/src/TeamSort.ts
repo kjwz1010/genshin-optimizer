@@ -12,14 +12,16 @@ import type {
 
 export function teamSortConfigs(): SortConfigs<TeamSortKey, Team> {
   return {
+    created: (team) => team.created ?? 0,
     name: (team) => team.name ?? '',
     lastEdit: (team) => team.lastEdit ?? 0,
   }
 }
 
 export const teamSortMap: Record<TeamSortKey, TeamSortKey[]> = {
-  name: ['name', 'lastEdit'],
-  lastEdit: ['lastEdit'],
+  created: ['created'],
+  name: ['name', 'created'],
+  lastEdit: ['lastEdit', 'created'],
 }
 
 export const teamFilterKeys = ['charKeys', 'name'] as const

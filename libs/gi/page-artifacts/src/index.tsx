@@ -177,8 +177,8 @@ export default function PageArtifact() {
         <Grid size="grow">
           <Button
             fullWidth
+            variant="contained"
             onClick={() => setArtifactIdToEdit('new')}
-            color="info"
             startIcon={<AddIcon />}
           >
             {t('addNew')}

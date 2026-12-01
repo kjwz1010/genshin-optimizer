@@ -9,7 +9,7 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 
-export const teamSortKeys = ['name', 'lastEdit'] as const
+export const teamSortKeys = ['created', 'name', 'lastEdit'] as const
 export type TeamSortKey = (typeof teamSortKeys)[number]
 
 const displayTeamSchema = z.object({
@@ -21,7 +21,8 @@ const displayTeamSchema = z.object({
 export type IDisplayTeamEntry = z.infer<typeof displayTeamSchema>
 
 function initialState(): IDisplayTeamEntry {
-  return displayTeamSchema.parse({})
+  // Default to creation order, ascending (= oldest first)
+  return displayTeamSchema.parse({ ascending: true })
 }
 
 export class DisplayTeamEntry extends DataEntry<

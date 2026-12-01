@@ -51,6 +51,7 @@ export interface Team {
   }
   loadoutData: Array<LoadoutDatum | undefined>
   dps: TeamDpsConfig
+  created: number
   lastEdit: number
 }
 export type TeamDpsRotationStep = {
@@ -119,6 +120,7 @@ export class TeamDataManager extends DataManager<
       conditional,
       loadoutData,
       dps,
+      created,
       lastEdit,
     } = obj as Team
     if (typeof name !== 'string') name = this.newName()
@@ -230,6 +232,8 @@ export class TeamDataManager extends DataManager<
     }
 
     if (typeof lastEdit !== 'number') lastEdit = Date.now()
+    // Backfill creation time for teams saved before it was tracked
+    if (typeof created !== 'number') created = lastEdit
 
     const defDps = defTeamDpsConfig()
     if (!dps || typeof dps !== 'object') dps = defDps
@@ -272,6 +276,7 @@ export class TeamDataManager extends DataManager<
       conditional,
       loadoutData,
       dps,
+      created,
       lastEdit,
     }
   }
@@ -289,6 +294,7 @@ export class TeamDataManager extends DataManager<
     if (!teamRaw) return ''
     const team = deepClone(teamRaw)
     team.name = `${team.name} (duplicated)`
+    team.created = Date.now()
     return this.new(team)
   }
   export(
@@ -317,6 +323,7 @@ export class TeamDataManager extends DataManager<
       !this.set(id, {
         ...rest,
         name: `${rest.name ?? ''} (Imported)`,
+        created: Date.now(),
         loadoutData: loadoutData.map(
           (obj) =>
             obj && {

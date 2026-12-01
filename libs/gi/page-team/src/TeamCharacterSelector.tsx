@@ -5,7 +5,6 @@ import {
   ModalWrapper,
   TextFieldLazy,
 } from '@genshin-optimizer/common/ui'
-import { colorToRgbaString, hexToColor } from '@genshin-optimizer/common/util'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
@@ -67,51 +66,29 @@ export default function TeamCharacterSelector({
 
   return (
     <Box
-      sx={(theme) => {
-        const backrgba = colorToRgbaString(
-          hexToColor(theme.palette['contentLight'].main)!,
-          !characterKey ? 1 : 0.5
-        )!
-        const rgbas = [
-          // color for team setting
-          backrgba,
-          ...elementArray.map((ele, i) => {
-            if (!ele) return 'rgba(0,0,0,0)'
-
-            const hex = theme.palette[ele].main as string
-            const color = hexToColor(hex)
-            if (!color) return 'rgba(0,0,0,0)'
-            return colorToRgbaString(color, selectedIndex === i ? 0.5 : 0.15)
-          }),
-        ]
-        const selectedRgb =
-          selectedEle && hexToColor(theme.palette[selectedEle].main)
-        const rgba =
-          (selectedRgb && colorToRgbaString(selectedRgb, 0.3)) ??
-          'rgb(200,200,200,0.3)'
-        return {
-          // will be in the form of `linear-gradient(to right, red xx%, orange xx%, yellow xx%, green xx%)`
-          background: `linear-gradient(to right, ${rgbas
-            .map(
-              (rgba, i, arr) =>
-                `${rgba} ${i * (100 / arr.length) + 50 / arr.length}%`
-            )
-            .join(', ')})`,
-          borderBottom: `2px ${rgba} solid`,
-          '& .MuiTab-root:hover': {
-            transition: 'background-color 0.25s ease',
-            backgroundColor: 'rgba(255,255,255,0.1)',
-          },
-          '& .Mui-selected': {
-            color: 'white !important',
-          },
-          '& .MuiTabs-indicator': {
-            height: '4px',
-            backgroundColor:
-              (selectedEle && theme.palette[selectedEle]?.main) ??
-              'rgb(200,200,200,0.5)', //team settings
-          },
-        }
+      sx={{
+        backgroundColor: 'contentLight.main',
+        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        '& .MuiTab-root': {
+          transition: 'background-color 0.25s ease',
+          opacity: 0.72,
+        },
+        '& .MuiTab-root:hover': {
+          backgroundColor: 'rgba(255,255,255,0.04)',
+        },
+        '& .MuiTab-root.Mui-selected': {
+          opacity: 1,
+          color: selectedEle
+            ? `${theme.palette[selectedEle].light} !important`
+            : 'white !important',
+        },
+        '& .MuiTabs-indicator': {
+          height: '3px',
+          borderRadius: '3px 3px 0 0',
+          backgroundColor: selectedEle
+            ? theme.palette[selectedEle].main
+            : 'rgba(255,255,255,0.5)', // team settings
+        },
       }}
     >
       <TeamEditorModal
@@ -172,21 +149,11 @@ export default function TeamCharacterSelector({
           value={'team'}
           label={t('teamSettings.tab.team')}
           onClick={() => navigate(`/teams/${teamId}/`)}
-          sx={{
-            border: '1px solid rgba(255,255,255,0.3)',
-          }}
         />
         {loadoutData.map((loadoutDatum, ind) => {
           const teamCharKey =
             loadoutDatum &&
             database.teamChars.get(loadoutDatum?.teamCharId)?.key
-          const eleKey = teamCharKey && getCharEle(teamCharKey)
-          const color = eleKey && theme.palette[eleKey].main
-          const colorrgb = color && hexToColor(color)
-
-          const colorrbga = (alpha = 1) =>
-            (colorrgb && colorToRgbaString(colorrgb, alpha)) ??
-            `rgba(255,255,255,${alpha})`
           return (
             <Tab
               icon={
@@ -196,12 +163,6 @@ export default function TeamCharacterSelector({
                   <PersonIcon />
                 )
               }
-              sx={{
-                border: `1px solid ${colorrbga(0.3)}`,
-                '&:hover': {
-                  border: `1px solid ${colorrbga(0.8)}`,
-                },
-              }}
               iconPosition="start"
               value={teamCharKey ?? ind}
               key={ind}
@@ -227,7 +188,6 @@ export default function TeamCharacterSelector({
           value="dps"
           label={t('teamDps.tab')}
           onClick={() => navigate(`/teams/${teamId}/dps`)}
-          sx={{ border: '1px solid rgba(255,255,255,0.3)' }}
         />
       </Tabs>
     </Box>

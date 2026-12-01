@@ -8,7 +8,14 @@ import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import PersonOffIcon from '@mui/icons-material/PersonOff'
 import ReplayIcon from '@mui/icons-material/Replay'
-import { Button, CardContent, Grid, Skeleton, Typography } from '@mui/material'
+import {
+  Box,
+  Button,
+  CardContent,
+  Grid,
+  Skeleton,
+  Typography,
+} from '@mui/material'
 import { Suspense, useCallback, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -124,120 +131,69 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
     artifactIds.map((id) => database.arts.set(id, { lock: false }))
 
   return (
-    <Grid
-      container
-      spacing={1}
+    <Box
       sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
+        gap: 1,
       }}
     >
-      <Grid
-        size={{
-          xs: 12,
-          sm: 6,
-          md: 3,
-        }}
+      <Button
+        size="small"
+        color="inherit"
+        disabled={!numUnequip}
+        onClick={unequipArtifacts}
+        startIcon={<PersonOffIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numUnequip}
-          onClick={unequipArtifacts}
-          startIcon={<PersonOffIcon />}
-        >
-          <Trans t={t} i18nKey="button.unequipArtifacts">
-            Unequip Artifacts
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numUnequip ? 'success' : 'secondary'}>
-            {numUnequip}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={{
-          xs: 12,
-          sm: 6,
-          md: 3,
-        }}
+        <Trans t={t} i18nKey="button.unequipArtifacts">
+          Unequip Artifacts
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numUnequip}</SqBadge>
+      </Button>
+      <Button
+        size="small"
+        color="error"
+        disabled={!numDelete}
+        onClick={deleteArtifacts}
+        startIcon={<DeleteForeverIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numDelete}
-          onClick={deleteArtifacts}
-          startIcon={<DeleteForeverIcon />}
-        >
-          <Trans t={t} i18nKey="button.deleteArtifacts">
-            Delete Artifacts
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numDelete ? 'success' : 'secondary'}>
-            {numDelete}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={{
-          xs: 12,
-          sm: 6,
-          md: 3,
-        }}
+        <Trans t={t} i18nKey="button.deleteArtifacts">
+          Delete Artifacts
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numDelete}</SqBadge>
+      </Button>
+      <Button
+        size="small"
+        color="inherit"
+        disabled={!numLock}
+        onClick={unlockArtifacts}
+        startIcon={<LockOpenIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numLock}
-          onClick={unlockArtifacts}
-          startIcon={<LockOpenIcon />}
-        >
-          <Trans t={t} i18nKey="button.unlockrtifacts">
-            Unlock Artifacts
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numLock ? 'success' : 'secondary'}>
-            {numLock}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={{
-          xs: 12,
-          sm: 6,
-          md: 3,
-        }}
+        <Trans t={t} i18nKey="button.unlockrtifacts">
+          Unlock Artifacts
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numLock}</SqBadge>
+      </Button>
+      <Button
+        size="small"
+        color="inherit"
+        disabled={!numUnlock}
+        onClick={lockArtifacts}
+        startIcon={<LockIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numUnlock}
-          onClick={lockArtifacts}
-          startIcon={<LockIcon />}
-        >
-          <Trans t={t} i18nKey="button.lockArtifacts">
-            Lock Artifacts
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numUnlock ? 'success' : 'secondary'}>
-            {numUnlock}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={12}
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-around',
-        }}
-      >
-        <Typography
-          variant="caption"
-          sx={{
-            color: 'text.secondary',
-          }}
-        >
-          <Trans t={t} i18nKey="buttonHint">
-            Note: the red buttons above only apply to
-            <b>currently filtered artifacts</b>
-          </Trans>
-        </Typography>
-      </Grid>
-    </Grid>
+        <Trans t={t} i18nKey="button.lockArtifacts">
+          Lock Artifacts
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numUnlock}</SqBadge>
+      </Button>
+      <Box sx={{ flexGrow: 1 }} />
+      <Typography variant="caption" color="textSecondary">
+        <Trans t={t} i18nKey="buttonHint">
+          Note: the red buttons above only apply to
+          <b>currently filtered artifacts</b>
+        </Trans>
+      </Typography>
+    </Box>
   )
 }

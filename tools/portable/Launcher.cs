@@ -69,14 +69,15 @@ namespace GenshinOptimizerPortable
             title.Location = new Point(18, 18);
             Controls.Add(title);
 
-            Label address = new Label();
+            TextBox address = new TextBox();
             address.Text = url;
-            address.AutoSize = true;
+            address.ReadOnly = true;
+            address.Width = 460;
             address.Location = new Point(20, 52);
             Controls.Add(address);
 
             Label hint = new Label();
-            hint.Text = "浏览器已自动打开。关闭此窗口会停止本地服务。";
+            hint.Text = "点击「打开浏览器」打开页面；关闭此窗口会停止本地服务。";
             hint.AutoSize = true;
             hint.Location = new Point(20, 78);
             Controls.Add(hint);
@@ -99,16 +100,57 @@ namespace GenshinOptimizerPortable
             FormClosing += delegate { server.Stop(); };
         }
 
+        private static readonly string[] BrowserCandidates = new string[]
+        {
+            @"%ProgramFiles%\Google\Chrome\Application\chrome.exe",
+            @"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe",
+            @"%LocalAppData%\Google\Chrome\Application\chrome.exe",
+            @"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe",
+            @"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe",
+            @"%ProgramFiles%\Mozilla Firefox\firefox.exe",
+            @"%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe",
+        };
+
         private static void OpenBrowser(string target)
         {
             try
             {
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+                return;
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("无法打开浏览器：" + ex.Message, "Genshin Optimizer");
             }
+
+            foreach (string candidate in BrowserCandidates)
+            {
+                string exe = Environment.ExpandEnvironmentVariables(candidate);
+                if (!File.Exists(exe)) continue;
+                try
+                {
+                    Process.Start(new ProcessStartInfo(exe, "\"" + target + "\"") { UseShellExecute = false });
+                    return;
+                }
+                catch
+                {
+                }
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", target) { UseShellExecute = false });
+                return;
+            }
+            catch
+            {
+            }
+
+            MessageBox.Show(
+                "没能自动打开浏览器。\n\n请手动复制上面的地址，粘贴到任意浏览器中打开；\n在此提示框上按 Ctrl+C 也可复制全文。",
+                "Genshin Optimizer",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
         }
     }
 

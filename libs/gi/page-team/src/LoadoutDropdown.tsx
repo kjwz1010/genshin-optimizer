@@ -90,11 +90,11 @@ export function LoadoutDropdown({
               minRows={2}
             />
             <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button color="error" fullWidth onClick={onHide}>
+              <Button fullWidth onClick={onHide}>
                 {t('loDropdown.createModal.cancel')}
               </Button>
               <Button
-                color="success"
+                variant="contained"
                 fullWidth
                 onClick={newLoadout}
                 disabled={!newName}

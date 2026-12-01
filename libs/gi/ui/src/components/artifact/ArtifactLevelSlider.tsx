@@ -42,6 +42,7 @@ export function ArtifactLevelSlider({
     <Box
       sx={{
         width: '100%',
+        minHeight: 40,
         display: 'flex',
         alignItems: 'center',
         bgcolor: dark ? 'contentNormal.main' : 'contentLight.main',

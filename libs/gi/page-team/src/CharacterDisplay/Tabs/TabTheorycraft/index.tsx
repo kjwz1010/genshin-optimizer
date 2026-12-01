@@ -391,7 +391,7 @@ export default function TabTheorycraft() {
                     !distributedSubstats ||
                     distributedSubstats > maxTotalRolls
                   }
-                  color="success"
+                  variant="contained"
                   startIcon={<CalculateIcon />}
                 >
                   {t('tabTheorycraft.distribute')}

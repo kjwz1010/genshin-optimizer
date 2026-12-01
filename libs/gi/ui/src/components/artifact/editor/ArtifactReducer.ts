@@ -16,6 +16,7 @@ type InitialValueMessage = {
   index: number
   value: number | undefined
 }
+type MoveSubstatMessage = { type: 'moveSubstat'; from: number; to: number }
 export type ArtifactReducerMessage =
   | ResetMessage
   | SubstatMessage
@@ -23,6 +24,7 @@ export type ArtifactReducerMessage =
   | UpdateMessage
   | UnactivatedSubstatMessage
   | InitialValueMessage
+  | MoveSubstatMessage
 
 function activeSubstatCount(artifact: IArtifact): number {
   return artifact.substats.filter(({ key }) => key).length
@@ -160,6 +162,15 @@ export function artifactReducer(
           value === undefined
             ? { key: substat.key, value: substat.value }
             : { ...substat, initialValue: value }
+        return { ...state! }
+      }
+      case 'moveSubstat': {
+        const { from, to } = action
+        if (from === to || from < 0 || from > 3 || to < 0 || to > 3)
+          return state!
+        const substats = [...state!.substats]
+        ;[substats[from], substats[to]] = [substats[to], substats[from]]
+        state!.substats = substats
         return { ...state! }
       }
       case 'overwrite':

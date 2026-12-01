@@ -4,6 +4,7 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  BootstrapTooltip,
   CardThemed,
   ModalWrapper,
   TextFieldLazy,
@@ -20,6 +21,7 @@ import {
   Chip,
   Divider,
   Grid,
+  IconButton,
   Typography,
 } from '@mui/material'
 import { useCallback, useContext } from 'react'
@@ -122,153 +124,155 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
 
   return (
     <CardThemed
-      sx={{
+      sx={(theme) => ({
         height: '100%',
-        boxShadow: current ? '0px 0px 0px 2px green inset' : undefined,
-      }}
+        display: 'flex',
+        flexDirection: 'column',
+        borderColor: current ? `${theme.palette.success.main}80` : undefined,
+      })}
     >
       <CardContent
         sx={{
           display: 'flex',
-          gap: 1,
-          justifyContent: 'space-between',
-          alignItems: 'center',
+          flexDirection: 'column',
+          gap: 1.5,
+          height: '100%',
         }}
       >
-        <TextFieldLazy
-          size="small"
-          fullWidth
-          value={name}
-          sx={{ borderRadius: 1, px: 1, flexGrow: 1 }}
-          onChange={(name) => {
-            database.dbMeta.set({ name })
-            database.toExtraLocalDB()
-          }}
-        />
-        {!current && (
-          <Button
-            startIcon={<ImportExport />}
-            onClick={onSwap}
-            color="warning"
-            disabled={readOnly}
-          >
-            {t('DatabaseCard.button.swap')}
-          </Button>
-        )}
-        <Chip
-          color={current ? 'success' : 'secondary'}
-          label={
-            current
-              ? t('DatabaseCard.currentDB')
-              : `${t('DatabaseCard.title')} ${database.dbIndex}`
-          }
-        />
-      </CardContent>
-      <Divider />
-      <CardContent>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <TextFieldLazy
+            size="small"
+            fullWidth
+            value={name}
+            sx={{ borderRadius: 1, px: 1 }}
+            onChange={(name) => {
+              database.dbMeta.set({ name })
+              database.toExtraLocalDB()
+            }}
+          />
+          {!current && (
+            <BootstrapTooltip title={t('DatabaseCard.button.swap')}>
+              <span>
+                <IconButton
+                  onClick={onSwap}
+                  disabled={readOnly}
+                  sx={{ color: 'warning.main' }}
+                >
+                  <ImportExport />
+                </IconButton>
+              </span>
+            </BootstrapTooltip>
+          )}
+          <Chip
+            size="small"
+            color={current ? 'success' : 'default'}
+            variant={current ? 'filled' : 'outlined'}
+            label={
+              current
+                ? t('DatabaseCard.currentDB')
+                : `${t('DatabaseCard.title')} ${database.dbIndex}`
+            }
+          />
+        </Box>
+        <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
+        <Grid container columns={2} columnSpacing={3} rowSpacing={0.5}>
+          {(
+            [
+              ['count.chars', numChar],
+              ['count.arts', numArt],
+              ['count.weapons', numWeapon],
+              ['count.teams', numTeams],
+              ['count.loadouts', numLoadouts],
+              ['count.builds', numBuilds],
+            ] as const
+          ).map(([i18nKey, value]) => (
+            <Grid size={1} key={i18nKey}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'space-between',
+                  gap: 1,
+                }}
+              >
+                <Typography variant="body2" color="textSecondary" noWrap>
+                  <Trans t={t} i18nKey={i18nKey} />
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {value}
+                </Typography>
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
         <Box
           sx={{
+            mt: 'auto',
             display: 'flex',
-            gap: 2,
+            flexWrap: 'wrap',
+            gap: 0.5,
+            pt: 1,
           }}
         >
-          <Box
-            sx={{
-              flexGrow: 1,
-            }}
+          <Button
+            size="small"
+            disabled={!hasData}
+            color="info"
+            onClick={copyToClipboard}
+            startIcon={<ContentPasteIcon />}
           >
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.chars" /> <strong>{numChar}</strong>
-            </Typography>
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.arts" /> <strong>{numArt}</strong>
-            </Typography>
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.weapons" />{' '}
-              <strong>{numWeapon}</strong>
-            </Typography>
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.teams" /> <strong>{numTeams}</strong>
-            </Typography>
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.loadouts" />{' '}
-              <strong>{numLoadouts}</strong>
-            </Typography>
-            <Typography noWrap>
-              <Trans t={t} i18nKey="count.builds" />{' '}
-              <strong>{numBuilds}</strong>
-            </Typography>
-          </Box>
-          <Box>
-            <Grid container spacing={1} columns={{ xs: 2 }}>
-              <Grid size={1}>
-                <Button
-                  fullWidth
-                  disabled={!hasData}
-                  color="info"
-                  onClick={copyToClipboard}
-                  startIcon={<ContentPasteIcon />}
-                >
-                  <Trans t={t} i18nKey="DatabaseCard.button.copy" />
-                </Button>
-              </Grid>
-              <Grid size={1}>
-                <ModalWrapper open={uploadOpen} onClose={onClose}>
-                  <UploadCard index={index} onReplace={onClose} />
-                </ModalWrapper>
-                <Button
-                  fullWidth
-                  component="span"
-                  nativeButton={false}
-                  color="info"
-                  startIcon={<Upload />}
-                  onClick={onOpen}
-                  disabled={readOnly}
-                >
-                  {t('DatabaseCard.button.upload')}
-                </Button>
-              </Grid>
-              <Grid size={1}>
-                <Button
-                  fullWidth
-                  disabled={!hasData}
-                  onClick={download}
-                  startIcon={<Download />}
-                >
-                  {t('DatabaseCard.button.download')}
-                </Button>
-              </Grid>
-              <Grid size={1}>
-                <Button
-                  fullWidth
-                  disabled={!hasData || readOnly}
-                  color="error"
-                  onClick={onDelete}
-                  startIcon={<Delete />}
-                >
-                  {t('DatabaseCard.button.delete')}
-                </Button>
-              </Grid>
-              {shouldShowDevComponents && (
-                <Grid size={2}>
-                  <Button
-                    fullWidth
-                    color="warning"
-                    disabled={readOnly}
-                    onClick={onAddDevData}
-                  >
-                    {t('DatabaseCard.button.addDevData')}
-                  </Button>
-                </Grid>
-              )}
-            </Grid>
-            {!!lastEdit && (
-              <Typography noWrap align="center" style={{ paddingTop: '1.5em' }}>
-                <strong>{new Date(lastEdit).toLocaleString()}</strong>
-              </Typography>
-            )}
-          </Box>
+            <Trans t={t} i18nKey="DatabaseCard.button.copy" />
+          </Button>
+          <ModalWrapper open={uploadOpen} onClose={onClose}>
+            <UploadCard index={index} onReplace={onClose} />
+          </ModalWrapper>
+          <Button
+            size="small"
+            component="span"
+            nativeButton={false}
+            color="info"
+            startIcon={<Upload />}
+            onClick={onOpen}
+            disabled={readOnly}
+          >
+            {t('DatabaseCard.button.upload')}
+          </Button>
+          <Button
+            size="small"
+            disabled={!hasData}
+            onClick={download}
+            startIcon={<Download />}
+          >
+            {t('DatabaseCard.button.download')}
+          </Button>
+          <Button
+            size="small"
+            disabled={!hasData || readOnly}
+            color="error"
+            onClick={onDelete}
+            startIcon={<Delete />}
+          >
+            {t('DatabaseCard.button.delete')}
+          </Button>
+          {shouldShowDevComponents && (
+            <Button
+              size="small"
+              color="warning"
+              disabled={readOnly}
+              onClick={onAddDevData}
+            >
+              {t('DatabaseCard.button.addDevData')}
+            </Button>
+          )}
         </Box>
+        {!!lastEdit && (
+          <Typography variant="caption" color="textSecondary">
+            {new Date(lastEdit).toLocaleString()}
+          </Typography>
+        )}
       </CardContent>
     </CardThemed>
   )

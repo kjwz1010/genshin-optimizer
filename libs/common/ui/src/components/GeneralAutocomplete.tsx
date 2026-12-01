@@ -60,6 +60,7 @@ export function GeneralAutocomplete<T extends string>({
   toExItemLabel,
   toExLabel,
   textFieldProps,
+  size,
   ...acProps
 }: GeneralAutocompleteProps<T>) {
   const value = options.find((o) => o.key === valueKey)
@@ -67,6 +68,7 @@ export function GeneralAutocomplete<T extends string>({
   return (
     <Autocomplete
       autoHighlight
+      size={size}
       options={options}
       value={value ?? null}
       onChange={(_event, newValue, _reason) => onChange(newValue?.key ?? null)}
@@ -81,6 +83,7 @@ export function GeneralAutocomplete<T extends string>({
           <TextField
             {...params}
             {...(textFieldProps as TextFieldProps)}
+            size={size}
             label={label}
             color={valueKey ? 'success' : 'primary'}
             slotProps={{
@@ -159,6 +162,7 @@ export function GeneralAutocompleteMulti<T extends string>({
   toExItemLabel,
   toExLabel,
   chipProps,
+  size,
   ...acProps
 }: GeneralAutocompleteMultiProps<T>) {
   const value = useMemo(
@@ -171,6 +175,7 @@ export function GeneralAutocompleteMulti<T extends string>({
   return (
     <Autocomplete
       autoHighlight
+      size={size}
       options={options}
       multiple
       disableCloseOnSelect
@@ -183,6 +188,7 @@ export function GeneralAutocompleteMulti<T extends string>({
       renderInput={(params) => (
         <TextField
           {...params}
+          size={size}
           label={label}
           color={keys.length ? 'success' : 'primary'}
           slotProps={{

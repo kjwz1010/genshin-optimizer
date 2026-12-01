@@ -49,11 +49,9 @@ export default function KQMSButton({
             </DialogContentText>
           </DialogContent>
           <DialogActions>
-            <Button onClick={onClose} color="error">
-              {t('ui:close')}
-            </Button>
+            <Button onClick={onClose}>{t('ui:close')}</Button>
             <Button
-              color="success"
+              variant="contained"
               onClick={() => {
                 onClose()
                 action()

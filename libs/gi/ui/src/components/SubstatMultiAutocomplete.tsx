@@ -47,6 +47,7 @@ export function SubstatMultiAutocomplete<
   )
   return (
     <GeneralAutocompleteMulti
+      size="small"
       fullWidth={fullWidth}
       options={options}
       toImg={toImg}

@@ -1443,6 +1443,13 @@
       "sands": "UI_RelicIcon_15048_5",
       "goblet": "UI_RelicIcon_15048_1",
       "circlet": "UI_RelicIcon_15048_3"
+    },
+    "EpochalAdventBeta": {
+      "flower": "UI_RelicIcon_15049_4",
+      "plume": "UI_RelicIcon_15049_2",
+      "sands": "UI_RelicIcon_15049_5",
+      "goblet": "UI_RelicIcon_15049_1",
+      "circlet": "UI_RelicIcon_15049_3"
     }
   },
   "chars": {

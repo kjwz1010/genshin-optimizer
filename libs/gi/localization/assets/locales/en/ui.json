@@ -38,6 +38,7 @@
   "close": "Close",
   "sortMap": {
     "new": "New",
+    "created": "Creation Order",
     "name": "Name",
     "level": "Level",
     "rarity": "Rarity",

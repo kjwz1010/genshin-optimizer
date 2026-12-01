@@ -1150,7 +1150,7 @@ function CopyTcButton({ build }: { build: GeneratedBuild }) {
               <Button onClick={OnHideTcPrompt}>
                 {t('createBuildTc.cancel')}
               </Button>
-              <Button color="success" disabled={!name} onClick={toTc}>
+              <Button variant="contained" disabled={!name} onClick={toTc}>
                 {t('createBuildTc.create')}
               </Button>
             </Box>
@@ -1231,7 +1231,7 @@ function CopyBuildButton({
                 <Button onClick={OnHidePrompt}>
                   {t('createBuildReal.cancel')}
                 </Button>
-                <Button type="submit" color="success" disabled={!name}>
+                <Button type="submit" variant="contained" disabled={!name}>
                   {t('createBuildReal.create')}
                 </Button>
               </Box>

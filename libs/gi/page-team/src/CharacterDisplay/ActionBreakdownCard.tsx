@@ -21,13 +21,12 @@ import {
 } from '@mui/material'
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TargetSelectorModal } from './Tabs/TabOptimize/Components/TargetSelectorModal'
 import type {
+  ActionRulesStore,
   TeamDpsCharacterRules,
   TeamDpsKind,
   TeamDpsRuleEntry,
 } from '../TeamDps/actionRules'
-import type { ActionRulesStore } from '../TeamDps/actionRules'
 import {
   effectiveCharacterRules,
   emptyCharacterRules,
@@ -36,6 +35,7 @@ import {
   segmentsOf,
   teamDpsKinds,
 } from '../TeamDps/actionRules'
+import { TargetSelectorModal } from './Tabs/TabOptimize/Components/TargetSelectorModal'
 
 const fmt = (n: number) =>
   n >= 1000
@@ -88,7 +88,7 @@ export default function ActionBreakdownCard() {
       <Divider />
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {!hasAny ? (
-          <Typography color="text.secondary">
+          <Typography color="textSecondary">
             {t('actionBreakdown.empty')}
           </Typography>
         ) : (
@@ -97,13 +97,13 @@ export default function ActionBreakdownCard() {
             if (!segments.length) return null
             return (
               <Box key={kind}>
-                <Typography color="primary.main" sx={{ fontWeight: 600 }}>
+                <Typography color="primary" sx={{ fontWeight: 600 }}>
                   {t(kindLabelKey[kind])}
                 </Typography>
                 {segments.map((segment) => (
                   <Box key={segment} sx={{ pl: 1, pt: 0.5 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {`${kind}${segment}`}
+                    <Typography variant="body2" color="textSecondary">
+                      {`${t(kindLabelKey[kind])} · ${segment}`}
                     </Typography>
                     {rules[kind][segment].map((entry, index) => {
                       const n = entryNode(data, entry)
@@ -124,7 +124,7 @@ export default function ActionBreakdownCard() {
                               {`${entry.section}/${entry.key}`}
                             </Typography>
                           )}
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" color="textSecondary">
                             {t('actionBreakdown.perHit', {
                               value: fmt(n?.value ?? 0),
                             })}
@@ -268,7 +268,7 @@ function ActionRulesModal({
                     </Button>
                   </Box>
                   {!segmentsOf(draft, kind).length && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {t('actionBreakdown.noSegment')}
                     </Typography>
                   )}
@@ -281,7 +281,10 @@ function ActionRulesModal({
                           gap: 1,
                         }}
                       >
-                        <Chip size="small" label={`${kind}${segment}`} />
+                        <Chip
+                          size="small"
+                          label={`${t(kindLabelKey[kind])} · ${segment}`}
+                        />
                         <Box sx={{ flexGrow: 1 }} />
                         <IconButton
                           size="small"

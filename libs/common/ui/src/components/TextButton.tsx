@@ -3,7 +3,7 @@ import { Button, styled } from '@mui/material'
 
 const DisabledButton = styled(Button)(({ theme }) => ({
   '&.Mui-disabled': {
-    backgroundColor: theme.palette.primary.dark,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     color: theme.palette.text.secondary,
   },
 }))

@@ -27,5 +27,14 @@ export function PercentBadge({
           `${(value * 100).toFixed()}%`,
         ]
       : ['secondary', value]
-  return <SqBadge color={valid ? badgeColor : 'error'}>{text}</SqBadge>
+  if (!valid)
+    return (
+      <SqBadge
+        color="secondary"
+        style={{ backgroundColor: 'rgba(200,60,60,0.16)', color: '#ff8a80' }}
+      >
+        {text}
+      </SqBadge>
+    )
+  return <SqBadge color={badgeColor}>{text}</SqBadge>
 }

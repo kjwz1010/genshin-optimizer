@@ -216,45 +216,40 @@ function WeaponFilter({
                       </ToggleButton>
                     ))}
                   </SolidToggleButtonGroup>
-                  <Button
-                    startIcon={<BusinessCenterIcon />}
-                    color={showInventory ? 'success' : 'secondary'}
-                    onClick={() =>
+                  <SolidToggleButtonGroup
+                    fullWidth
+                    size="small"
+                    value={[
+                      ...(showInventory ? ['inventory'] : []),
+                      ...(showEquipped ? ['equipped'] : []),
+                    ]}
+                    onChange={(_, value) => {
+                      const next = value as string[]
                       database.displayWeapon.set({
-                        showInventory: !showInventory,
+                        showInventory: next.includes('inventory'),
+                        showEquipped: next.includes('equipped'),
                       })
-                    }
+                    }}
                   >
-                    {t('weaponInInv')}{' '}
-                    <Chip
-                      sx={{ ml: 1 }}
-                      label={equippedTotal['unequipped']}
-                      size="small"
-                    />
-                  </Button>
-                  <Button
-                    startIcon={<PersonSearchIcon />}
-                    color={showEquipped ? 'success' : 'secondary'}
-                    onClick={() =>
-                      database.displayWeapon.set({
-                        showEquipped: !showEquipped,
-                      })
-                    }
-                  >
-                    {t('equippedWeapon')}{' '}
-                    <Chip
-                      sx={{ ml: 1 }}
-                      label={equippedTotal['equipped']}
-                      size="small"
-                    />
-                  </Button>
+                    <ToggleButton
+                      value="inventory"
+                      sx={{ display: 'flex', gap: 1 }}
+                    >
+                      <BusinessCenterIcon />
+                      {t('weaponInInv')}
+                      <Chip label={equippedTotal['unequipped']} size="small" />
+                    </ToggleButton>
+                    <ToggleButton
+                      value="equipped"
+                      sx={{ display: 'flex', gap: 1 }}
+                    >
+                      <PersonSearchIcon />
+                      {t('equippedWeapon')}
+                      <Chip label={equippedTotal['equipped']} size="small" />
+                    </ToggleButton>
+                  </SolidToggleButtonGroup>
                 </Stack>
-                <Stack
-                  spacing={1.5}
-                  sx={{
-                    pt: 1.5,
-                  }}
-                >
+                <Stack spacing={1} sx={{ mt: 1 }}>
                   <Suspense fallback={null}>
                     <BootstrapTooltip
                       title={showEquipped ? t('locationsTooltip') : ''}
@@ -317,99 +312,58 @@ function WeaponRedButtons({ weaponIds }: { weaponIds: string[] }) {
     weaponIds.map((id) => database.weapons.set(id, { lock: false }))
 
   return (
-    <Grid
-      container
-      spacing={1}
+    <Box
       sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
+        gap: 1,
       }}
     >
-      <Grid
-        size={{
-          xs: 16,
-          sm: 8,
-          md: 4,
-        }}
+      <Button
+        size="small"
+        color="error"
+        disabled={!numDelete}
+        onClick={deleteWeapons}
+        startIcon={<DeleteForeverIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numDelete}
-          onClick={deleteWeapons}
-          startIcon={<DeleteForeverIcon />}
-        >
-          <Trans t={t} i18nKey="button.deleteWeapons">
-            Delete Weapons
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numDelete ? 'success' : 'secondary'}>
-            {numDelete}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={{
-          xs: 16,
-          sm: 8,
-          md: 4,
-        }}
+        <Trans t={t} i18nKey="button.deleteWeapons">
+          Delete Weapons
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numDelete}</SqBadge>
+      </Button>
+      <Button
+        size="small"
+        color="inherit"
+        disabled={!numLock}
+        onClick={unlockWeapons}
+        startIcon={<LockOpenIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numLock}
-          onClick={unlockWeapons}
-          startIcon={<LockOpenIcon />}
-        >
-          <Trans t={t} i18nKey="button.unlockWeapons">
-            Unlock Weapons
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numLock ? 'success' : 'secondary'}>
-            {numLock}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={{
-          xs: 16,
-          sm: 8,
-          md: 4,
-        }}
+        <Trans t={t} i18nKey="button.unlockWeapons">
+          Unlock Weapons
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numLock}</SqBadge>
+      </Button>
+      <Button
+        size="small"
+        color="inherit"
+        disabled={!numUnlock}
+        onClick={lockWeapons}
+        startIcon={<LockIcon />}
       >
-        <Button
-          fullWidth
-          color="error"
-          disabled={!numUnlock}
-          onClick={lockWeapons}
-          startIcon={<LockIcon />}
-        >
-          <Trans t={t} i18nKey="button.lockWeapons">
-            Lock Weapons
-          </Trans>
-          <SqBadge sx={{ ml: 1 }} color={numUnlock ? 'success' : 'secondary'}>
-            {numUnlock}
-          </SqBadge>
-        </Button>
-      </Grid>
-      <Grid
-        size={12}
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-around',
-        }}
-      >
-        <Typography
-          variant="caption"
-          sx={{
-            color: 'text.secondary',
-          }}
-        >
-          <Trans t={t} i18nKey="buttonHint">
-            Note: the red buttons above only apply to
-            <b>currently filtered weapons</b>
-          </Trans>
-        </Typography>
-      </Grid>
-    </Grid>
+        <Trans t={t} i18nKey="button.lockWeapons">
+          Lock Weapons
+        </Trans>
+        <SqBadge sx={{ ml: 1 }}>{numUnlock}</SqBadge>
+      </Button>
+      <Box sx={{ flexGrow: 1 }} />
+      <Typography variant="caption" color="textSecondary">
+        <Trans t={t} i18nKey="buttonHint">
+          Note: the red buttons above only apply to
+          <b>currently filtered weapons</b>
+        </Trans>
+      </Typography>
+    </Box>
   )
 }
 

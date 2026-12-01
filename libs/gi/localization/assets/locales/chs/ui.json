@@ -32,6 +32,7 @@
   "close": "关闭",
   "sortMap": {
     "new": "新",
+    "created": "创建顺序",
     "name": "名称",
     "level": "等级",
     "rarity": "稀有度",
