@@ -119,9 +119,22 @@ export default function PageArtifact() {
   return (
     <Box
       sx={{
+        '--artifact-page-bg': '#151E2E',
+        '--artifact-page-panel': '#1E293B',
+        '--artifact-page-field': '#172235',
+        '--artifact-page-border': '#344259',
+        '--artifact-page-text': '#E8EDF5',
+        '--artifact-page-muted': '#A7B4C8',
+        '--artifact-page-accent': '#7DB7FF',
+        '--artifact-page-error': '#FF9B94',
         display: 'flex',
         flexDirection: 'column',
-        gap: 1,
+        gap: 1.5,
+        color: 'var(--artifact-page-text)',
+        '& .artifact-page-panel': {
+          bgcolor: 'var(--artifact-page-bg)',
+          borderColor: 'var(--artifact-page-border)',
+        },
       }}
     >
       <Suspense fallback={false}>
@@ -139,13 +152,34 @@ export default function PageArtifact() {
           setArtifactIdToEdit={setArtifactIdToEdit}
         />
       </Suspense>
-      <InfoComponent
-        pageKey="artifactPage"
-        modalTitle={t('info.title')}
-        text={t('tipsOfTheDay', { returnObjects: true }) as string[]}
+      <Box
+        sx={{
+          '& > .MuiCard-root': {
+            bgcolor: 'var(--artifact-page-bg)',
+            borderColor: 'var(--artifact-page-border)',
+            p: 0.5,
+          },
+          '& .MuiGrid-container': {
+            alignItems: 'center',
+            columnGap: 1,
+          },
+          '& .MuiTypography-caption': { color: 'var(--artifact-page-muted)' },
+          '& .MuiButton-colorInfo': {
+            bgcolor: 'var(--artifact-page-panel)',
+            color: 'var(--artifact-page-accent)',
+            boxShadow: 'none',
+            '&:hover': { bgcolor: '#26364D' },
+          },
+        }}
       >
-        <ArtifactInfoDisplay />
-      </InfoComponent>
+        <InfoComponent
+          pageKey="artifactPage"
+          modalTitle={t('info.title')}
+          text={t('tipsOfTheDay', { returnObjects: true }) as string[]}
+        >
+          <ArtifactInfoDisplay />
+        </InfoComponent>
+      </Box>
 
       {noArtifact && <AddArtInfo />}
 
@@ -154,47 +188,59 @@ export default function PageArtifact() {
         total={totalArtNum}
         artifactIds={filteredArtIds}
       />
-      <CardThemed>
-        <CardContent>
+      <CardThemed className="artifact-page-panel">
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.25,
+            p: { xs: 1.25, sm: 1.75 },
+            '&:last-child': { pb: { xs: 1.25, sm: 1.75 } },
+          }}
+        >
           <Box
             sx={{
-              pb: 2,
               display: 'flex',
-              justifyContent: 'space-between',
+              gap: 1.25,
               alignItems: 'center',
               flexWrap: 'wrap',
+              '& > .MuiTypography-root': {
+                color: 'var(--artifact-page-muted)',
+                flex: '1 1 auto',
+              },
+              '& .MuiButtonGroup-root .MuiButton-root': {
+                bgcolor: 'var(--artifact-page-field)',
+              },
             }}
           >
             <ShowingAndSortOptionSelect
               showingTextProps={showingTextProps}
               sortByButtonProps={sortByButtonProps}
             />
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Button
+                variant="outlined"
+                onClick={onShowDup}
+                startIcon={<DifferenceIcon />}
+                sx={{
+                  borderColor: 'var(--artifact-page-border)',
+                  bgcolor: 'var(--artifact-page-field)',
+                }}
+              >
+                {t('showDup')}
+              </Button>
+              <Button
+                variant="contained"
+                onClick={() => setArtifactIdToEdit('new')}
+                startIcon={<AddIcon />}
+              >
+                {t('addNew')}
+              </Button>
+            </Box>
           </Box>
           <ArtifactRedButtons artifactIds={filteredArtIds} />
         </CardContent>
       </CardThemed>
-      <Grid container columns={columns} spacing={1}>
-        <Grid size="grow">
-          <Button
-            fullWidth
-            variant="contained"
-            onClick={() => setArtifactIdToEdit('new')}
-            startIcon={<AddIcon />}
-          >
-            {t('addNew')}
-          </Button>
-        </Grid>
-        <Grid size={1}>
-          <Button
-            fullWidth
-            onClick={onShowDup}
-            color="info"
-            startIcon={<DifferenceIcon />}
-          >
-            {t('showDup')}
-          </Button>
-        </Grid>
-      </Grid>
       <Suspense
         fallback={
           <Skeleton

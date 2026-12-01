@@ -13,6 +13,7 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import type { WeaponSortKey } from '@genshin-optimizer/gi/db'
 import { initialWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -24,15 +25,16 @@ import {
   weaponSortMap,
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
+import SearchIcon from '@mui/icons-material/Search'
 import {
   Box,
   Button,
   CardContent,
   Grid,
+  InputAdornment,
   Skeleton,
   TextField,
 } from '@mui/material'
-import type { ChangeEvent } from 'react'
 import {
   Suspense,
   useCallback,
@@ -48,7 +50,7 @@ import WeaponFilter, { WeaponRedButtons } from './WeaponFilter'
 const columns = { xs: 1, sm: 2, md: 3, lg: 3, xl: 4 }
 const numToShowMap = { xs: 10, sm: 12, md: 24, lg: 24, xl: 24 }
 
-const sortKeys = Object.keys(weaponSortMap)
+const sortKeys = Object.keys(weaponSortMap) as WeaponSortKey[]
 export default function PageWeapon() {
   const { t } = useTranslation(['page_weapon', 'ui', 'weaponNames_gen'])
   const database = useDatabase()
@@ -179,17 +181,41 @@ export default function PageWeapon() {
   const sortByButtonProps = {
     sortKeys: [...sortKeys],
     value: sortType,
-    onChange: (sortType) => database.displayWeapon.set({ sortType }),
+    onChange: (sortType: WeaponSortKey) =>
+      database.displayWeapon.set({ sortType }),
     ascending: ascending,
-    onChangeAsc: (ascending) => database.displayWeapon.set({ ascending }),
+    onChangeAsc: (ascending: boolean) =>
+      database.displayWeapon.set({ ascending }),
   }
 
   return (
     <Box
       sx={{
+        '--weapon-page-bg': '#151E2E',
+        '--weapon-page-panel': '#1E293B',
+        '--weapon-page-field': '#172235',
+        '--weapon-page-border': '#344259',
+        '--weapon-page-text': '#E8EDF5',
+        '--weapon-page-muted': '#A7B4C8',
+        '--weapon-page-accent': '#7DB7FF',
+        '--weapon-page-error': '#FF9B94',
         display: 'flex',
         flexDirection: 'column',
-        gap: 1,
+        gap: 1.5,
+        color: 'var(--weapon-page-text)',
+        '& .weapon-page-panel': {
+          bgcolor: 'var(--weapon-page-bg)',
+          borderColor: 'var(--weapon-page-border)',
+        },
+        '& .weapon-page-panel .MuiOutlinedInput-root': {
+          bgcolor: 'var(--weapon-page-field)',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'var(--weapon-page-border)',
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'var(--weapon-page-accent)',
+          },
+        },
       }}
     >
       <Suspense fallback={false}>
@@ -213,33 +239,61 @@ export default function PageWeapon() {
         total={totalWeaponNum}
         weaponIds={weaponIds}
       />
-      <CardThemed>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <CardThemed className="weapon-page-panel">
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.25,
+            p: { xs: 1.25, sm: 1.75 },
+            '&:last-child': { pb: { xs: 1.25, sm: 1.75 } },
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
-              justifyContent: 'space-between',
+              gap: 1.25,
               alignItems: 'center',
               flexWrap: 'wrap',
+              '& > .MuiTypography-root': {
+                color: 'var(--weapon-page-muted)',
+                flex: '1 1 auto',
+              },
+              '& .MuiButtonGroup-root .MuiButton-root': {
+                bgcolor: 'var(--weapon-page-field)',
+              },
             }}
           >
             <TextField
-              autoFocus
               size="small"
               value={searchTerm}
-              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(e) => setSearchTerm(e.target.value)}
               label={t('weaponName')}
-              sx={{ height: '100%' }}
+              sx={{
+                flexBasis: { xs: '100%', sm: 240 },
+                minWidth: 0,
+              }}
               slotProps={{
-                input: { sx: { height: '100%' } },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <ShowingAndSortOptionSelect
               showingTextProps={showingTextProps}
               sortByButtonProps={sortByButtonProps}
             />
+            <Button
+              variant="contained"
+              onClick={onNewWeaponModalShow}
+              startIcon={<AddIcon />}
+            >
+              {t('addWeapon')}
+            </Button>
           </Box>
           <WeaponRedButtons weaponIds={weaponIds} />
         </CardContent>
@@ -252,14 +306,6 @@ export default function PageWeapon() {
           />
         }
       >
-        <Button
-          fullWidth
-          variant="contained"
-          onClick={onNewWeaponModalShow}
-          startIcon={<AddIcon />}
-        >
-          {t('page_weapon:addWeapon')}
-        </Button>
         <Grid container spacing={1} columns={columns}>
           {weaponIdsToShow.map((weaponId) => (
             <Grid key={weaponId} size={1}>

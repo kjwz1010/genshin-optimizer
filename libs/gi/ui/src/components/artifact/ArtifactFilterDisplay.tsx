@@ -41,6 +41,7 @@ const excludedValues = ['excluded', 'included'] as const
 
 const rarityHandler = handleMultiSelect([...allArtifactRarityKeys])
 const lockedHandler = handleMultiSelect([...lockedValues])
+const locationModeHandler = handleMultiSelect(['inventory', 'equipped'])
 const lineHandler = handleMultiSelect([1, 2, 3, 4])
 const excludedHandler = handleMultiSelect([...excludedValues])
 
@@ -85,6 +86,17 @@ export function ArtifactFilterDisplay({
     lines = [],
     excluded = [...excludedValues],
   } = filterOption
+  const locationModes = [
+    ...(showInventory ? ['inventory'] : []),
+    ...(showEquipped ? ['equipped'] : []),
+  ]
+  const toggleLocationMode = (mode: 'inventory' | 'equipped') => {
+    const next = locationModeHandler(locationModes, mode)
+    filterOptionDispatch({
+      showInventory: next.includes('inventory'),
+      showEquipped: next.includes('equipped'),
+    })
+  }
 
   const database = useDatabase()
 
@@ -334,27 +346,21 @@ export function ArtifactFilterDisplay({
         </Stack>
       </Box>
       <Box sx={{ gridArea: 'b2', minWidth: 0 }}>
-        <SolidToggleButtonGroup
-          fullWidth
-          size="small"
-          value={[
-            ...(showInventory ? ['inventory'] : []),
-            ...(showEquipped ? ['equipped'] : []),
-          ]}
-          onChange={(_, value) => {
-            const next = value as string[]
-            filterOptionDispatch({
-              showInventory: next.includes('inventory'),
-              showEquipped: next.includes('equipped'),
-            })
-          }}
-        >
-          <ToggleButton value="inventory" sx={{ display: 'flex', gap: 1 }}>
+        <SolidToggleButtonGroup fullWidth size="small" value={locationModes}>
+          <ToggleButton
+            value="inventory"
+            sx={{ display: 'flex', gap: 1 }}
+            onClick={() => toggleLocationMode('inventory')}
+          >
             <BusinessCenterIcon />
             {t('artInInv')}
             <Chip label={equippedTotal['unequipped']} size="small" />
           </ToggleButton>
-          <ToggleButton value="equipped" sx={{ display: 'flex', gap: 1 }}>
+          <ToggleButton
+            value="equipped"
+            sx={{ display: 'flex', gap: 1 }}
+            onClick={() => toggleLocationMode('equipped')}
+          >
             <PersonSearchIcon />
             {t('equippedArt')}
             <Chip label={equippedTotal['equipped']} size="small" />

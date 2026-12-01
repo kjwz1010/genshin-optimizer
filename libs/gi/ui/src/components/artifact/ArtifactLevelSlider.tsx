@@ -60,8 +60,9 @@ export function ArtifactLevelSlider({
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                color: 'rgba(255,255,255,0.9)',
-                backgroundColor: 'rgb(30,120,200)',
+                color: 'var(--artifact-range-caption, rgba(255,255,255,0.9))',
+                backgroundColor:
+                  'var(--artifact-range-surface, rgb(30,120,200))',
               }}
             >
               {t('levelSliderTitle')}
@@ -83,7 +84,7 @@ export function ArtifactLevelSlider({
       </Box>
       <Slider
         sx={{ flex: '0 1 100%', mx: 2 }}
-        getAriaLabel={() => 'Arifact Level Range'}
+        getAriaLabel={() => 'Artifact Level Range'}
         value={[sliderLow, sliderHigh]}
         onChange={setSlider}
         onChangeCommitted={(_e, value) =>

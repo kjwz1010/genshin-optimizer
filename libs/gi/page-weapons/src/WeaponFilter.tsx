@@ -3,7 +3,6 @@ import {
   CardThemed,
   SolidToggleButtonGroup,
   SqBadge,
-  theme,
 } from '@genshin-optimizer/common/ui'
 import {
   bulkCatTotal,
@@ -34,7 +33,6 @@ import {
   Button,
   CardContent,
   Chip,
-  Divider,
   Grid,
   Stack,
   ToggleButton,
@@ -46,6 +44,7 @@ import { Trans, useTranslation } from 'react-i18next'
 const lockedValues = ['locked', 'unlocked'] as const
 
 const lockedHandler = handleMultiSelect([...lockedValues])
+const locationModeHandler = handleMultiSelect(['inventory', 'equipped'])
 
 function WeaponFilter({
   numShowing,
@@ -66,6 +65,17 @@ function WeaponFilter({
 
   const { weaponType, rarity, locked, showEquipped, showInventory, locations } =
     state
+  const locationModes = [
+    ...(showInventory ? ['inventory'] : []),
+    ...(showEquipped ? ['equipped'] : []),
+  ]
+  const toggleLocationMode = (mode: 'inventory' | 'equipped') => {
+    const next = locationModeHandler(locationModes, mode)
+    database.displayWeapon.set({
+      showInventory: next.includes('inventory'),
+      showEquipped: next.includes('equipped'),
+    })
+  }
 
   const weaponTotals = useMemo(
     () =>
@@ -115,163 +125,168 @@ function WeaponFilter({
   }, [database, weaponIds])
 
   return (
-    <CardThemed>
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <Grid container>
-          <Grid>
-            <Typography variant="h6">{t('weaponFilterTitle')}</Typography>
-          </Grid>
-          <Grid
+    <CardThemed className="weapon-page-panel">
+      <CardContent
+        sx={{
+          p: { xs: 1.25, sm: 1.75 },
+          '&:last-child': { pb: { xs: 1.25, sm: 1.75 } },
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 1,
+            mb: 1.25,
+            pb: 1,
+            borderBottom: '1px solid var(--weapon-page-border)',
+          }}
+        >
+          <Typography variant="h6" component="h2">
+            {t('weaponFilterTitle')}
+          </Typography>
+          <Typography
+            variant="body2"
             sx={{
-              flexGrow: 1,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
+              color: 'var(--weapon-page-muted)',
+              fontVariantNumeric: 'tabular-nums',
+              '& strong': { color: 'var(--weapon-page-text)' },
             }}
           >
-            <Typography>
-              <strong>{numShowing}</strong> / {total}
-            </Typography>
+            <strong>{numShowing}</strong> / {total}
+          </Typography>
+          <Button
+            size="small"
+            variant="outlined"
+            sx={{ ml: 'auto', borderColor: 'var(--weapon-page-border)' }}
+            onClick={() => database.displayWeapon.set({ action: 'reset' })}
+            startIcon={<ReplayIcon />}
+          >
+            {t('ui:reset')}
+          </Button>
+        </Box>
+
+        <Grid
+          container
+          spacing={{ xs: 1.5, md: 2 }}
+          sx={{
+            '& .MuiTypography-overline': {
+              color: 'var(--weapon-page-muted)',
+              fontWeight: 600,
+              lineHeight: 1.5,
+            },
+            '& .MuiToggleButtonGroup-grouped.MuiToggleButton-root': {
+              minHeight: 38,
+              minWidth: 0,
+              px: { xs: 0.5, sm: 1 },
+              gap: 0.5,
+              flexWrap: 'wrap',
+              color: 'var(--weapon-page-muted)',
+              bgcolor: 'var(--weapon-page-field)',
+              borderColor: 'var(--weapon-page-border)',
+              '&:hover:not(.Mui-disabled)': { bgcolor: '#26364D' },
+              '&.Mui-selected:not(.Mui-disabled)': {
+                bgcolor: 'var(--weapon-page-field)',
+                color: 'var(--weapon-page-muted)',
+              },
+              '& .MuiChip-root': { bgcolor: '#324058', height: 22 },
+            },
+            '& .MuiToggleButtonGroup-root:has(.MuiToggleButton-root:not(.Mui-selected)) .MuiToggleButton-root.Mui-selected:not(.Mui-disabled)':
+              {
+                bgcolor: '#2B405E',
+                color: 'var(--weapon-page-accent)',
+                boxShadow: 'inset 0 -2px 0 var(--weapon-page-accent)',
+              },
+          }}
+        >
+          <Grid size={{ xs: 12, md: 6 }} sx={{ minWidth: 0 }}>
+            <Stack spacing={1}>
+              <Typography variant="overline" component="h3">
+                {t('subheadings.general')}
+              </Typography>
+              <WeaponToggle
+                fullWidth
+                onChange={(weaponType) =>
+                  database.displayWeapon.set({ weaponType })
+                }
+                value={weaponType}
+                totals={weaponTotals}
+                size="small"
+              />
+              <WeaponRarityToggle
+                fullWidth
+                onChange={(rarity) => database.displayWeapon.set({ rarity })}
+                value={rarity}
+                totals={weaponRarityTotals}
+                size="small"
+              />
+            </Stack>
           </Grid>
-          <Grid>
-            <Button
-              size="small"
-              color="error"
-              onClick={() => database.displayWeapon.set({ action: 'reset' })}
-              startIcon={<ReplayIcon />}
-            >
-              <Trans t={t} i18nKey="ui:reset" />
-            </Button>
+          <Grid size={{ xs: 12, md: 6 }} sx={{ minWidth: 0 }}>
+            <Stack spacing={1}>
+              <Typography variant="overline" component="h3">
+                {t('subheadings.inventory')}
+              </Typography>
+              <SolidToggleButtonGroup fullWidth value={locked} size="small">
+                {lockedValues.map((v, i) => (
+                  <ToggleButton
+                    key={v}
+                    value={v}
+                    onClick={() =>
+                      database.displayWeapon.set({
+                        locked: lockedHandler(locked, v),
+                      })
+                    }
+                  >
+                    {i ? <LockOpenIcon /> : <LockIcon />}
+                    {t(`ui:${v}`)}
+                    <Chip label={lockedTotal[v]} size="small" />
+                  </ToggleButton>
+                ))}
+              </SolidToggleButtonGroup>
+              <SolidToggleButtonGroup
+                fullWidth
+                size="small"
+                value={locationModes}
+              >
+                <ToggleButton
+                  value="inventory"
+                  onClick={() => toggleLocationMode('inventory')}
+                >
+                  <BusinessCenterIcon />
+                  {t('weaponInInv')}
+                  <Chip label={equippedTotal['unequipped']} size="small" />
+                </ToggleButton>
+                <ToggleButton
+                  value="equipped"
+                  onClick={() => toggleLocationMode('equipped')}
+                >
+                  <PersonSearchIcon />
+                  {t('equippedWeapon')}
+                  <Chip label={equippedTotal['equipped']} size="small" />
+                </ToggleButton>
+              </SolidToggleButtonGroup>
+              <Suspense fallback={null}>
+                <BootstrapTooltip
+                  title={showEquipped ? t('locationsTooltip') : ''}
+                  placement="top"
+                >
+                  <span>
+                    <LocationFilterMultiAutocomplete
+                      totals={locationTotal}
+                      locations={showEquipped ? [] : locations}
+                      setLocations={(locations) =>
+                        database.displayWeapon.set({ locations })
+                      }
+                      disabled={showEquipped}
+                    />
+                  </span>
+                </BootstrapTooltip>
+              </Suspense>
+            </Stack>
           </Grid>
         </Grid>
-        <Box>
-          <Grid container spacing={1}>
-            <Grid
-              size={{
-                xs: 12,
-                md: 6,
-              }}
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              <Trans t={t} i18nKey="subheadings.general" />
-              <Stack spacing={1}>
-                <Divider sx={{ bgcolor: theme.palette.contentNormal.light }} />
-                <WeaponToggle
-                  fullWidth
-                  onChange={(weaponType) =>
-                    database.displayWeapon.set({ weaponType })
-                  }
-                  value={weaponType}
-                  totals={weaponTotals}
-                  size="small"
-                />
-                <WeaponRarityToggle
-                  sx={{ height: '100%' }}
-                  fullWidth
-                  onChange={(rarity) => database.displayWeapon.set({ rarity })}
-                  value={rarity}
-                  totals={weaponRarityTotals}
-                  size="small"
-                />
-              </Stack>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-                md: 6,
-              }}
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 1,
-              }}
-            >
-              <Box>
-                <Trans t={t} i18nKey="subheadings.inventory" />
-                <Stack spacing={1}>
-                  <Divider
-                    sx={{ bgcolor: theme.palette.contentNormal.light }}
-                  />
-                  <SolidToggleButtonGroup fullWidth value={locked} size="small">
-                    {lockedValues.map((v, i) => (
-                      <ToggleButton
-                        key={v}
-                        value={v}
-                        sx={{ display: 'flex', gap: 1 }}
-                        onClick={() =>
-                          database.displayWeapon.set({
-                            locked: lockedHandler(locked, v),
-                          })
-                        }
-                      >
-                        {i ? <LockOpenIcon /> : <LockIcon />}
-                        <Trans t={t} i18nKey={`ui:${v}`} />
-                        <Chip
-                          label={lockedTotal[i ? 'unlocked' : 'locked']}
-                          size="small"
-                        />
-                      </ToggleButton>
-                    ))}
-                  </SolidToggleButtonGroup>
-                  <SolidToggleButtonGroup
-                    fullWidth
-                    size="small"
-                    value={[
-                      ...(showInventory ? ['inventory'] : []),
-                      ...(showEquipped ? ['equipped'] : []),
-                    ]}
-                    onChange={(_, value) => {
-                      const next = value as string[]
-                      database.displayWeapon.set({
-                        showInventory: next.includes('inventory'),
-                        showEquipped: next.includes('equipped'),
-                      })
-                    }}
-                  >
-                    <ToggleButton
-                      value="inventory"
-                      sx={{ display: 'flex', gap: 1 }}
-                    >
-                      <BusinessCenterIcon />
-                      {t('weaponInInv')}
-                      <Chip label={equippedTotal['unequipped']} size="small" />
-                    </ToggleButton>
-                    <ToggleButton
-                      value="equipped"
-                      sx={{ display: 'flex', gap: 1 }}
-                    >
-                      <PersonSearchIcon />
-                      {t('equippedWeapon')}
-                      <Chip label={equippedTotal['equipped']} size="small" />
-                    </ToggleButton>
-                  </SolidToggleButtonGroup>
-                </Stack>
-                <Stack spacing={1} sx={{ mt: 1 }}>
-                  <Suspense fallback={null}>
-                    <BootstrapTooltip
-                      title={showEquipped ? t('locationsTooltip') : ''}
-                      placement="top"
-                    >
-                      <span>
-                        <LocationFilterMultiAutocomplete
-                          totals={locationTotal}
-                          locations={showEquipped ? [] : locations}
-                          setLocations={(locations) =>
-                            database.displayWeapon.set({ locations })
-                          }
-                          disabled={showEquipped}
-                        />
-                      </span>
-                    </BootstrapTooltip>
-                  </Suspense>
-                </Stack>
-              </Box>
-            </Grid>
-          </Grid>
-        </Box>
       </CardContent>
     </CardThemed>
   )
@@ -317,7 +332,25 @@ function WeaponRedButtons({ weaponIds }: { weaponIds: string[] }) {
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 1,
+        gap: 0.75,
+        pt: 1,
+        borderTop: '1px solid var(--weapon-page-border)',
+        '& .MuiButton-root': {
+          bgcolor: 'var(--weapon-page-field)',
+          '&:hover:not(.Mui-disabled)': { bgcolor: '#26364D' },
+        },
+        '& .MuiButton-colorError:not(.Mui-disabled)': {
+          color: 'var(--weapon-page-error)',
+          bgcolor: '#33232C',
+        },
+        '& .weapon-action-count': {
+          ml: 0.75,
+          bgcolor: 'var(--weapon-page-border)',
+          color: 'inherit',
+        },
+        '& .MuiButton-colorError .weapon-action-count': {
+          bgcolor: '#563740',
+        },
       }}
     >
       <Button
@@ -330,7 +363,7 @@ function WeaponRedButtons({ weaponIds }: { weaponIds: string[] }) {
         <Trans t={t} i18nKey="button.deleteWeapons">
           Delete Weapons
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numDelete}</SqBadge>
+        <SqBadge className="weapon-action-count">{numDelete}</SqBadge>
       </Button>
       <Button
         size="small"
@@ -342,7 +375,7 @@ function WeaponRedButtons({ weaponIds }: { weaponIds: string[] }) {
         <Trans t={t} i18nKey="button.unlockWeapons">
           Unlock Weapons
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numLock}</SqBadge>
+        <SqBadge className="weapon-action-count">{numLock}</SqBadge>
       </Button>
       <Button
         size="small"
@@ -354,13 +387,12 @@ function WeaponRedButtons({ weaponIds }: { weaponIds: string[] }) {
         <Trans t={t} i18nKey="button.lockWeapons">
           Lock Weapons
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numUnlock}</SqBadge>
+        <SqBadge className="weapon-action-count">{numUnlock}</SqBadge>
       </Button>
       <Box sx={{ flexGrow: 1 }} />
-      <Typography variant="caption" color="textSecondary">
+      <Typography variant="caption" color="var(--weapon-page-muted)">
         <Trans t={t} i18nKey="buttonHint">
-          Note: the red buttons above only apply to
-          <b>currently filtered weapons</b>
+          Batch actions apply to <b>filtered weapons</b>
         </Trans>
       </Typography>
     </Box>

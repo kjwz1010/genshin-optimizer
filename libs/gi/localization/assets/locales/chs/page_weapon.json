@@ -12,7 +12,7 @@
     "lockWeapons": "锁定武器",
     "unlockWeapons": "解锁武器"
   },
-  "buttonHint": "注意：上方的红色按钮仅作用于<1>筛选后的武器<1>",
+  "buttonHint": "批量操作仅适用于<1>筛选后的武器</1>",
   "equippedWeapon": "所有已装备武器",
   "weaponInInv": "所有未装备武器",
   "locationsTooltip": "禁用“所有已装备武器”以按角色筛选",

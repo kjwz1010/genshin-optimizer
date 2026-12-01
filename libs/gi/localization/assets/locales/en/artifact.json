@@ -86,7 +86,7 @@
     "lockArtifacts": "Lock Artifacts",
     "unlockrtifacts": "Unlock Artifacts"
   },
-  "buttonHint": "Note: the red buttons above only apply to <1>filtered artifacts</1>",
+  "buttonHint": "Batch actions apply to <1>filtered artifacts</1>",
   "tipsOfTheDay": [
     "The maximum RV of a 4-star artifact is around 540%.",
     "The maximum RV of an artifact will usually decrease as you upgrade. It's perfectly normal!",

@@ -8,14 +8,7 @@ import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import PersonOffIcon from '@mui/icons-material/PersonOff'
 import ReplayIcon from '@mui/icons-material/Replay'
-import {
-  Box,
-  Button,
-  CardContent,
-  Grid,
-  Skeleton,
-  Typography,
-} from '@mui/material'
+import { Box, Button, CardContent, Skeleton, Typography } from '@mui/material'
 import { Suspense, useCallback, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -43,32 +36,42 @@ export default function ArtifactFilter({
     <Suspense
       fallback={<Skeleton variant="rectangular" width="100%" height={300} />}
     >
-      <CardThemed>
-        <CardContent>
-          <Grid container>
-            <Grid>
-              <Typography variant="h6">
-                <Trans t={t} i18nKey="artifactFilter">
-                  Artifact Filter
-                </Trans>
-              </Typography>
-            </Grid>
-            <Grid
+      <CardThemed className="artifact-page-panel">
+        <CardContent
+          sx={{
+            p: { xs: 1.25, sm: 1.75 },
+            '&:last-child': { pb: { xs: 1.25, sm: 1.75 } },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1,
+              mb: 1.25,
+              pb: 1,
+              borderBottom: '1px solid var(--artifact-page-border)',
+            }}
+          >
+            <Typography variant="h6" component="h2">
+              {t('artifactFilter')}
+            </Typography>
+            <Typography
+              variant="body2"
               sx={{
-                flexGrow: 1,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
+                color: 'var(--artifact-page-muted)',
+                fontVariantNumeric: 'tabular-nums',
+                '& strong': { color: 'var(--artifact-page-text)' },
               }}
             >
-              <Typography>
-                <strong>{numShowing}</strong> / {total}
-              </Typography>
-            </Grid>
-            <Grid>
+              <strong>{numShowing}</strong> / {total}
+            </Typography>
+            <Box sx={{ ml: 'auto' }}>
               <Button
                 size="small"
-                color="error"
+                variant="outlined"
+                sx={{ borderColor: 'var(--artifact-page-border)' }}
                 onClick={() =>
                   database.displayArtifact.set({ action: 'reset' })
                 }
@@ -76,18 +79,95 @@ export default function ArtifactFilter({
               >
                 <Trans t={t} i18nKey="ui:reset" />
               </Button>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
           <Suspense
             fallback={
               <Skeleton variant="rectangular" width="100%" height={400} />
             }
           >
-            <ArtifactFilterDisplay
-              filterOption={filterOption}
-              filterOptionDispatch={filterOptionDispatch}
-              filteredIds={artifactIds}
-            />
+            <Box
+              sx={{
+                '--artifact-range-surface': 'var(--artifact-page-field)',
+                '--artifact-range-caption': 'var(--artifact-page-muted)',
+                '& .MuiTypography-overline': {
+                  color: 'var(--artifact-page-muted)',
+                  fontWeight: 600,
+                  lineHeight: 1.5,
+                },
+                '& .MuiToggleButtonGroup-root': { display: 'flex' },
+                '& .MuiToggleButtonGroup-grouped.MuiToggleButton-root': {
+                  minHeight: 38,
+                  px: { xs: 0.5, sm: 1 },
+                  gap: 0.5,
+                  color: 'var(--artifact-page-muted)',
+                  bgcolor: 'var(--artifact-page-field)',
+                  borderColor: 'var(--artifact-page-border)',
+                  '&:hover:not(.Mui-disabled)': { bgcolor: '#26364D' },
+                  '&.Mui-selected:not(.Mui-disabled)': {
+                    bgcolor: 'var(--artifact-page-field)',
+                    color: 'var(--artifact-page-muted)',
+                  },
+                  '& .MuiChip-root': { bgcolor: '#324058', height: 22 },
+                },
+                '& .MuiToggleButtonGroup-root:has(.MuiToggleButton-root:not(.Mui-selected)) .MuiToggleButton-root.Mui-selected:not(.Mui-disabled)':
+                  {
+                    bgcolor: '#2B405E',
+                    color: 'var(--artifact-page-accent)',
+                    boxShadow: 'inset 0 -2px 0 var(--artifact-page-accent)',
+                  },
+                '& .MuiToggleButtonGroup-root:not(.MuiToggleButtonGroup-fullWidth)':
+                  {
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: 'repeat(2, minmax(0, 1fr))',
+                      sm: 'repeat(3, minmax(0, 1fr))',
+                      lg: 'repeat(6, minmax(0, 1fr))',
+                    },
+                    flexBasis: '100%',
+                    gap: 0.5,
+                    '&:last-child': {
+                      gridTemplateColumns: {
+                        xs: 'repeat(2, minmax(0, 1fr))',
+                        sm: 'repeat(4, minmax(0, 1fr))',
+                      },
+                    },
+                    '& .MuiToggleButtonGroup-grouped': {
+                      m: 0,
+                      border: '1px solid var(--artifact-page-border)',
+                      borderRadius: 1,
+                    },
+                  },
+                '& .MuiOutlinedInput-root': {
+                  bgcolor: 'var(--artifact-page-field)',
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'var(--artifact-page-border)',
+                },
+                '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                  { borderColor: 'var(--artifact-page-accent)' },
+                '& .MuiCard-root': {
+                  bgcolor: 'var(--artifact-page-field)',
+                  borderColor: 'var(--artifact-page-border)',
+                },
+                '& .MuiInputBase-root:not(.MuiOutlinedInput-root)': {
+                  bgcolor: 'var(--artifact-page-panel)',
+                  borderRadius: 1,
+                  color: 'var(--artifact-page-text)',
+                  fontVariantNumeric: 'tabular-nums',
+                  '&.Mui-focused': {
+                    outline: '1px solid var(--artifact-page-accent)',
+                  },
+                },
+                '& .MuiSlider-root': { color: 'var(--artifact-page-accent)' },
+              }}
+            >
+              <ArtifactFilterDisplay
+                filterOption={filterOption}
+                filterOptionDispatch={filterOptionDispatch}
+                filteredIds={artifactIds}
+              />
+            </Box>
           </Suspense>
         </CardContent>
       </CardThemed>
@@ -136,7 +216,25 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 1,
+        gap: 0.75,
+        pt: 1,
+        borderTop: '1px solid var(--artifact-page-border)',
+        '& .MuiButton-root': {
+          bgcolor: 'var(--artifact-page-field)',
+          '&:hover:not(.Mui-disabled)': { bgcolor: '#26364D' },
+        },
+        '& .MuiButton-colorError:not(.Mui-disabled)': {
+          color: 'var(--artifact-page-error)',
+          bgcolor: '#33232C',
+        },
+        '& .artifact-action-count': {
+          ml: 0.75,
+          bgcolor: 'var(--artifact-page-border)',
+          color: 'inherit',
+        },
+        '& .MuiButton-colorError .artifact-action-count': {
+          bgcolor: '#563740',
+        },
       }}
     >
       <Button
@@ -149,7 +247,7 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
         <Trans t={t} i18nKey="button.unequipArtifacts">
           Unequip Artifacts
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numUnequip}</SqBadge>
+        <SqBadge className="artifact-action-count">{numUnequip}</SqBadge>
       </Button>
       <Button
         size="small"
@@ -161,7 +259,7 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
         <Trans t={t} i18nKey="button.deleteArtifacts">
           Delete Artifacts
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numDelete}</SqBadge>
+        <SqBadge className="artifact-action-count">{numDelete}</SqBadge>
       </Button>
       <Button
         size="small"
@@ -173,7 +271,7 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
         <Trans t={t} i18nKey="button.unlockrtifacts">
           Unlock Artifacts
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numLock}</SqBadge>
+        <SqBadge className="artifact-action-count">{numLock}</SqBadge>
       </Button>
       <Button
         size="small"
@@ -185,12 +283,12 @@ export function ArtifactRedButtons({ artifactIds }: { artifactIds: string[] }) {
         <Trans t={t} i18nKey="button.lockArtifacts">
           Lock Artifacts
         </Trans>
-        <SqBadge sx={{ ml: 1 }}>{numUnlock}</SqBadge>
+        <SqBadge className="artifact-action-count">{numUnlock}</SqBadge>
       </Button>
       <Box sx={{ flexGrow: 1 }} />
-      <Typography variant="caption" color="textSecondary">
+      <Typography variant="caption" color="var(--artifact-page-muted)">
         <Trans t={t} i18nKey="buttonHint">
-          Note: the red buttons above only apply to
+          Batch actions apply to
           <b>currently filtered artifacts</b>
         </Trans>
       </Typography>
