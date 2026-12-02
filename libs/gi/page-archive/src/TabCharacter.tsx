@@ -33,6 +33,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -131,7 +132,7 @@ export default function TabCharacter() {
   ]
   return (
     <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
+      <CardContent className="archive-filters">
         <ToggleButtonGroup value={character.rarity}>
           {rarties.map((r) => (
             <ToggleButton
@@ -166,6 +167,8 @@ export default function TabCharacter() {
         </ToggleButtonGroup>
         <TextField
           fullWidth
+          size="small"
+          label={t('name')}
           variant="outlined"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -180,52 +183,60 @@ export default function TabCharacter() {
           }}
         />
       </CardContent>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map(({ key, label, width }) => (
-              <TableCell
-                key={key}
-                sortDirection={
-                  character.sortOrderBy === key ? character.sortOrder : false
-                }
-                width={`${width}%`}
-              >
-                <TableSortLabel
-                  active={character.sortOrderBy === key}
-                  direction={
-                    character.sortOrderBy === key ? character.sortOrder : 'asc'
-                  }
-                  onClick={() => handleSort(key)}
-                >
-                  {label}
-                </TableSortLabel>
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {charKeysToShow.map((wKey) => (
-            <CharacterRow key={wKey} characterKey={wKey} />
-          ))}
-          {charKeysToShow.length !== charKeys.length && (
+      <TableContainer
+        tabIndex={0}
+        role="region"
+        aria-label={t('ui:tabs.characters')}
+      >
+        <Table className="archive-table">
+          <TableHead>
             <TableRow>
-              <TableCell colSpan={5}>
-                <Skeleton
-                  ref={(node) => {
-                    if (!node) return
-                    setTriggerElement(node)
-                  }}
-                  sx={{ borderRadius: 1 }}
-                  variant="rectangular"
-                  width="100%"
-                  height={50}
-                />
-              </TableCell>
+              {columns.map(({ key, label, width }) => (
+                <TableCell
+                  key={key}
+                  sortDirection={
+                    character.sortOrderBy === key ? character.sortOrder : false
+                  }
+                  width={`${width}%`}
+                >
+                  <TableSortLabel
+                    active={character.sortOrderBy === key}
+                    direction={
+                      character.sortOrderBy === key
+                        ? character.sortOrder
+                        : 'asc'
+                    }
+                    onClick={() => handleSort(key)}
+                  >
+                    {label}
+                  </TableSortLabel>
+                </TableCell>
+              ))}
             </TableRow>
-          )}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {charKeysToShow.map((wKey) => (
+              <CharacterRow key={wKey} characterKey={wKey} />
+            ))}
+            {charKeysToShow.length !== charKeys.length && (
+              <TableRow>
+                <TableCell colSpan={5}>
+                  <Skeleton
+                    ref={(node) => {
+                      if (!node) return
+                      setTriggerElement(node)
+                    }}
+                    sx={{ borderRadius: 1 }}
+                    variant="rectangular"
+                    width="100%"
+                    height={50}
+                  />
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Box>
   )
 }
@@ -273,8 +284,15 @@ const CharacterRow = memo(function CharacterRow({
       <CharacterView show={show} character={character} onClose={onHide} />
       <TableRow hover onClick={onShow} sx={{ cursor: 'pointer' }}>
         <TableCell>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <ImgIcon size={4} src={iconAsset(cKey, gender, silly)} />
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+              '& img': { flexShrink: 0 },
+            }}
+          >
+            <ImgIcon size={3} src={iconAsset(cKey, gender, silly)} />
             <CharacterName characterKey={cKey} gender={gender} />
           </Box>
         </TableCell>

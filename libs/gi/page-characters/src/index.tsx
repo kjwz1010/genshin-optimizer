@@ -38,20 +38,24 @@ import {
   characterSortConfigs,
   characterSortMap,
   ElementToggle,
+  listFilterCardStyles,
+  listFilterContentStyles,
+  listToolbarStyles,
   SillyContext,
   useCharSelectionCallback,
   WeaponToggle,
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
+import SearchIcon from '@mui/icons-material/Search'
 import {
   Box,
   Button,
   CardContent,
   Grid,
+  InputAdornment,
   Skeleton,
   TextField,
 } from '@mui/material'
-import type { ChangeEvent } from 'react'
 import {
   Suspense,
   useContext,
@@ -65,7 +69,7 @@ import { useMatch, useNavigate } from 'react-router-dom'
 
 const columns = { xs: 1, sm: 2, md: 3, lg: 4, xl: 4 }
 const numToShowMap = { xs: 5, sm: 8, md: 9, lg: 12, xl: 12 }
-const sortKeys = Object.keys(characterSortMap)
+const sortKeys = Object.keys(characterSortMap) as CharacterSortKey[]
 
 export default function PageCharacter() {
   const database = useDatabase()
@@ -235,86 +239,95 @@ export default function PageCharacter() {
           onSelect={editCharacter}
         />
       </Suspense>
-      <CardThemed>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Grid container spacing={1}>
-            <Grid>
-              <WeaponToggle
-                sx={{ height: '100%' }}
-                onChange={(weaponType) =>
-                  database.displayCharacter.set({ weaponType })
-                }
-                value={weaponType}
-                totals={weaponTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid>
-              <ElementToggle
-                sx={{ height: '100%' }}
-                onChange={(element) =>
-                  database.displayCharacter.set({ element })
-                }
-                value={element}
-                totals={elementTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid>
-              <CharacterRarityToggle
-                sx={{ height: '100%' }}
-                onChange={(rarity) => database.displayCharacter.set({ rarity })}
-                value={rarity}
-                totals={rarityTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid
-              sx={{
-                flexGrow: 1,
-              }}
-            />
-            <Grid>
-              <TextField
-                autoFocus
-                value={searchTerm}
-                onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                  setSearchTerm(e.target.value)
-                }
-                label={t('characterName')}
-                size="small"
-                sx={{ height: '100%' }}
-                slotProps={{
-                  input: {
-                    sx: { height: '100%' },
-                  },
-                }}
-              />
-            </Grid>
-          </Grid>
+      <CardThemed sx={listFilterCardStyles}>
+        <CardContent sx={listFilterContentStyles}>
           <Box
             sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'minmax(0, 5fr) minmax(0, 7fr) minmax(0, 2.4fr)',
+              },
+              gap: 1,
+              '& .MuiToggleButton-root.MuiToggleButtonGroup-grouped': {
+                minWidth: 0,
+                minHeight: 38,
+                flex: '1 1 0',
+                px: { xs: 0.25, sm: 0.75 },
+                bgcolor: '#172235',
+                color: '#A7B4C8',
+                borderColor: '#344259',
+                '&.Mui-selected:not(.Mui-disabled)': {
+                  bgcolor: '#172235',
+                  color: '#A7B4C8',
+                  borderColor: '#344259',
+                },
+                '&:hover:not(.Mui-disabled)': { bgcolor: '#26364D' },
+                '& .MuiChip-root': { height: 22, bgcolor: '#324058' },
+              },
+              '& .MuiToggleButtonGroup-root:has(.MuiToggleButton-root:not(.Mui-selected)) .MuiToggleButton-root.Mui-selected:not(.Mui-disabled)':
+                {
+                  bgcolor: '#2B405E',
+                  color: '#7DB7FF',
+                  boxShadow: 'inset 0 -2px 0 #7DB7FF',
+                },
             }}
           >
+            <WeaponToggle
+              fullWidth
+              onChange={(weaponType) =>
+                database.displayCharacter.set({ weaponType })
+              }
+              value={weaponType}
+              totals={weaponTotals}
+              size="small"
+            />
+            <ElementToggle
+              fullWidth
+              onChange={(element) => database.displayCharacter.set({ element })}
+              value={element}
+              totals={elementTotals}
+              size="small"
+            />
+            <CharacterRarityToggle
+              fullWidth
+              onChange={(rarity) => database.displayCharacter.set({ rarity })}
+              value={rarity}
+              totals={rarityTotals}
+              size="small"
+            />
+          </Box>
+          <Box sx={listToolbarStyles}>
+            <TextField
+              size="small"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              label={t('characterName')}
+              sx={{ minWidth: 0, flexBasis: { xs: '100%', sm: 240 } }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
             <ShowingAndSortOptionSelect
               showingTextProps={showingTextProps}
               sortByButtonProps={sortByButtonProps}
             />
+            <Button
+              variant="contained"
+              onClick={() => setnewCharacter(true)}
+              startIcon={<AddIcon />}
+            >
+              {t('addNew')}
+            </Button>
           </Box>
         </CardContent>
       </CardThemed>
-      <Button
-        fullWidth
-        variant="contained"
-        onClick={() => setnewCharacter(true)}
-        startIcon={<AddIcon />}
-      >
-        {t('addNew')}
-      </Button>
       <Suspense
         fallback={
           <Skeleton

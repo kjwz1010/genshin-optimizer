@@ -19,6 +19,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   TextField,
@@ -103,7 +104,7 @@ export default function TabArtifact() {
   )
   return (
     <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
+      <CardContent className="archive-filters">
         <ToggleButtonGroup value={artifact.rarity}>
           {maxRarities.map((r) => (
             <ToggleButton
@@ -123,6 +124,8 @@ export default function TabArtifact() {
         </ToggleButtonGroup>
         <TextField
           fullWidth
+          size="small"
+          label={t('page_archive:set')}
           variant="outlined"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -137,146 +140,184 @@ export default function TabArtifact() {
           }}
         />
       </CardContent>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('page_archive:set')}</TableCell>
-            <TableCell>{t('page_archive:rarity')}</TableCell>
-            <TableCell>{t('page_archive:twoPieceBonus')}</TableCell>
-            <TableCell>{t('page_archive:fourPieceBonus')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {artSetKeysToShow.map((setKey) => {
-            const { rarities } = getArtSetStat(setKey)
-            return (
-              <Suspense
-                key={setKey}
-                fallback={
-                  <TableRow>
-                    <TableCell colSpan={4}>
-                      <Skeleton
-                        sx={{ borderRadius: 1 }}
-                        variant="rectangular"
-                        width="100%"
-                        height={50}
-                      />
-                    </TableCell>
-                  </TableRow>
-                }
-              >
-                <TableRow key={setKey}>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <ImgIcon size={4} src={artifactDefIcon(setKey)} />
-                      <ArtifactSetName setKey={setKey} />
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                      }}
-                    >
-                      {rarities
-                        .sort()
-                        .reverse()
-                        .map((r) => (
-                          <ColorText
-                            color={`rarity${r}` as keyof Palette}
-                            key={r}
-                          >
-                            <StarRoundedIcon />
-                          </ColorText>
-                        ))}
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.2'}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.4'}
-                    />
-                  </TableCell>
-                </TableRow>
-              </Suspense>
-            )
-          })}
-          {artSetKeysWithoutPrayer.length !== artSetKeysToShow.length && (
-            <TableRow>
-              <TableCell colSpan={4}>
-                <Skeleton
-                  ref={(node) => {
-                    if (!node) return
-                    setTriggerElement(node)
-                  }}
-                  sx={{ borderRadius: 1 }}
-                  variant="rectangular"
-                  width="100%"
-                  height={50}
-                />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-      {/* Table for Prayers pieces */}
-      {artSetKeysOnlyPrayer.length !== 0 && (
-        <Table sx={{ mt: 2 }}>
+      <TableContainer
+        tabIndex={0}
+        role="region"
+        aria-label={t('page_archive:twoPieceBonus')}
+      >
+        <Table className="archive-table archive-set-table">
+          <colgroup>
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '13%' }} />
+            <col style={{ width: '18%' }} />
+            <col />
+          </colgroup>
           <TableHead>
             <TableRow>
               <TableCell>{t('page_archive:set')}</TableCell>
               <TableCell>{t('page_archive:rarity')}</TableCell>
-              <TableCell>{t('page_archive:onePieceBonus')}</TableCell>
+              <TableCell>{t('page_archive:twoPieceBonus')}</TableCell>
+              <TableCell>{t('page_archive:fourPieceBonus')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {artSetKeysOnlyPrayer.map((setKey) => {
+            {artSetKeysToShow.map((setKey) => {
               const { rarities } = getArtSetStat(setKey)
               return (
-                <TableRow key={setKey}>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <ImgIcon size={4} src={artifactDefIcon(setKey)} />
-                      <ArtifactSetName setKey={setKey} />
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                      }}
-                    >
-                      {rarities
-                        .sort()
-                        .reverse()
-                        .map((r) => (
-                          <ColorText
-                            color={`rarity${r}` as keyof Palette}
-                            key={r}
-                          >
-                            <StarRoundedIcon />
-                          </ColorText>
-                        ))}
-                    </Box>
-                  </TableCell>
-                  <TableCell width="90%">
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.1'}
-                    />
-                  </TableCell>
-                </TableRow>
+                <Suspense
+                  key={setKey}
+                  fallback={
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        <Skeleton
+                          sx={{ borderRadius: 1 }}
+                          variant="rectangular"
+                          width="100%"
+                          height={50}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  }
+                >
+                  <TableRow key={setKey}>
+                    <TableCell>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.75,
+                          '& img': { flexShrink: 0 },
+                        }}
+                      >
+                        <ImgIcon size={3} src={artifactDefIcon(setKey)} />
+                        <ArtifactSetName setKey={setKey} />
+                      </Box>
+                    </TableCell>
+                    <TableCell>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
+                        {rarities
+                          .sort()
+                          .reverse()
+                          .map((r) => (
+                            <ColorText
+                              color={`rarity${r}` as keyof Palette}
+                              key={r}
+                            >
+                              <StarRoundedIcon fontSize="small" />
+                            </ColorText>
+                          ))}
+                      </Box>
+                    </TableCell>
+                    <TableCell>
+                      <Translate
+                        ns={`artifact_${setKey}_gen`}
+                        key18={'setEffects.2'}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Translate
+                        ns={`artifact_${setKey}_gen`}
+                        key18={'setEffects.4'}
+                      />
+                    </TableCell>
+                  </TableRow>
+                </Suspense>
               )
             })}
-            {/* TODO: prayer table? */}
+            {artSetKeysWithoutPrayer.length !== artSetKeysToShow.length && (
+              <TableRow>
+                <TableCell colSpan={4}>
+                  <Skeleton
+                    ref={(node) => {
+                      if (!node) return
+                      setTriggerElement(node)
+                    }}
+                    sx={{ borderRadius: 1 }}
+                    variant="rectangular"
+                    width="100%"
+                    height={50}
+                  />
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
+      </TableContainer>
+      {/* Table for Prayers pieces */}
+      {artSetKeysOnlyPrayer.length !== 0 && (
+        <TableContainer
+          tabIndex={0}
+          role="region"
+          aria-label={t('page_archive:onePieceBonus')}
+          sx={{ mt: 1.5 }}
+        >
+          <Table className="archive-table archive-set-table">
+            <colgroup>
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '13%' }} />
+              <col />
+            </colgroup>
+            <TableHead>
+              <TableRow>
+                <TableCell>{t('page_archive:set')}</TableCell>
+                <TableCell>{t('page_archive:rarity')}</TableCell>
+                <TableCell>{t('page_archive:onePieceBonus')}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {artSetKeysOnlyPrayer.map((setKey) => {
+                const { rarities } = getArtSetStat(setKey)
+                return (
+                  <TableRow key={setKey}>
+                    <TableCell>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.75,
+                          '& img': { flexShrink: 0 },
+                        }}
+                      >
+                        <ImgIcon size={3} src={artifactDefIcon(setKey)} />
+                        <ArtifactSetName setKey={setKey} />
+                      </Box>
+                    </TableCell>
+                    <TableCell>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
+                        {rarities
+                          .sort()
+                          .reverse()
+                          .map((r) => (
+                            <ColorText
+                              color={`rarity${r}` as keyof Palette}
+                              key={r}
+                            >
+                              <StarRoundedIcon fontSize="small" />
+                            </ColorText>
+                          ))}
+                      </Box>
+                    </TableCell>
+                    <TableCell>
+                      <Translate
+                        ns={`artifact_${setKey}_gen`}
+                        key18={'setEffects.1'}
+                      />
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+              {/* TODO: prayer table? */}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </Box>
   )

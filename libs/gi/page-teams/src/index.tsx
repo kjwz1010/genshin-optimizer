@@ -20,8 +20,15 @@ import {
   validateCustomMultiTarget,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { CharacterMultiAutocomplete, TeamCard } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterMultiAutocomplete,
+  listFilterCardStyles,
+  listFilterContentStyles,
+  listToolbarStyles,
+  TeamCard,
+} from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
+import SearchIcon from '@mui/icons-material/Search'
 import UploadIcon from '@mui/icons-material/Upload'
 import {
   Box,
@@ -30,11 +37,11 @@ import {
   CardHeader,
   Divider,
   Grid,
+  InputAdornment,
   Skeleton,
   TextField,
   Typography,
 } from '@mui/material'
-import type { ChangeEvent } from 'react'
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -158,94 +165,93 @@ export default function PageTeams() {
         gap: 1,
       }}
     >
-      <CardThemed>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <CardThemed sx={listFilterCardStyles}>
+        <CardContent sx={listFilterContentStyles}>
           <Box
             sx={{
-              display: 'flex',
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+              },
               gap: 1,
-              alignItems: 'stretch',
             }}
           >
             <CharacterMultiAutocomplete
               teamIds={filteredTeamIds}
               charKeys={charKeys}
               setCharKey={(charKeys) => database.displayTeam.set({ charKeys })}
-              acProps={{ sx: { flexGrow: 1 } }}
+              acProps={{ size: 'small', fullWidth: true }}
             />
             <TextField
-              autoFocus
+              size="small"
               value={searchTerm}
-              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(event) => setSearchTerm(event.target.value)}
               label={t('searchLabel.team')}
-              // size="small"
-              sx={{ height: '100%', flexGrow: 1 }}
               slotProps={{
                 input: {
-                  sx: { height: '100%' },
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
                 },
               }}
             />
           </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}
-          >
+          <Box sx={listToolbarStyles}>
             <ShowingAndSortOptionSelect
               showingTextProps={showingTextProps}
               sortByButtonProps={sortByButtonProps}
             />
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Button
+                variant="outlined"
+                onClick={onShowImport}
+                startIcon={<UploadIcon />}
+                sx={{ bgcolor: '#172235', borderColor: '#344259' }}
+              >
+                {t('importTeamBtn')}
+              </Button>
+              <Button
+                variant="contained"
+                onClick={onAdd}
+                startIcon={<AddIcon />}
+              >
+                {t('addTeamBtn')}
+              </Button>
+            </Box>
           </Box>
         </CardContent>
       </CardThemed>
-
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <Button
-          fullWidth
-          variant="contained"
-          onClick={onAdd}
-          startIcon={<AddIcon />}
-        >
-          {t('addTeamBtn')}
-        </Button>
-        <ModalWrapper open={showImport} onClose={onHideImport}>
-          <CardThemed>
-            <CardHeader title={t('importForm.title')} />
-            <Divider />
-            <CardContent
-              sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      <ModalWrapper open={showImport} onClose={onHideImport}>
+        <CardThemed sx={listFilterCardStyles}>
+          <CardHeader title={t('importForm.title')} />
+          <Divider />
+          <CardContent
+            sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+          >
+            <Typography>{t('importForm.desc')}</Typography>
+            <TextField
+              fullWidth
+              label={t('importForm.label')}
+              placeholder={t('importForm.placeholder')}
+              value={data}
+              onChange={(e) => setData(e.target.value)}
+              multiline
+              rows={4}
+            />
+            <Button
+              variant="contained"
+              startIcon={<UploadIcon />}
+              disabled={!data}
+              onClick={importData}
             >
-              <Typography>{t('importForm.desc')}</Typography>
-              <TextField
-                fullWidth
-                label={t('importForm.label')}
-                placeholder={t('importForm.placeholder')}
-                value={data}
-                onChange={(e) => setData(e.target.value)}
-                multiline
-                rows={4}
-              />
-              <Button
-                variant="contained"
-                startIcon={<UploadIcon />}
-                disabled={!data}
-                onClick={importData}
-              >
-                {t('importForm.importBtn')}
-              </Button>
-            </CardContent>
-          </CardThemed>
-        </ModalWrapper>
-        <Button fullWidth onClick={onShowImport} startIcon={<UploadIcon />}>
-          {t('importTeamBtn')}
-        </Button>
-      </Box>
+              {t('importForm.importBtn')}
+            </Button>
+          </CardContent>
+        </CardThemed>
+      </ModalWrapper>
       <Suspense
         fallback={
           <Skeleton
@@ -256,7 +262,16 @@ export default function PageTeams() {
       >
         <Grid container spacing={2} columns={columns}>
           {TeamIdsToShow.map((tid) => (
-            <Grid key={tid} size={1}>
+            <Grid
+              key={tid}
+              size={1}
+              sx={{
+                minWidth: 0,
+                '& .MuiCardActionArea-root .MuiTypography-root': {
+                  overflowWrap: 'anywhere',
+                },
+              }}
+            >
               <Suspense
                 fallback={
                   <Skeleton variant="rectangular" width="100%" height={150} />

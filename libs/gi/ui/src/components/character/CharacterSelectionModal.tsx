@@ -69,6 +69,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext, SillyContext } from '../../context'
+import {
+  listFilterContentStyles,
+  selectionDialogStyles,
+  selectionFiltersStyles,
+  selectionResultsStyles,
+} from '../../listToolbarStyles'
 import { commandSearchInputProps } from '../../util/commandPaletteSearch'
 import { iconAsset } from '../../util/iconAsset'
 import { ElementToggle, WeaponToggle } from '../toggles'
@@ -221,7 +227,7 @@ export function CharacterSingleSelectionModal({
       onDeferredSearchChange={onDeferredSearchChange}
       onClose={onClose}
     >
-      <CardContent sx={{ flex: '1', overflow: 'auto' }}>
+      <CardContent sx={selectionResultsStyles}>
         <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
           {characterKeyList.map((characterKey) => (
             <SingleSelectGridRow
@@ -431,7 +437,7 @@ export function CharacterMultiSelectionModal({
       onDeferredSearchChange={onDeferredSearchChange}
       onClose={onClose}
     >
-      <CardContent sx={{ flex: '1', overflow: 'auto' }}>
+      <CardContent sx={selectionResultsStyles}>
         <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
           {characterKeyList.map((characterKey) => (
             <MultiSelectGridRow
@@ -474,6 +480,7 @@ function CharacterSelectionModalBase({
 }: CharacterSelectionModalBaseProps) {
   const { t } = useTranslation([
     'page_character',
+    'ui',
     // Always load these 2 so character names are loaded for searching/sorting
     'sillyWisher_charNames',
     'charNames_gen',
@@ -496,7 +503,9 @@ function CharacterSelectionModalBase({
 
   useEffect(() => {
     if (!show) return
-    const id = requestAnimationFrame(() => searchInputRef.current?.focus())
+    const id = requestAnimationFrame(() =>
+      searchInputRef.current?.focus({ preventScroll: true })
+    )
     return () => cancelAnimationFrame(id)
   }, [show])
 
@@ -542,53 +551,23 @@ function CharacterSelectionModalBase({
     <ModalWrapper
       open={show}
       onClose={onClose}
-      containerProps={{
-        sx: {
-          height: '100vh',
-          p: { xs: 1 },
-        },
-      }}
+      containerProps={{ maxWidth: 'lg', sx: { minHeight: '100dvh', py: 1 } }}
     >
       <CardThemed
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('selectCharacter')}
+        sx={selectionDialogStyles}
       >
-        <CardContent
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1,
-          }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              <WeaponToggle
-                onChange={(weaponType) =>
-                  filterSortProps.onChangeWeaponFilter(weaponType)
-                }
-                value={weaponType}
-                totals={weaponTotals}
-                size="small"
-              />
-              <ElementToggle
-                onChange={(element) =>
-                  filterSortProps.onChangeElementFilter(element)
-                }
-                value={element}
-                totals={elementTotals}
-                size="small"
-              />
-            </Box>
-            <IconButton sx={{ ml: 'auto' }} onClick={() => onClose()}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
+        <CardContent sx={listFilterContentStyles}>
           <Box
             sx={{
-              display: 'flex',
+              display: 'grid',
+              alignItems: 'center',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr) auto',
+                sm: 'minmax(0, 1fr) auto auto',
+              },
               gap: 1,
             }}
           >
@@ -600,10 +579,8 @@ function CharacterSelectionModalBase({
               }
               label={t('characterName')}
               size="small"
-              sx={{ height: '100%', mr: 'auto' }}
               slotProps={{
                 input: {
-                  sx: { height: '100%' },
                   startAdornment: (
                     <InputAdornment position="start">
                       <SearchIcon fontSize="small" />
@@ -614,14 +591,47 @@ function CharacterSelectionModalBase({
                 htmlInput: commandSearchInputProps,
               }}
             />
-            <SortByButton
-              sortKeys={sortKeys}
-              value={sortType}
-              onChange={(sortType) => filterSortProps.onChangeSort(sortType)}
-              ascending={ascending}
-              onChangeAsc={(ascending) =>
-                filterSortProps.onChangeAsc(ascending)
-              }
+            <Box
+              sx={{
+                gridColumn: { xs: '1 / -1', sm: 2 },
+                gridRow: { xs: 2, sm: 1 },
+                '& .MuiButtonGroup-root .MuiButton-root': {
+                  bgcolor: '#172235',
+                },
+              }}
+            >
+              <SortByButton
+                sortKeys={sortKeys}
+                value={sortType}
+                onChange={(sortType) => filterSortProps.onChangeSort(sortType)}
+                ascending={ascending}
+                onChangeAsc={(ascending) =>
+                  filterSortProps.onChangeAsc(ascending)
+                }
+              />
+            </Box>
+            <IconButton
+              aria-label={t('ui:close')}
+              sx={{ gridColumn: { xs: 2, sm: 3 }, gridRow: 1 }}
+              onClick={onClose}
+            >
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box sx={selectionFiltersStyles}>
+            <WeaponToggle
+              fullWidth
+              onChange={filterSortProps.onChangeWeaponFilter}
+              value={weaponType}
+              totals={weaponTotals}
+              size="small"
+            />
+            <ElementToggle
+              fullWidth
+              onChange={filterSortProps.onChangeElementFilter}
+              value={element}
+              totals={elementTotals}
+              size="small"
             />
           </Box>
         </CardContent>
@@ -679,7 +689,6 @@ const SingleSelectCardWrapper = memo(function SingleSelectCardWrapper({
       }
     >
       <CardThemed
-        bgt="light"
         sx={(theme) => {
           const warning = theme.palette.warning.main
           const contentNormal = theme.palette.contentNormal.main
@@ -691,6 +700,8 @@ const SingleSelectCardWrapper = memo(function SingleSelectCardWrapper({
           `
           return {
             position: 'relative',
+            bgcolor: '#172235',
+            borderColor: '#344259',
             flexGrow: 1,
             display: 'flex',
             flexDirection: 'column',
@@ -751,9 +762,10 @@ const MultiSelectCardWrapper = memo(function MultiSelectCardWrapper({
       }
     >
       <CardThemed
-        bgt="light"
         sx={(theme) => ({
           position: 'relative',
+          bgcolor: '#172235',
+          borderColor: '#344259',
           flexGrow: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -775,8 +787,8 @@ const MultiSelectCardWrapper = memo(function MultiSelectCardWrapper({
               color={'warning'}
               sx={{
                 position: 'absolute',
-                top: 60,
-                left: 204,
+                top: 4,
+                right: 4,
                 zIndex: 2,
                 textShadow: '0 0 5px gray',
               }}
@@ -854,6 +866,7 @@ const SelectionCard = memo(function SelectionCard({
         <Box
           sx={{
             flexGrow: 1,
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
             zIndex: 1,
@@ -865,13 +878,26 @@ const SelectionCard = memo(function SelectionCard({
           <Typography variant="body2" sx={{ flexGrow: 1 }}>
             <SqBadge
               color={getCharEle(characterKey)}
-              sx={{ opacity: 0.85, textShadow: '0 0 5px gray' }}
+              sx={{
+                opacity: 0.85,
+                textShadow: '0 0 5px gray',
+                maxWidth: '100%',
+                whiteSpace: 'normal',
+                overflowWrap: 'anywhere',
+              }}
             >
               <CharacterName characterKey={characterKey} gender={gender} />
             </SqBadge>
           </Typography>
           {character ? (
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 0.5,
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
               <Box sx={{ textShadow: '0 0 5px gray' }}>
                 <Typography
                   variant="body2"
@@ -899,7 +925,9 @@ const SelectionCard = memo(function SelectionCard({
               <SqBadge>NEW</SqBadge>
             </Typography>
           )}
-          <StarsDisplay stars={rarity} colored />
+          <Box sx={{ fontSize: { xs: '0.8rem', sm: '1rem' } }}>
+            <StarsDisplay stars={rarity} colored inline />
+          </Box>
         </Box>
       </Box>
     </CardActionArea>

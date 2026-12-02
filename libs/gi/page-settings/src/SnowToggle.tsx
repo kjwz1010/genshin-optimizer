@@ -11,11 +11,20 @@ export function SnowToggle() {
   return (
     <Button
       fullWidth
-      color={snow ? 'success' : 'secondary'}
+      variant="outlined"
+      color="inherit"
+      aria-pressed={snow}
       onClick={() => setSnow(!snow)}
       startIcon={snow ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
+      sx={{
+        minHeight: 40,
+        justifyContent: 'flex-start',
+        bgcolor: snow ? '#263A55' : '#172235',
+        borderColor: '#344259',
+        color: snow ? '#7DB7FF' : '#A7B4C8',
+      }}
     >
-      &#10052; {t('settings:letsnow')} &#10052;
+      {t('settings:letsnow')}
     </Button>
   )
 }

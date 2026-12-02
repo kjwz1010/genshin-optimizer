@@ -7,6 +7,7 @@ import { RESIN_MAX, timeZones } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'
 import {
+  Box,
   CardActionArea,
   CardContent,
   CardHeader,
@@ -81,30 +82,61 @@ export default function ResinCard() {
   }, [database])
 
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardHeader
         title={
-          <Typography variant="h5">
-            {t(`timezone.${timeZoneKey}`)}{' '}
-            {time.toLocaleTimeString([], { timeZone: 'UTC' })}
+          <Typography
+            variant="h6"
+            component="h2"
+            sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1 }}
+          >
+            {t(`timezone.${timeZoneKey}`)}
+            <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+              {time.toLocaleTimeString([], { timeZone: 'UTC' })}
+            </Box>
           </Typography>
         }
-        avatar={<AccessTimeFilledIcon fontSize="large" />}
+        avatar={<AccessTimeFilledIcon />}
       />
       <Divider />
       <CardContent>
-        <CardThemed bgt="light">
+        <CardThemed className="home-surface">
           <CardActionArea
-            sx={{ p: 2 }}
+            sx={{
+              p: 1.25,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
             component={RouterLink}
             nativeButton={false}
             to="/tools"
           >
-            <Typography variant="h2" sx={{ textAlign: 'center' }}>
+            <Typography
+              component="span"
+              variant="body2"
+              sx={{
+                display: 'flex',
+                gap: 0.75,
+                alignItems: 'center',
+                color: 'var(--home-muted)',
+              }}
+            >
               <ImgIcon src={imgAssets.resin.fragile} />
-              <span>
-                {resin}/{RESIN_MAX}
-              </span>
+              {t('resinCounter')}
+            </Typography>
+            <Typography
+              component="span"
+              sx={{
+                color: 'var(--home-text)',
+                fontSize: 'clamp(1.4rem, 2.4vw, 2rem)',
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {resin}/{RESIN_MAX}
             </Typography>
           </CardActionArea>
         </CardThemed>

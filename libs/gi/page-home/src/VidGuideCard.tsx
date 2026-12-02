@@ -11,19 +11,19 @@ import {
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
-const embeds = JSON.parse(process.env.NX_URLS_GUIDES ?? '[]') as string[]
+const embeds = JSON.parse(process.env['NX_URLS_GUIDES'] ?? '[]') as string[]
 
 export default function VidGuideCard() {
   const { t } = useTranslation(['page_home', 'ui'])
   if (!embeds.length) return null
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardHeader
         title={
           <Typography
-            variant="h5"
+            variant="h6"
             component={Link}
-            href={process.env.NX_URL_YOUTUBE_TUTPL}
+            href={process.env['NX_URL_YOUTUBE_TUTPL']}
             target="_blank"
             rel="noopener"
             sx={{
@@ -33,7 +33,7 @@ export default function VidGuideCard() {
             {t('vidGuideCard.title')}
           </Typography>
         }
-        avatar={<YouTubeIcon fontSize="large" />}
+        avatar={<YouTubeIcon />}
       />
       <Divider />
       <CardContent>

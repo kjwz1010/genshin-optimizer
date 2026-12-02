@@ -9,7 +9,7 @@ import type { TimeZoneKey } from '@genshin-optimizer/gi/db'
 import { timeZones } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'
-import { CardContent, Divider, Grid, MenuItem, Typography } from '@mui/material'
+import { Box, CardContent, Divider, MenuItem, Typography } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -67,13 +67,18 @@ export default function TeyvatTime() {
         : undefined
 
   return (
-    <CardThemed>
-      <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+    <CardThemed className="tools-card">
+      <Box className="tools-heading">
         <AccessTimeFilledIcon />
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
+        <Typography component="h2" variant="h6" sx={{ flexGrow: 1 }}>
           {t('teyvatTime')}
         </Typography>
-        <DropdownButton title={t(`timezone.${timeZoneKey}`)}>
+        <DropdownButton
+          className="tools-secondary-action"
+          title={t(`timezone.${timeZoneKey}`)}
+          variant="outlined"
+          size="small"
+        >
           {Object.keys(timeZones).map((zoneKey) => (
             <MenuItem
               key={zoneKey}
@@ -85,40 +90,44 @@ export default function TeyvatTime() {
             </MenuItem>
           ))}
         </DropdownButton>
-      </CardContent>
+      </Box>
       <Divider />
-      <CardContent>
-        <Grid
-          container
-          spacing={3}
+      <CardContent sx={{ display: 'grid', gap: 1.25 }}>
+        <Typography
+          component="p"
           sx={{
-            justifyContent: 'center',
+            fontSize: 'clamp(2rem, 3.8vw, 3.25rem)',
+            fontWeight: 600,
+            lineHeight: 1.15,
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
-          <Grid sx={{ my: 4 }}>
-            <Typography variant="h2">
-              {time.toLocaleTimeString([], { timeZone: 'UTC' })}
-            </Typography>
-          </Grid>
-          <Grid
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-around',
-            }}
-          >
-            <Typography>
-              {t('serverDate')} <b>{time.toLocaleDateString(dateLocale)}</b>
-            </Typography>
-            <Typography>
-              {t('timeUntilReset')} <b>{remainingResetString}</b>
-            </Typography>
-            <Typography>
-              {t('resinUntilReset')}{' '}
-              <b>{Math.floor(remaningTimeMs / (8 * MINUTE_MS))}</b>
-            </Typography>
-          </Grid>
-        </Grid>
+          {time.toLocaleTimeString([], { timeZone: 'UTC' })}
+        </Typography>
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) auto',
+            gap: 0.75,
+            fontSize: '0.875rem',
+            '& dt': { color: 'var(--tools-muted)' },
+            '& dd': {
+              m: 0,
+              textAlign: 'end',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+            },
+          }}
+        >
+          <dt>{t('serverDate')}</dt>
+          <dd>{time.toLocaleDateString(dateLocale)}</dd>
+          <dt>{t('timeUntilReset')}</dt>
+          <dd>{remainingResetString}</dd>
+          <dt>{t('resinUntilReset')}</dt>
+          <dd>{Math.floor(remaningTimeMs / (8 * MINUTE_MS))}</dd>
+        </Box>
       </CardContent>
     </CardThemed>
   )

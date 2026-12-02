@@ -1,6 +1,4 @@
-import { AdResponsive } from '@genshin-optimizer/common/ad'
 import { CardThemed } from '@genshin-optimizer/common/ui'
-import { GOAdWrapper } from '@genshin-optimizer/gi/ui'
 import DescriptionIcon from '@mui/icons-material/Description'
 import {
   Box,
@@ -23,6 +21,38 @@ import QuickLinksCard from './QuickLinksCard'
 import ResinCard from './ResinCard'
 import VidGuideCard from './VidGuideCard'
 
+const homeStyles = {
+  '--home-card': '#151E2E',
+  '--home-field': '#172235',
+  '--home-border': '#344259',
+  '--home-text': '#E8EDF5',
+  '--home-muted': '#A7B4C8',
+  '--home-accent': '#7DB7FF',
+  color: 'var(--home-text)',
+  '& .home-section': {
+    minWidth: 0,
+    bgcolor: 'var(--home-card)',
+    borderColor: 'var(--home-border)',
+    '& > .MuiCardHeader-root': {
+      px: { xs: 1.5, sm: 2 },
+      py: 1.25,
+      '& .MuiCardHeader-content': { minWidth: 0, overflowWrap: 'anywhere' },
+      '& .MuiCardHeader-avatar': { mr: 1.25, color: 'var(--home-accent)' },
+    },
+    '& > .MuiDivider-root': { borderColor: 'var(--home-border)' },
+    '& > .MuiCardContent-root': {
+      p: { xs: 1.5, sm: 2 },
+      '&:last-child': { pb: { xs: 1.5, sm: 2 } },
+    },
+  },
+  '& .home-surface': {
+    bgcolor: 'var(--home-field)',
+    borderColor: 'var(--home-border)',
+  },
+} as const
+
+const columnStyles = { display: 'grid', minWidth: 0, gap: 1.5 } as const
+
 declare const __VERSION__: string
 export default function PageHome() {
   const theme = useTheme()
@@ -30,23 +60,10 @@ export default function PageHome() {
   ReactGA.send({ hitType: 'pageview', page: '/home' })
   if (lg)
     return (
-      <Grid container spacing={2} direction={'row-reverse'}>
+      <Grid container spacing={1.5} sx={{ ...homeStyles, alignItems: 'start' }}>
         <Grid
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+          sx={columnStyles}
           size={{
-            xs: 12,
-            lg: 5,
-            xl: 4,
-          }}
-        >
-          <QuickLinksCard />
-          <ResinCard />
-          <AdResponsive dataAdSlot="6687816711" Ad={GOAdWrapper} />
-        </Grid>
-        <Grid
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
-          size={{
-            xs: 12,
             lg: 7,
             xl: 8,
           }}
@@ -56,20 +73,23 @@ export default function PageHome() {
           <VidGuideCard />
           <PatchNotesCard />
         </Grid>
+        <Grid
+          sx={columnStyles}
+          size={{
+            lg: 5,
+            xl: 4,
+          }}
+        >
+          <QuickLinksCard />
+          <ResinCard />
+        </Grid>
       </Grid>
     )
   return (
-    <Box
-      sx={{
-        my: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-      }}
-    >
+    <Box sx={{ ...homeStyles, ...columnStyles, my: 1 }}>
       <IntroCard />
-      <QuickLinksCard />
       <InventoryCard />
+      <QuickLinksCard />
       <ResinCard />
       <VidGuideCard />
       <PatchNotesCard />
@@ -80,7 +100,7 @@ export default function PageHome() {
 function IntroCard() {
   const { t } = useTranslation('page_home')
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardContent>
         <Typography variant="subtitle1">
           <Trans t={t} i18nKey="intro">
@@ -89,6 +109,7 @@ function IntroCard() {
               href="https://genshin.mihoyo.com/"
               target="_blank"
               rel="noreferrer"
+              sx={{ color: 'var(--home-accent)' }}
             >
               <i>Genshin Impact</i>
             </Link>{' '}
@@ -102,37 +123,60 @@ function IntroCard() {
   )
 }
 function PatchNotesCard() {
-  const { t } = useTranslation('page_home')
-  const [{ isLoaded, text }, setState] = useState({ isLoaded: false, text: '' })
+  const { t } = useTranslation(['page_home', 'ui'])
+  const [text, setText] = useState<string | null>(null)
   useEffect(() => {
-    const regex = /^(\d+)\.(\d+)\.(\d+)$/
-    const minorVersion = __VERSION__.replace(regex, `$1.$2.${0}`)
-    fetch(process.env['NX_URL_GITHUB_API_GO_RELEASES'] + minorVersion)
-      .then((res) => res.arrayBuffer())
-      .then((buffer) => {
-        const decoder = new TextDecoder('utf-8')
-        const data = decoder.decode(buffer)
-        const release = JSON.parse(data)
-        setState({ isLoaded: true, text: release.body })
+    const endpoint = process.env['NX_URL_GITHUB_API_GO_RELEASES']
+    if (!endpoint || endpoint.includes('/repos///')) {
+      setText('')
+      return
+    }
+    const version = __VERSION__.replace(/^(\d+\.\d+)\.\d+$/, '$1.0')
+    const controller = new AbortController()
+    fetch(endpoint + version, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return ''
+        const release = await response.json()
+        return typeof release.body === 'string' ? release.body.trim() : ''
       })
-      .catch((err) => console.log(`Error: ${err.message}`))
+      .then((body) => {
+        if (!controller.signal.aborted) setText(body)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setText('')
+      })
+    return () => controller.abort()
   }, [])
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardHeader
         title={
-          <Typography variant="h5">
+          <Typography variant="h6" component="h2">
             {t('quickLinksCard.buttons.patchNotes.title')}
           </Typography>
         }
-        avatar={<DescriptionIcon fontSize="large" />}
+        avatar={<DescriptionIcon />}
       />
       <Divider />
-      <CardContent>
-        {isLoaded ? (
+      <CardContent
+        sx={{
+          overflowWrap: 'anywhere',
+          '& img': { maxWidth: '100%', height: 'auto' },
+          '& pre': { overflowX: 'auto' },
+          '& table': { display: 'block', maxWidth: '100%', overflowX: 'auto' },
+          '& a': { color: 'var(--home-accent)' },
+        }}
+      >
+        {text ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
         ) : (
-          'Loading...'
+          <Typography color="var(--home-muted)">
+            {text === null
+              ? t('ui:loading')
+              : t('patchNotesUnavailable', {
+                  defaultValue: 'Release notes are unavailable.',
+                })}
+          </Typography>
         )}
       </CardContent>
     </CardThemed>

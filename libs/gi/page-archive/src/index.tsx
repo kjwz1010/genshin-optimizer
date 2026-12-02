@@ -59,20 +59,106 @@ export default function PageArchive() {
   }, [tabRaw])
 
   return (
-    <CardThemed>
+    <CardThemed
+      sx={{
+        '--archive-field': '#172235',
+        '--archive-border': '#344259',
+        '--archive-text': '#E8EDF5',
+        '--archive-muted': '#A7B4C8',
+        '--archive-accent': '#7DB7FF',
+        minWidth: 0,
+        bgcolor: '#151E2E',
+        borderColor: 'var(--archive-border)',
+        color: 'var(--archive-text)',
+        '& > .MuiDivider-root': { borderColor: 'var(--archive-border)' },
+        '& .archive-filters': {
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1,
+          px: { xs: 1, sm: 1.5 },
+          pt: 1.5,
+          '&:last-child': { pb: 1.5 },
+          '& > .MuiTextField-root, & > .MuiAutocomplete-root': {
+            flex: { xs: '1 1 100%', sm: '1 1 14rem' },
+            minWidth: 0,
+          },
+          '& .MuiOutlinedInput-root': {
+            bgcolor: 'var(--archive-field)',
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'var(--archive-border)',
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'var(--archive-accent)',
+            },
+          },
+          '& .MuiToggleButtonGroup-root': {
+            maxWidth: '100%',
+            '& .MuiToggleButton-root': {
+              minWidth: { xs: 36, sm: 40 },
+              minHeight: 40,
+              p: 0.75,
+              bgcolor: 'var(--archive-field)',
+              borderColor: 'var(--archive-border)',
+              color: 'var(--archive-muted)',
+              '&:hover': { bgcolor: '#26364D' },
+            },
+            '&:has(.MuiToggleButton-root:not(.Mui-selected)) .MuiToggleButton-root.Mui-selected':
+              {
+                bgcolor: '#2B405E',
+                color: 'var(--archive-accent)',
+                boxShadow: 'inset 0 -2px var(--archive-accent)',
+              },
+          },
+        },
+        '& .archive-table': {
+          tableLayout: 'fixed',
+          minWidth: 520,
+          '&.archive-set-table': { minWidth: 720 },
+          '& .MuiTableCell-root': {
+            px: { xs: 1, sm: 1.5 },
+            py: 1.25,
+            borderColor: 'var(--archive-border)',
+            fontSize: '0.875rem',
+            lineHeight: 1.55,
+            verticalAlign: 'middle',
+            overflowWrap: 'anywhere',
+          },
+          '& .MuiTableCell-head': {
+            bgcolor: '#1E293B',
+            color: 'var(--archive-muted)',
+            fontWeight: 600,
+          },
+          '& .MuiTableBody-root .MuiTableRow-root:nth-of-type(even)': {
+            bgcolor: 'var(--archive-field)',
+          },
+          '& .MuiTableBody-root .MuiTableRow-hover:hover': {
+            bgcolor: '#26364D',
+          },
+        },
+      }}
+    >
       <Tabs
         variant="fullWidth"
         value={tab}
         sx={{
-          '& .MuiTab-root:hover': {
-            transition: 'background-color 0.25s ease',
-            backgroundColor: 'rgba(255,255,255,0.1)',
-          },
-          '& .Mui-selected': {
-            color: 'white !important',
+          minHeight: 48,
+          '& .MuiTab-root': {
+            minWidth: 0,
+            minHeight: 48,
+            gap: { xs: 0.25, sm: 0.75 },
+            px: 0.5,
+            color: 'var(--archive-muted)',
+            '& .MuiTab-icon': { mr: 0, fontSize: 19 },
+            '&:hover': { bgcolor: '#26364D' },
+            '&.Mui-selected': {
+              bgcolor: '#263A55',
+              color: 'var(--archive-accent)',
+            },
           },
           '& .MuiTabs-indicator': {
-            height: '4px',
+            height: 2,
+            bgcolor: 'var(--archive-accent)',
           },
         }}
       >

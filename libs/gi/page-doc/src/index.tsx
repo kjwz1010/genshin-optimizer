@@ -13,154 +13,200 @@ import {
   Box,
   CardContent,
   Divider,
-  Grid,
   Link as MuiLink,
   Skeleton,
   Tab,
   Tabs,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material'
 import { Suspense } from 'react'
 import ReactGA from 'react-ga4'
 import { useTranslation } from 'react-i18next'
 import { Link, Route, Routes, useMatch } from 'react-router-dom'
 
-export default function PageDocumentation() {
-  // const { t } = useTranslation("documentation")
-  ReactGA.send({ hitType: 'pageview', page: '/doc' })
+const navigation = [
+  { title: '总览', route: '' },
+  { title: '键名规则', route: 'KeyNaming' },
+  { title: '属性键 StatKey', route: 'StatKey' },
+  { title: '套装键 ArtifactSetKey', route: 'ArtifactSetKey' },
+  { title: '角色键 CharacterKey', route: 'CharacterKey' },
+  { title: '武器键 WeaponKey', route: 'WeaponKey' },
+  { title: '材料键 MaterialKey', route: 'MaterialKey' },
+  { title: '版本历史', route: 'VersionHistory' },
+] as const
 
-  const {
-    params: { currentTab },
-  } = useMatch('/doc/:currentTab') ?? { params: { currentTab: '' } }
+export default function PageDocumentation() {
+  ReactGA.send({ hitType: 'pageview', page: '/doc' })
+  const theme = useTheme()
+  const isWide = useMediaQuery(theme.breakpoints.up('md'))
+  const currentTab = useMatch('/doc/:currentTab')?.params.currentTab ?? ''
+  const selectedTab =
+    navigation.find(({ route }) => route === currentTab)?.route ?? false
 
   return (
-    <CardThemed>
-      <Grid container sx={{ px: 2, py: 1 }}>
-        <Grid
+    <CardThemed
+      sx={{
+        '--doc-field': '#172235',
+        '--doc-border': '#344259',
+        '--doc-text': '#E8EDF5',
+        '--doc-muted': '#A7B4C8',
+        '--doc-accent': '#7DB7FF',
+        minWidth: 0,
+        overflow: 'visible',
+        bgcolor: '#151E2E',
+        color: 'var(--doc-text)',
+        borderColor: 'var(--doc-border)',
+      }}
+    >
+      <Box
+        sx={{
+          px: { xs: 1.25, sm: 2 },
+          py: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
+        <Typography variant="h6">文档</Typography>
+        <SqBadge sx={{ bgcolor: '#263A55', color: 'var(--doc-accent)', px: 1 }}>
+          版本 3
+        </SqBadge>
+      </Box>
+      <Divider sx={{ borderColor: 'var(--doc-border)' }} />
+      <CardContent
+        sx={{
+          display: 'grid',
+          alignItems: 'start',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: '13.5rem minmax(0, 1fr)',
+          },
+          gap: { xs: 1, sm: 1.5 },
+          p: { xs: 1, sm: 1.5 },
+          '&:last-child': { pb: { xs: 1, sm: 1.5 } },
+        }}
+      >
+        <CardThemed
+          component="nav"
           sx={{
-            flexGrow: 1,
+            minWidth: 0,
+            position: { md: 'sticky' },
+            top: 12,
+            bgcolor: 'var(--doc-field)',
+            borderColor: 'var(--doc-border)',
           }}
         >
-          <Typography variant="h6">文档</Typography>
-        </Grid>
-        <Grid>
-          <Typography variant="h6">
-            <SqBadge color="info">版本 3</SqBadge>
-          </Typography>
-        </Grid>
-      </Grid>
-      <Divider />
-      <CardContent>
-        <Grid container spacing={1}>
-          <Grid
-            size={{
-              xs: 12,
-              md: 2,
+          <Tabs
+            orientation={isWide ? 'vertical' : 'horizontal'}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+            value={selectedTab}
+            aria-label="文档导航"
+            sx={{
+              minHeight: 44,
+              '& .MuiTab-root': {
+                alignItems: { xs: 'center', md: 'flex-start' },
+                justifyContent: { xs: 'center', md: 'flex-start' },
+                textAlign: { md: 'left' },
+                minHeight: 44,
+                minWidth: 'auto',
+                maxWidth: 'none',
+                px: 1.5,
+                color: 'var(--doc-muted)',
+                '&:hover': { bgcolor: '#26364D' },
+                '&.Mui-selected': {
+                  bgcolor: '#263A55',
+                  color: 'var(--doc-accent)',
+                },
+              },
+              '& .MuiTabs-indicator': { bgcolor: 'var(--doc-accent)' },
+              '& .MuiTabScrollButton-root': { width: 28 },
             }}
           >
-            <CardThemed bgt="light" sx={{ height: '100%' }}>
-              <Tabs
-                orientation="vertical"
-                value={currentTab}
-                aria-label="文档导航"
-                sx={{ borderRight: 1, borderColor: 'divider' }}
-              >
-                <Tab
-                  label="总览"
-                  value=""
-                  component={Link}
-                  nativeButton={false}
-                  to=""
-                />
-                <Tab
-                  label={'键名规则'}
-                  value="KeyNaming"
-                  component={Link}
-                  nativeButton={false}
-                  to="KeyNaming"
-                />
-                <Tab
-                  label={'属性键 StatKey'}
-                  value="StatKey"
-                  component={Link}
-                  nativeButton={false}
-                  to="StatKey"
-                />
-                <Tab
-                  label={'套装键 ArtifactSetKey'}
-                  value="ArtifactSetKey"
-                  component={Link}
-                  nativeButton={false}
-                  to="ArtifactSetKey"
-                />
-                <Tab
-                  label={'角色键 CharacterKey'}
-                  value="CharacterKey"
-                  component={Link}
-                  nativeButton={false}
-                  to="CharacterKey"
-                />
-                <Tab
-                  label={'武器键 WeaponKey'}
-                  value="WeaponKey"
-                  component={Link}
-                  nativeButton={false}
-                  to="WeaponKey"
-                />
-                <Tab
-                  label={'材料键 MaterialKey'}
-                  value="MaterialKey"
-                  component={Link}
-                  nativeButton={false}
-                  to="MaterialKey"
-                />
-                <Tab
-                  label={'版本历史'}
-                  value="VersionHistory"
-                  component={Link}
-                  nativeButton={false}
-                  to="VersionHistory"
-                />
-              </Tabs>
-            </CardThemed>
-          </Grid>
-          <Grid
-            size={{
-              xs: 12,
-              md: 10,
+            {navigation.map(({ title, route }) => (
+              <Tab
+                key={route}
+                label={title}
+                value={route}
+                component={Link}
+                nativeButton={false}
+                to={route}
+              />
+            ))}
+          </Tabs>
+        </CardThemed>
+        <CardThemed
+          sx={{
+            minWidth: 0,
+            bgcolor: 'var(--doc-field)',
+            borderColor: 'var(--doc-border)',
+          }}
+        >
+          <CardContent
+            sx={{
+              minWidth: 0,
+              p: { xs: 1.25, sm: 2 },
+              overflowWrap: 'anywhere',
+              '& .MuiTypography-h4': {
+                fontSize: { xs: '1.3rem', md: '1.65rem' },
+                lineHeight: 1.3,
+                fontWeight: 600,
+              },
+              '& .MuiTypography-body1': { lineHeight: 1.7 },
+              '& .MuiLink-root': { color: 'var(--doc-accent)' },
+              '& .MuiCard-root': {
+                bgcolor: '#151E2E',
+                borderColor: 'var(--doc-border)',
+              },
+              '& code[aria-label="Code Sample"]': {
+                display: 'block',
+                minWidth: 0,
+                maxWidth: '100%',
+                border: '1px solid var(--doc-border)',
+                borderRadius: 1,
+                bgcolor: '#111A2A',
+                color: '#C4D8F4',
+                fontSize: { xs: '0.75rem', sm: '0.85rem' },
+                lineHeight: 1.65,
+                whiteSpace: 'pre',
+                overflowWrap: 'normal',
+                overflowX: 'auto',
+                '& .MuiIconButton-root': {
+                  color: 'var(--doc-accent)',
+                  opacity: 1,
+                  p: 0.5,
+                },
+              },
             }}
           >
-            <CardThemed bgt="light" sx={{ height: '100%' }}>
-              <CardContent>
-                <Suspense
-                  fallback={
-                    <Skeleton variant="rectangular" width="100%" height={600} />
-                  }
-                >
-                  <Routes>
-                    <Route index element={<Overview />} />
-                    <Route
-                      path="/VersionHistory"
-                      element={<VersionHistoryPane />}
-                    />
-                    <Route path="/MaterialKey" element={<MaterialKeyPane />} />
-                    <Route
-                      path="/ArtifactSetKey"
-                      element={<ArtifactSetKeyPane />}
-                    />
-                    <Route path="/WeaponKey" element={<WeaponKeyPane />} />
-                    <Route
-                      path="/CharacterKey"
-                      element={<CharacterKeyPane />}
-                    />
-                    <Route path="/StatKey" element={<StatKeyPane />} />
-                    <Route path="/KeyNaming" element={<KeyNamingPane />} />
-                  </Routes>
-                </Suspense>
-              </CardContent>
-            </CardThemed>
-          </Grid>
-        </Grid>
+            <Suspense
+              fallback={
+                <Skeleton variant="rectangular" width="100%" height={600} />
+              }
+            >
+              <Routes>
+                <Route index element={<Overview />} />
+                <Route
+                  path="/VersionHistory"
+                  element={<VersionHistoryPane />}
+                />
+                <Route path="/MaterialKey" element={<MaterialKeyPane />} />
+                <Route
+                  path="/ArtifactSetKey"
+                  element={<ArtifactSetKeyPane />}
+                />
+                <Route path="/WeaponKey" element={<WeaponKeyPane />} />
+                <Route path="/CharacterKey" element={<CharacterKeyPane />} />
+                <Route path="/StatKey" element={<StatKeyPane />} />
+                <Route path="/KeyNaming" element={<KeyNamingPane />} />
+              </Routes>
+            </Suspense>
+          </CardContent>
+        </CardThemed>
       </CardContent>
     </CardThemed>
   )
@@ -226,7 +272,7 @@ const characterCode = `interface ICharacter {
 function Overview() {
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         Genshin Open Object Description (GOOD)
       </Typography>
       <Typography gutterBottom>
@@ -237,18 +283,15 @@ function Overview() {
         自 6.0.0 版本起，Genshin Optimizer 的数据库导出数据符合此格式。
       </Typography>
       <CodeBlock text={goodCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h2" sx={{ mt: 2.5 }}>
         圣遗物数据表示
       </Typography>
       <CodeBlock text={artifactCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h2" sx={{ mt: 2.5 }}>
         武器数据表示
       </Typography>
       <CodeBlock text={weaponCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h2" sx={{ mt: 2.5 }}>
         角色数据表示
       </Typography>
       <CodeBlock text={characterCode} />
@@ -259,7 +302,9 @@ function KeyNamingPane() {
   return (
     <CardThemed>
       <CardContent>
-        <Typography>键名规则</Typography>
+        <Typography variant="h4" component="h1">
+          键名规则
+        </Typography>
       </CardContent>
       <Divider />
       <CardContent>
@@ -322,7 +367,7 @@ function StatKeyPane() {
     .join('\n  | ')}`
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         StatKey
       </Typography>
       <CodeBlock text={statKeysCode} />
@@ -339,7 +384,7 @@ function ArtifactSetKeyPane() {
     .join('\n  | ')}`
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         ArtifactSetKey
       </Typography>
       <CodeBlock text={artSetKeysCode} />
@@ -366,7 +411,7 @@ function CharacterKeyPane() {
     .join('\n  | ')}`
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         CharacterKey
       </Typography>
       <CodeBlock text={charKeysCode} />
@@ -381,7 +426,7 @@ function WeaponKeyPane() {
     .join('\n  | ')}`
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         WeaponKey
       </Typography>
       <CodeBlock text={weaponKeysCode} />
@@ -396,12 +441,12 @@ function MaterialKeyPane() {
     .join('\n  | ')}`
   return (
     <>
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         MaterialKey
       </Typography>
       <Typography gutterBottom>
         材料名称取自英文本地化的名称，再转换为{' '}
-        <MuiLink component={Link} to="KeyNaming">
+        <MuiLink component={Link} to="/doc/KeyNaming">
           <code>PascalCase</code>
         </MuiLink>
         。
@@ -420,7 +465,7 @@ function VersionHistoryPane() {
         gap: 2,
       }}
     >
-      <Typography gutterBottom variant="h4">
+      <Typography gutterBottom variant="h4" component="h1">
         版本历史
       </Typography>
       <CardThemed>

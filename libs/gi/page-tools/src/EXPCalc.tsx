@@ -2,10 +2,7 @@ import {
   CardThemed,
   ColorText,
   CustomNumberInput,
-  CustomNumberInputButtonGroupWrapper,
-  ImgFullwidth,
   ImgIcon,
-  TextButton,
 } from '@genshin-optimizer/common/ui'
 import { clamp, objMap } from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
@@ -21,7 +18,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 const booksData = {
@@ -53,6 +50,16 @@ const levelExp = [
   344600, 386950, 434425, 487625, 547200,
 ]
 const milestone = [20, 40, 50, 60, 70, 80, 90]
+const resultRowStyles = {
+  p: 1,
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'baseline',
+  flexWrap: 'wrap',
+  gap: 0.75,
+  fontVariantNumeric: 'tabular-nums',
+  '& > :first-of-type': { color: 'var(--tools-muted)', fontSize: '0.875rem' },
+} as const
 
 function initExpCalc() {
   return {
@@ -117,103 +124,98 @@ export default function EXPCalc() {
     )
   else if (level === 90) invalidText = t('invalidMaxLevel')
   return (
-    <CardThemed>
-      <Grid container sx={{ px: 2, py: 1 }} spacing={2}>
-        <Grid>
-          <ImgIcon src={booksData.wit.img} size={2} />
-        </Grid>
-        <Grid
+    <CardThemed className="tools-card" sx={{ gridColumn: '1 / -1' }}>
+      <Box className="tools-heading">
+        <ImgIcon src={booksData.wit.img} size={2} />
+        <Typography component="h2" variant="h6" sx={{ flexGrow: 1 }}>
+          {t('experienceCalculator')}
+        </Typography>
+        <ButtonGroup
+          size="small"
+          variant="outlined"
           sx={{
-            flexGrow: 1,
+            minWidth: 0,
+            '& .MuiButton-root.Mui-disabled': {
+              bgcolor: '#263A55',
+              color: 'var(--tools-accent)',
+              borderColor: 'var(--tools-border)',
+            },
           }}
         >
-          <Typography variant="h6">{t('experienceCalculator')}</Typography>
-        </Grid>
-        <Grid>
-          <ButtonGroup>
-            <Button
-              color="primary"
-              disabled={!goUnder}
-              onClick={() => setState({ ...state, goUnder: false })}
-            >
-              {t('fullLevel')}
-            </Button>
-            <Button
-              color="primary"
-              disabled={goUnder}
-              onClick={() => setState({ ...state, goUnder: true })}
-            >
-              {t('dontFullyLevel')}
-            </Button>
-          </ButtonGroup>
-        </Grid>
-      </Grid>
+          <Button
+            className="tools-secondary-action"
+            aria-pressed={!goUnder}
+            disabled={!goUnder}
+            onClick={() => setState({ ...state, goUnder: false })}
+          >
+            {t('fullLevel')}
+          </Button>
+          <Button
+            className="tools-secondary-action"
+            aria-pressed={goUnder}
+            disabled={goUnder}
+            onClick={() => setState({ ...state, goUnder: true })}
+          >
+            {t('dontFullyLevel')}
+          </Button>
+        </ButtonGroup>
+      </Box>
       <Divider />
 
       <CardContent>
         <Grid container spacing={1}>
-          <Grid>
-            <Typography>
-              {t('intro')}{' '}
-              {goUnder ? t('introGoUnder') : t('introOverflow')}
+          <Grid size={12}>
+            <Typography
+              variant="body2"
+              color="var(--tools-muted)"
+              sx={{ mb: 0.5 }}
+            >
+              {t('intro')} {goUnder ? t('introGoUnder') : t('introOverflow')}
             </Typography>
           </Grid>
           <Grid
             size={{
-              xs: 6,
-              md: 3,
+              xs: 12,
+              sm: 6,
+              lg: 3,
             }}
           >
-            <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>{t('currentLevel')}</TextButton>
-              <CustomNumberInputButtonGroupWrapper
-                sx={{ flexBasis: 30, flexGrow: 1 }}
-              >
-                <CustomNumberInput
-                  value={level}
-                  onChange={(val) =>
-                    setState({ ...state, level: clamp(val ?? 0, 0, 90) })
-                  }
-                  sx={{ px: 2 }}
-                />
-              </CustomNumberInputButtonGroupWrapper>
-            </ButtonGroup>
+            <CalculatorField
+              label={t('currentLevel')}
+              value={level}
+              onChange={(val) =>
+                setState({ ...state, level: clamp(val ?? 0, 0, 90) })
+              }
+            />
           </Grid>
           <Grid
             size={{
-              xs: 6,
-              md: 3,
+              xs: 12,
+              sm: 6,
+              lg: 3,
             }}
           >
-            <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>{t('currentExp')}</TextButton>
-              <CustomNumberInputButtonGroupWrapper
-                sx={{ flexBasis: 30, flexGrow: 1 }}
-              >
-                <CustomNumberInput
-                  value={curExp}
-                  onChange={(val) =>
-                    setState({
-                      ...state,
-                      curExp: clamp(val ?? 0, 0, (levelExp[level] || 1) - 1),
-                    })
-                  }
-                  endAdornment={`/${levelExp[level] || 0}`}
-                  sx={{ px: 2 }}
-                />
-              </CustomNumberInputButtonGroupWrapper>
-            </ButtonGroup>
+            <CalculatorField
+              label={t('currentExp')}
+              value={curExp}
+              onChange={(val) =>
+                setState({
+                  ...state,
+                  curExp: clamp(val ?? 0, 0, (levelExp[level] || 1) - 1),
+                })
+              }
+              endAdornment={`/${levelExp[level] || 0}`}
+            />
           </Grid>
           <Grid
             size={{
-              xs: 6,
-              md: 3,
+              xs: 12,
+              sm: 6,
+              lg: 3,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('nextMilestone')}</Typography>
                 <Typography>
                   <b>{milestoneLvl}</b>
@@ -223,14 +225,13 @@ export default function EXPCalc() {
           </Grid>
           <Grid
             size={{
-              xs: 6,
-              md: 3,
+              xs: 12,
+              sm: 6,
+              lg: 3,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('expToMilestone')}</Typography>
                 <Typography>
                   <span>
@@ -266,20 +267,13 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>{t('currentMora')}</TextButton>
-              <CustomNumberInputButtonGroupWrapper
-                sx={{ flexBasis: 30, flexGrow: 1 }}
-              >
-                <CustomNumberInput
-                  value={mora}
-                  onChange={(val) =>
-                    setState({ ...state, mora: Math.max(val ?? 0, 0) })
-                  }
-                  sx={{ px: 2 }}
-                />
-              </CustomNumberInputButtonGroupWrapper>
-            </ButtonGroup>
+            <CalculatorField
+              label={t('currentMora')}
+              value={mora}
+              onChange={(val) =>
+                setState({ ...state, mora: Math.max(val ?? 0, 0) })
+              }
+            />
           </Grid>
           <Grid
             size={{
@@ -287,10 +281,8 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('moraCost')}</Typography>
                 <Typography>
                   <b>{moraCost}</b>
@@ -304,11 +296,11 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
-                <Typography>{goUnder ? t('expDiff') : t('expWaste')}</Typography>
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
+                <Typography>
+                  {goUnder ? t('expDiff') : t('expWaste')}
+                </Typography>
                 <Typography>
                   <b>
                     <ColorText color={expDiff < 0 ? 'error' : 'success'}>
@@ -325,10 +317,8 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('finalMora')}</Typography>
                 <Typography>
                   <b>
@@ -346,10 +336,8 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('finalLevel')}</Typography>
                 <Typography>
                   <b>
@@ -365,10 +353,8 @@ export default function EXPCalc() {
               md: 4,
             }}
           >
-            <CardThemed bgt="light">
-              <Box
-                sx={{ p: 1, display: 'flex', justifyContent: 'space-between' }}
-              >
+            <CardThemed className="tools-surface">
+              <Box sx={resultRowStyles}>
                 <Typography>{t('finalExp')}</Typography>
                 <Typography>
                   <b>
@@ -411,7 +397,7 @@ export default function EXPCalc() {
                   mora: finalMora,
                 })
               }
-              color="success"
+              variant="contained"
               startIcon={<CheckIcon />}
               sx={{ height: '100%' }}
             >
@@ -423,33 +409,109 @@ export default function EXPCalc() {
     </CardThemed>
   )
 }
-function BookDisplay(props) {
-  const { bookKey, value = 0, setValue, required = 0 } = props
+function CalculatorField({
+  label,
+  accessibleLabel = label,
+  value,
+  onChange,
+  endAdornment,
+}: {
+  label: string
+  accessibleLabel?: string
+  value: number
+  onChange: (value: number | undefined) => void
+  endAdornment?: string
+}) {
+  const inputId = useId()
+  return (
+    <Box
+      className="tools-surface"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 1,
+        minHeight: 40,
+        border: '1px solid',
+        borderRadius: 1,
+        '&:focus-within': { borderColor: 'var(--tools-accent)' },
+      }}
+    >
+      <Typography
+        component="label"
+        htmlFor={inputId}
+        variant="body2"
+        color="var(--tools-muted)"
+      >
+        {label}
+      </Typography>
+      <CustomNumberInput
+        id={inputId}
+        aria-label={accessibleLabel}
+        inputProps={{ 'aria-label': accessibleLabel }}
+        value={value}
+        onChange={onChange}
+        endAdornment={endAdornment}
+        sx={{
+          flex: '1 1 5rem',
+          minWidth: 0,
+          fontVariantNumeric: 'tabular-nums',
+          bgcolor: 'transparent',
+          '&:hover, &.Mui-focused': { bgcolor: 'transparent' },
+          '& input': {
+            textAlign: 'end',
+            minWidth: 0,
+            MozAppearance: 'textfield',
+          },
+          '& input::-webkit-inner-spin-button, & input::-webkit-outer-spin-button':
+            { WebkitAppearance: 'none', m: 0 },
+        }}
+      />
+    </Box>
+  )
+}
+
+function BookDisplay({
+  bookKey,
+  value,
+  setValue,
+  required,
+}: {
+  bookKey: keyof typeof booksData
+  value: number
+  setValue: (value: number) => void
+  required: number
+}) {
   const { t } = useTranslation('page_tools')
   return (
-    <CardThemed bgt="light">
+    <CardThemed className="tools-surface">
       <CardContent sx={{ py: 1 }}>
         <Typography>{t(`books.${bookKey}`)}</Typography>
       </CardContent>
       <Divider />
       <CardContent>
-        <Grid container spacing={0}>
-          <Grid size={3}>
-            <ImgFullwidth src={booksData[bookKey].img} />
-          </Grid>
-          <Grid size={9}>
-            <ButtonGroup sx={{ display: 'flex' }}>
-              <TextButton>{t('amount')}</TextButton>
-              <CustomNumberInputButtonGroupWrapper
-                sx={{ flexBasis: 30, flexGrow: 1 }}
-              >
-                <CustomNumberInput
-                  value={value}
-                  onChange={(val) => setValue(Math.max(val ?? 0, 0))}
-                  sx={{ px: 2 }}
-                />
-              </CustomNumberInputButtonGroupWrapper>
-            </ButtonGroup>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'clamp(36px, 5vw, 56px) minmax(0, 1fr)',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          <Box
+            component="img"
+            src={booksData[bookKey].img}
+            alt=""
+            sx={{ width: '100%' }}
+          />
+          <Box>
+            <CalculatorField
+              label={t('amount')}
+              accessibleLabel={`${t(`books.${bookKey}`)} · ${t('amount')}`}
+              value={value}
+              onChange={(val) => setValue(Math.max(val ?? 0, 0))}
+            />
             <Box
               sx={{
                 display: 'flex',
@@ -466,14 +528,20 @@ function BookDisplay(props) {
                 </b>
               </Typography>
             </Box>
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </CardContent>
     </CardThemed>
   )
 }
 
-function calculateBooks(c20000, c5000, c1000, required, goUnder) {
+function calculateBooks(
+  c20000: number,
+  c5000: number,
+  c1000: number,
+  required: number,
+  goUnder: boolean
+) {
   let current = goUnder
     ? Math.floor(required / 1000)
     : Math.ceil(required / 1000)

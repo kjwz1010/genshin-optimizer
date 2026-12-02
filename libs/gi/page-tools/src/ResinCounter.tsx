@@ -5,11 +5,10 @@ import { RESIN_RECH_MS } from '@genshin-optimizer/gi/consts'
 import { RESIN_MAX } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
+  Box,
   Button,
-  ButtonGroup,
   CardContent,
   Divider,
-  Grid,
   InputBase,
   Typography,
 } from '@mui/material'
@@ -95,99 +94,124 @@ export default function ResinCounter() {
   }
 
   return (
-    <CardThemed>
-      <Grid container sx={{ px: 2, py: 1 }} spacing={2}>
-        <Grid>
-          <ImgIcon src={imgAssets.resin.fragile} size={2} />
-        </Grid>
-        <Grid>
-          <Typography variant="h6">{t('resinCounter')}</Typography>
-        </Grid>
-      </Grid>
+    <CardThemed className="tools-card">
+      <Box className="tools-heading">
+        <ImgIcon src={imgAssets.resin.fragile} size={2} />
+        <Typography component="h2" variant="h6">
+          {t('resinCounter')}
+        </Typography>
+      </Box>
       <Divider />
-      <CardContent>
-        <Grid container spacing={2}>
-          <Grid>
-            <Typography variant="h2">
-              <ImgIcon src={imgAssets.resin.fragile} />
-              <InputBase
-                type="number"
-                sx={{ width: '2.5em', fontSize: '4rem' }}
-                value={resin}
-                inputProps={{ min: 0, max: 999, sx: { textAlign: 'right' } }}
-                onChange={(e) => handleResinChange(e.target.value)}
-              />
-              <span>/{RESIN_MAX}</span>
-            </Typography>
-          </Grid>
-          <Grid
+      <CardContent sx={{ display: 'grid', gap: 1.25 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            columnGap: 2,
+            rowGap: 0.75,
+          }}
+        >
+          <Box
             sx={{
-              flexGrow: 1,
+              display: 'inline-flex',
+              alignItems: 'baseline',
+              gap: 0.5,
+              fontSize: 'clamp(1.75rem, 3vw, 2.5rem)',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <ButtonGroup fullWidth>
-              {RESIN_COUNTER_VALUES.map((rcv) => {
-                if (rcv === 0) {
-                  return (
-                    <Button
-                      key={rcv}
-                      onClick={() => setResin(rcv)}
-                      disabled={resin === 0}
-                    >
-                      {rcv}
-                    </Button>
-                  )
-                }
-                if (rcv === RESIN_MAX) {
-                  return (
-                    <Button
-                      key={rcv}
-                      onClick={() => setResin(RESIN_MAX)}
-                      disabled={resin >= RESIN_MAX}
-                    >
-                      {t('resinMax', { value: rcv })}
-                    </Button>
-                  )
-                }
-                if (rcv > 0) {
-                  return (
-                    <Button
-                      key={rcv}
-                      onClick={() => setResin(resin + rcv)}
-                      disabled={resin >= RESIN_MAX}
-                    >
-                      +{rcv}
-                    </Button>
-                  )
-                }
+            <InputBase
+              className="tools-surface"
+              type="number"
+              sx={{
+                width: '3.1em',
+                px: 0.5,
+                font: 'inherit',
+                border: '1px solid',
+                borderRadius: 1,
+                '&.Mui-focused': { borderColor: 'var(--tools-accent)' },
+                '& input': { py: 0, MozAppearance: 'textfield' },
+                '& input::-webkit-inner-spin-button, & input::-webkit-outer-spin-button':
+                  { WebkitAppearance: 'none', m: 0 },
+              }}
+              value={resin}
+              inputProps={{
+                min: 0,
+                max: 999,
+                'aria-label': t('resinCounter'),
+                sx: { textAlign: 'right' },
+              }}
+              onChange={(e) => handleResinChange(e.target.value)}
+            />
+            <Box component="span" sx={{ color: 'var(--tools-muted)' }}>
+              /{RESIN_MAX}
+            </Box>
+          </Box>
+          <Typography
+            variant="body2"
+            sx={{ flex: '1 1 15rem', color: 'var(--tools-muted)' }}
+          >
+            {resin < RESIN_MAX
+              ? t('resinNext', {
+                  time: nextDeltaString,
+                  full: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
+                })
+              : t('resinFull', {
+                  time: nextDeltaString,
+                  since: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
+                })}
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(5, minmax(0, 1fr))',
+              sm: 'repeat(10, minmax(0, 1fr))',
+            },
+            gap: 0.5,
+            '& .MuiButton-root': {
+              minWidth: 0,
+              px: 0.25,
+              fontVariantNumeric: 'tabular-nums',
+            },
+          }}
+        >
+          {RESIN_COUNTER_VALUES.map((change) => {
+            const setAbsolute = change === 0 || change === RESIN_MAX
+            const nextResin = setAbsolute ? change : resin + change
+            const disabled =
+              change === 0
+                ? resin === 0
+                : change > 0
+                  ? resin >= RESIN_MAX
+                  : nextResin < 0
+            const label =
+              change === RESIN_MAX
+                ? t('resinMax', { value: change })
+                : change > 0
+                  ? `+${change}`
+                  : change
 
-                return (
-                  <Button
-                    key={rcv}
-                    onClick={() => setResin(resin + rcv)}
-                    disabled={resin < Math.abs(rcv)}
-                  >
-                    {rcv}
-                  </Button>
-                )
-              })}
-            </ButtonGroup>
-            <Typography variant="subtitle1" sx={{ mt: 2 }}>
-              {resin < RESIN_MAX
-                ? t('resinNext', {
-                    time: nextDeltaString,
-                    full: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
-                  })
-                : t('resinFull', {
-                    time: nextDeltaString,
-                    since: `${resinFullDate.toLocaleTimeString(dateLocale)} ${resinFullDate.toLocaleDateString(dateLocale)}`,
-                  })}
-            </Typography>
-          </Grid>
-          <Grid size={12}>
-            <Typography variant="caption">{t('resinNote')}</Typography>
-          </Grid>
-        </Grid>
+            return (
+              <Button
+                key={change}
+                className="tools-secondary-action"
+                variant="outlined"
+                size="small"
+                onClick={() => setResin(nextResin)}
+                disabled={disabled}
+              >
+                {label}
+              </Button>
+            )
+          })}
+        </Box>
+        <Typography variant="caption" color="var(--tools-muted)">
+          {t('resinNote')}
+        </Typography>
       </CardContent>
     </CardThemed>
   )

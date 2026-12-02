@@ -5,9 +5,8 @@ import {
   ModalWrapper,
   TextFieldLazy,
 } from '@genshin-optimizer/common/ui'
-import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { CharacterName, CharIconSide, TeamIcon } from '@genshin-optimizer/gi/ui'
 import BorderColorIcon from '@mui/icons-material/BorderColor'
 import CloseIcon from '@mui/icons-material/Close'
@@ -24,7 +23,6 @@ import {
   Tab,
   Tabs,
   Typography,
-  useTheme,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -47,47 +45,28 @@ export default function TeamCharacterSelector({
   const team = useTeam(teamId)!
   const { loadoutData } = team
 
-  const elementArray: Array<ElementKey | undefined> = loadoutData.map(
-    (loadoutDatum) => {
-      if (!loadoutDatum) return
-      const teamChar = database.teamChars.get(loadoutDatum.teamCharId)
-      if (!teamChar) return
-      return getCharEle(teamChar.key)
-    }
-  )
-  const selectedIndex = loadoutData.findIndex(
-    (loadoutDatum) =>
-      loadoutDatum &&
-      database.teamChars.get(loadoutDatum?.teamCharId)?.key === characterKey
-  )
-  const selectedEle = elementArray[selectedIndex]
-  const theme = useTheme()
   const [showEditor, onShowEditor, onHideEditor] = useBoolState()
 
   return (
     <Box
       sx={{
-        backgroundColor: 'contentLight.main',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        bgcolor: '#172235',
+        borderBottom: '1px solid #344259',
         '& .MuiTab-root': {
           transition: 'background-color 0.25s ease',
-          opacity: 0.72,
+          color: '#A7B4C8',
         },
         '& .MuiTab-root:hover': {
-          backgroundColor: 'rgba(255,255,255,0.04)',
+          bgcolor: '#26364D',
         },
         '& .MuiTab-root.Mui-selected': {
-          opacity: 1,
-          color: selectedEle
-            ? `${theme.palette[selectedEle].light} !important`
-            : 'white !important',
+          bgcolor: '#2B405E',
+          color: '#7DB7FF',
         },
         '& .MuiTabs-indicator': {
           height: '3px',
           borderRadius: '3px 3px 0 0',
-          backgroundColor: selectedEle
-            ? theme.palette[selectedEle].main
-            : 'rgba(255,255,255,0.5)', // team settings
+          bgcolor: '#7DB7FF',
         },
       }}
     >
@@ -117,30 +96,49 @@ export default function TeamCharacterSelector({
         }
       >
         <Button
-          variant="outlined"
+          variant="text"
           fullWidth
           startIcon={<TeamIcon />}
-          color="neutral200"
+          color="inherit"
           sx={{
-            borderBottomLeftRadius: 0,
-            borderBottomRightRadius: 0,
+            justifyContent: 'flex-start',
+            gap: 0.5,
+            py: 1,
+            px: { xs: 1.25, sm: 1.75 },
+            minWidth: 0,
+            borderRadius: 0,
+            borderBottom: '1px solid #344259',
+            '& .MuiButton-startIcon': { color: '#7DB7FF' },
           }}
           onClick={onShowEditor}
         >
-          <Typography noWrap variant="h5">
+          <Typography
+            component="span"
+            variant="h6"
+            sx={{ overflowWrap: 'anywhere', minWidth: 0, textAlign: 'left' }}
+          >
             {team.name}
           </Typography>
+          <BorderColorIcon
+            sx={{ ml: 0.75, fontSize: '1rem', flexShrink: 0, color: '#A7B4C8' }}
+          />
         </Button>
       </BootstrapTooltip>
       <Tabs
-        variant="fullWidth"
+        variant="scrollable"
+        scrollButtons="auto"
+        allowScrollButtonsMobile
         value={dps ? 'dps' : (characterKey ?? 'team')}
         sx={{
-          minHeight: 0,
+          minHeight: 44,
           '& .MuiTab-root': {
-            minHeight: '2em',
-            py: 1,
+            flex: { md: '1 1 auto' },
+            minHeight: 44,
+            minWidth: { xs: 'max-content', md: 0 },
+            maxWidth: 'none',
+            px: { xs: 1, md: 1.25 },
           },
+          '& .MuiTabScrollButton-root': { width: 28 },
         }}
       >
         <Tab
@@ -213,7 +211,7 @@ function TeamEditorModal({
   }
   return (
     <ModalWrapper open={show} onClose={onClose}>
-      <CardThemed>
+      <CardThemed sx={{ bgcolor: '#151E2E', borderColor: '#344259' }}>
         <CardHeader
           title={t('team.editNameDesc')}
           avatar={<TeamIcon />}

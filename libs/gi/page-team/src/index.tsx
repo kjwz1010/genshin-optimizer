@@ -191,7 +191,9 @@ function Page({ teamId }: { teamId: string }) {
 
   return (
     <Box sx={{ display: 'flex', gap: 1, flexDirection: 'column' }}>
-      <CardThemed>
+      <CardThemed
+        sx={{ minWidth: 0, bgcolor: '#151E2E', borderColor: '#344259' }}
+      >
         <TeamCharacterSelector
           teamId={teamId}
           characterKey={characterKey}

@@ -19,14 +19,21 @@ export default function SillyCard() {
   const { silly, setSilly } = useContext(SillyContext)
   const { t } = useTranslation(['ui', 'settings'])
   return (
-    <CardThemed bgt="light">
-      <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Avatar src={silly_icon} />
-        <Typography variant="h5"> {t('sillyPageTitle')}</Typography>
+    <CardThemed sx={{ bgcolor: '#172235', borderColor: '#344259' }}>
+      <CardContent
+        sx={{ display: 'flex', alignItems: 'center', p: 1.5, gap: 1 }}
+      >
+        <Avatar src={silly_icon} sx={{ width: 28, height: 28 }} />
+        <Typography component="h2" variant="h6" sx={{ fontSize: '1.15rem' }}>
+          {t('sillyPageTitle')}
+        </Typography>
       </CardContent>
       <Divider />
-      <CardContent>
-        <Typography>
+      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+        <Typography
+          variant="body2"
+          sx={{ color: '#A7B4C8', overflowWrap: 'anywhere' }}
+        >
           <Trans t={t} i18nKey="settings:sillyCard.desc">
             We <s>stole</s> borrowed (with permission) all the character assets
             from <strong>Silly Wisher</strong> and gene splice it into Genshin
@@ -36,14 +43,27 @@ export default function SillyCard() {
         <Box
           sx={{
             display: 'flex',
-            gap: 2,
-            pt: 2,
+            flexWrap: 'wrap',
+            gap: 0.75,
+            pt: 1.25,
+            '& .MuiButton-root': {
+              minWidth: 0,
+              border: '1px solid #344259',
+              bgcolor: '#151E2E',
+            },
           }}
         >
           <Button
             onClick={() => setSilly(!silly)}
+            aria-pressed={silly}
             startIcon={silly ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
-            color={silly ? 'success' : 'secondary'}
+            color="inherit"
+            sx={{
+              color: silly ? '#7DB7FF' : '#A7B4C8',
+              '&[aria-pressed="true"]': { bgcolor: '#263A55' },
+              textAlign: 'start',
+              overflowWrap: 'anywhere',
+            }}
           >
             {silly
               ? t('settings:sillyCard.toggle.enabled')

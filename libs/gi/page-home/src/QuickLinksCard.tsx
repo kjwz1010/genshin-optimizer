@@ -98,136 +98,112 @@ const other_links = [
 ]
 
 export default function QuickLinksCard() {
-  const { t } = useTranslation(['page_home', 'ui'])
+  const { t } = useTranslation('page_home')
+  const sections = [
+    { title: 'Genshin Optimizer', links: genshin_optimizer_links },
+    { title: 'frzyc', links: frzyc_links },
+    { title: t('quickLinksCard.otherLinks'), links: other_links },
+  ]
+
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardHeader
         title={
-          <Typography variant="h5">{t('quickLinksCard.title')}</Typography>
+          <Typography variant="h6" component="h2">
+            {t('quickLinksCard.title')}
+          </Typography>
         }
-        avatar={<InsertLink fontSize="large" />}
+        avatar={<InsertLink />}
       />
       <Divider />
       <CardContent
-        sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(2, minmax(0, 1fr))',
+          },
+          gap: 1,
+        }}
       >
-        <CardThemed bgt="light">
-          <CardContent>
-            <Typography
-              variant="h6"
-              sx={{
-                marginBottom: 1,
-              }}
-            >
-              Genshin Optimizer
-            </Typography>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: 0.5,
-              }}
-            >
-              {genshin_optimizer_links.map((link) => {
-                const { title, icon, url } = link
-                const titleText = title(t)
-                return (
-                  <CardActionArea
-                    key={titleText}
-                    component={Link}
-                    nativeButton={false}
-                    href={url}
-                    target="_blank"
-                    rel="noopener"
-                    sx={{
-                      display: 'flex',
-                      gap: 1,
-                      justifyContent: 'flex-start',
-                    }}
-                  >
-                    {icon}
-                    {titleText}
-                  </CardActionArea>
-                )
-              })}
-            </Box>
-          </CardContent>
-        </CardThemed>
-        <CardThemed bgt="light">
-          <CardContent>
-            <Typography
-              variant="h6"
-              sx={{
-                marginBottom: 1,
-              }}
-            >
-              frzyc
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {frzyc_links.map((link, i) => {
-                const { title, icon, url } = link
-                return (
-                  <CardActionArea
-                    component={Link}
-                    nativeButton={false}
-                    href={url}
-                    target="_blank"
-                    rel="noopener"
-                    sx={{
-                      display: 'flex',
-                      gap: 1,
-                      justifyContent: 'flex-start',
-                    }}
-                    key={i}
-                  >
-                    {icon}
-                    {title()}
-                  </CardActionArea>
-                )
-              })}
-            </Box>
-          </CardContent>
-        </CardThemed>
-        <CardThemed bgt="light">
-          <CardContent>
-            <Typography
-              variant="h6"
-              sx={{
-                marginBottom: 1,
-              }}
-            >
-              {t('quickLinksCard.otherLinks')}
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {other_links.map((link, i) => {
-                const { title, icon, url, to } = link
-                return (
-                  <CardActionArea
-                    key={i}
-                    component={to ? RouterLink : Link}
-                    nativeButton={false}
-                    href={to ? undefined : url}
-                    target={to ? undefined : '_blank'}
-                    rel="noopener"
-                    to={to ? to : undefined}
-                  >
-                    <Typography
+        {sections.map(({ title, links }, index) => (
+          <CardThemed
+            key={title}
+            className="home-surface"
+            sx={{ minWidth: 0, gridColumn: index === 2 ? '1 / -1' : undefined }}
+          >
+            <Box sx={{ p: 1 }}>
+              <Typography
+                variant="subtitle2"
+                component="h3"
+                sx={{
+                  px: 0.75,
+                  pb: 0.5,
+                  color: 'var(--home-muted)',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {title}
+              </Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns:
+                    index === 2
+                      ? {
+                          xs: 'minmax(0, 1fr)',
+                          sm: 'repeat(2, minmax(0, 1fr))',
+                        }
+                      : 'minmax(0, 1fr)',
+                  gap: 0.25,
+                }}
+              >
+                {links.map((link) => {
+                  const titleText = link.title(t)
+                  const to = 'to' in link ? link.to : undefined
+                  const href = 'url' in link ? link.url : undefined
+                  return (
+                    <CardActionArea
+                      key={titleText}
+                      component={to ? RouterLink : Link}
+                      nativeButton={false}
+                      href={href}
+                      target={to ? undefined : '_blank'}
+                      rel={to ? undefined : 'noopener'}
+                      to={to}
                       sx={{
                         display: 'flex',
-                        gap: 1,
                         justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 0.75,
+                        py: 0.5,
+                        minHeight: 34,
+                        borderRadius: 1,
+                        fontSize: '0.875rem',
+                        color: 'var(--home-text)',
+                        '& svg': {
+                          flexShrink: 0,
+                          fontSize: 18,
+                          color: 'var(--home-accent)',
+                        },
+                        '&:hover, &.Mui-focusVisible': { bgcolor: '#26364D' },
                       }}
                     >
-                      {icon}
-                      {title(t)}
-                    </Typography>
-                  </CardActionArea>
-                )
-              })}
+                      {link.icon}
+                      <Box
+                        component="span"
+                        sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+                      >
+                        {titleText}
+                      </Box>
+                    </CardActionArea>
+                  )
+                })}
+              </Box>
             </Box>
-          </CardContent>
-        </CardThemed>
+          </CardThemed>
+        ))}
       </CardContent>
     </CardThemed>
   )

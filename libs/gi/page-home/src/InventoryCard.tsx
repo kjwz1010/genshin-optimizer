@@ -30,12 +30,27 @@ import {
   Divider,
   Grid,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from '@mui/material'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
+
+const inventoryRowStyles = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  p: 1,
+  gap: 0.75,
+  flexWrap: 'wrap',
+  '& .MuiChip-root': {
+    bgcolor: '#202D42',
+    color: 'var(--home-muted)',
+    borderRadius: 1,
+  },
+  '& .MuiChip-root.MuiChip-colorPrimary': {
+    bgcolor: '#263A55',
+    color: 'var(--home-accent)',
+  },
+} as const
 
 export default function InventoryCard() {
   const { t } = useTranslation(['page_home', 'ui'])
@@ -74,8 +89,6 @@ export default function InventoryCard() {
   const numTeams = database.teams.keys.length
   const numLoadout = database.teamChars.keys.length
   const numBuilds = database.builds.keys.length + database.buildTcs.keys.length
-  const theme = useTheme()
-  const smaller = !useMediaQuery(theme.breakpoints.up('md'))
   const latestBuilds = [...database.teams.entries]
     .sort((a, b) => {
       const [, ateam] = a
@@ -85,22 +98,20 @@ export default function InventoryCard() {
     .map(([teamId]) => teamId)
     .slice(0, 6)
   return (
-    <CardThemed>
+    <CardThemed className="home-section">
       <CardHeader
-        title={<Typography variant="h5">{t('inventoryCard.title')}</Typography>}
-        avatar={<BusinessCenter fontSize="large" />}
+        title={
+          <Typography variant="h6" component="h2">
+            {t('inventoryCard.title')}
+          </Typography>
+        }
+        avatar={<BusinessCenter />}
       />
       <Divider />
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <CardThemed bgt="light">
+        <CardThemed className="home-surface">
           <CardActionArea
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              p: 2,
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
+            sx={inventoryRowStyles}
             component={RouterLink}
             nativeButton={false}
             to="/characters"
@@ -113,7 +124,7 @@ export default function InventoryCard() {
               }
               icon={<People />}
               sx={{
-                flexBasis: smaller ? '100%' : 'auto',
+                flexBasis: { xs: '100%', sm: 'auto' },
                 flexGrow: 1,
                 cursor: 'pointer',
               }}
@@ -122,7 +133,15 @@ export default function InventoryCard() {
             {Object.entries(characterTally).map(([ele, num]) => (
               <Chip
                 key={ele}
-                sx={{ flexGrow: 1, cursor: 'pointer' }}
+                sx={{
+                  flexGrow: 1,
+                  cursor: 'pointer',
+                  '& .MuiChip-icon': {
+                    color: num
+                      ? (theme) => theme.palette[ele].light
+                      : 'inherit',
+                  },
+                }}
                 color={num ? ele : 'secondary'}
                 icon={<ElementIcon ele={ele} />}
                 label={<strong>{num}</strong>}
@@ -130,15 +149,9 @@ export default function InventoryCard() {
             ))}
           </CardActionArea>
         </CardThemed>
-        <CardThemed bgt="light">
+        <CardThemed className="home-surface">
           <CardActionArea
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              p: 2,
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
+            sx={inventoryRowStyles}
             component={RouterLink}
             nativeButton={false}
             to="/weapons"
@@ -151,7 +164,7 @@ export default function InventoryCard() {
               }
               icon={<AnvilIcon />}
               sx={{
-                flexBasis: smaller ? '100%' : 'auto',
+                flexBasis: { xs: '100%', sm: 'auto' },
                 flexGrow: 1,
                 cursor: 'pointer',
               }}
@@ -168,15 +181,9 @@ export default function InventoryCard() {
             ))}
           </CardActionArea>
         </CardThemed>
-        <CardThemed bgt="light">
+        <CardThemed className="home-surface">
           <CardActionArea
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              p: 2,
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
+            sx={inventoryRowStyles}
             component={RouterLink}
             nativeButton={false}
             to="/artifacts"
@@ -189,7 +196,7 @@ export default function InventoryCard() {
               }
               icon={<FlowerIcon />}
               sx={{
-                flexBasis: smaller ? '100%' : 'auto',
+                flexBasis: { xs: '100%', sm: 'auto' },
                 flexGrow: 1,
                 cursor: 'pointer',
               }}
@@ -206,15 +213,9 @@ export default function InventoryCard() {
             ))}
           </CardActionArea>
         </CardThemed>
-        <CardThemed bgt="light">
+        <CardThemed className="home-surface">
           <CardActionArea
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              p: 2,
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
+            sx={inventoryRowStyles}
             component={RouterLink}
             nativeButton={false}
             to="/teams"
@@ -257,7 +258,17 @@ export default function InventoryCard() {
             spacing={1}
           >
             {latestBuilds.map((teamId) => (
-              <Grid key={teamId} size={1}>
+              <Grid
+                key={teamId}
+                size={1}
+                sx={{
+                  minWidth: 0,
+                  '& .MuiCardActionArea-root > .MuiTypography-root > span': {
+                    minWidth: 0,
+                    overflowWrap: 'anywhere',
+                  },
+                }}
+              >
                 <TeamCardCompact
                   teamId={teamId}
                   onClick={(ck) =>

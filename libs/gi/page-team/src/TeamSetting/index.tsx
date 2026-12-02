@@ -1,4 +1,3 @@
-import { AdResponsive } from '@genshin-optimizer/common/ad'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -11,7 +10,6 @@ import {
   CharacterSingleSelectionModal,
   CharIconSide,
   EnemyExpandCard,
-  GOAdWrapper,
   TeamDelModal,
   TeamInfoAlert,
 } from '@genshin-optimizer/gi/ui'
@@ -67,13 +65,37 @@ export default function TeamSetting({
   }
   const [showDel, onShowDel, onHideDel] = useBoolState()
   return (
-    <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <CardContent
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1.25,
+        p: { xs: 1.25, sm: 1.75 },
+        '&:last-child': { pb: { xs: 1.25, sm: 1.75 } },
+        '& .MuiAlert-standardInfo': {
+          bgcolor: '#172235',
+          color: '#A7B4C8',
+          border: '1px solid #344259',
+          '& .MuiAlert-icon': { color: '#7DB7FF' },
+          '& .MuiAlert-message': { overflowWrap: 'anywhere' },
+        },
+      }}
+    >
       <TeamInfoAlert />
-      <Box sx={{ display: 'flex', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 0.75,
+          flexWrap: 'wrap',
+          '& .MuiButton-outlined': {
+            bgcolor: '#172235',
+            borderColor: '#344259',
+          },
+        }}
+      >
         <TeamExportModal show={show} teamId={teamId} onHide={onHide} />
         <Button
-          color="info"
-          sx={{ flexGrow: 1 }}
+          variant="outlined"
           startIcon={<ContentPasteIcon />}
           disabled={noChars}
           onClick={onShow}
@@ -81,8 +103,7 @@ export default function TeamSetting({
           {t('teamSettings.exportBtn')}
         </Button>
         <Button
-          color="info"
-          sx={{ flexGrow: 1 }}
+          variant="outlined"
           disabled={noChars}
           onClick={onDup}
           startIcon={<ContentCopyIcon />}
@@ -97,14 +118,41 @@ export default function TeamSetting({
         />
         <Button
           color="error"
-          sx={{ flexGrow: 1 }}
+          variant="outlined"
+          sx={{
+            ml: { sm: 'auto' },
+            '&.MuiButton-outlined': {
+              bgcolor: '#33232C',
+              color: '#FF9B94',
+              borderColor: '#784650',
+            },
+          }}
           onClick={noChars ? onDelNoChars : onShowDel}
           startIcon={<DeleteForeverIcon />}
         >
           {t('teamSettings.deleteBtn')}
         </Button>
       </Box>
-      <EnemyExpandCard teamId={teamId} />
+      <Box
+        sx={{
+          minWidth: 0,
+          '& > .MuiCard-root': {
+            bgcolor: '#172235',
+            borderColor: '#344259',
+          },
+          '& > .MuiCard-root > .MuiCardActionArea-root > .MuiCardContent-root':
+            {
+              px: { xs: 1, sm: 1.5 },
+              py: 0.75,
+              columnGap: 1,
+              rowGap: 0.5,
+              '& > .MuiTypography-root': { fontSize: '0.875rem' },
+              '& .MuiChip-root': { bgcolor: '#263A55', color: '#7DB7FF' },
+            },
+        }}
+      >
+        <EnemyExpandCard teamId={teamId} />
+      </Box>
       <TeamEditor teamId={teamId} teamData={teamData} />
     </CardContent>
   )
@@ -238,48 +286,51 @@ function TeamEditor({
           loadoutData={loadoutData}
         />
       </Suspense>
-      <Grid container columns={{ xs: 1, md: 2, lg: 3 }} spacing={2}>
-        <ResonanceDisplay
-          teamId={teamId}
-          team={team}
-          dataContextValue={dataContextValue}
-        />
-        <Grid
-          size={1}
-          sx={{
-            width: '100%',
-          }}
-        >
-          <AdResponsive
-            bgt="light"
-            dataAdSlot="5102492054"
-            maxHeight={400}
-            Ad={GOAdWrapper}
+      {dataContextValue && (
+        <Grid container columns={{ xs: 1, md: 2, xl: 4 }} spacing={1}>
+          <ResonanceDisplay
+            teamId={teamId}
+            team={team}
+            dataContextValue={dataContextValue}
           />
         </Grid>
-      </Grid>
+      )}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+          flexWrap: 'wrap',
+          pt: 1,
+          borderTop: '1px solid #344259',
+        }}
+      >
+        <Typography variant="h6" component="h2">
+          {t('teamSettings.title')}
+        </Typography>
+        <Button
+          variant="outlined"
+          startIcon={<Filter4Icon />}
+          onClick={() => setShowMultiSelect(true)}
+          sx={{ bgcolor: '#172235', borderColor: '#344259' }}
+        >
+          {tk('quickSetup')}
+        </Button>
+      </Box>
       <Alert severity="info">
         <Trans t={t} i18nKey={'teamSettings.alert.first'}>
           The first character in the team receives any "active on-field
           character" buffs, and cannot be empty.
         </Trans>
       </Alert>
-      <Grid container sx={{ justifyContent: 'space-between' }} spacing={2}>
-        <Grid>
-          <Typography variant="h5">{t('teamSettings.title')}</Typography>
-        </Grid>
-        <Grid>
-          <Button
-            startIcon={<Filter4Icon />}
-            onClick={() => setShowMultiSelect(true)}
-          >
-            {tk('quickSetup')}
-          </Button>
-        </Grid>
-      </Grid>
-      <Grid container columns={{ xs: 1, md: 2, lg: 4 }} spacing={2}>
+      <Grid container columns={{ xs: 1, sm: 2, lg: 4 }} spacing={1}>
         {loadoutData.map((loadoutDatum, ind) => (
-          <Grid key={loadoutDatum?.teamCharId ?? ind} size={1}>
+          <Grid
+            key={loadoutDatum?.teamCharId ?? ind}
+            size={1}
+            sx={{ minWidth: 0 }}
+          >
             {loadoutDatum ? (
               <CharSelButton
                 index={ind}
@@ -294,8 +345,15 @@ function TeamEditor({
                 key={ind}
                 onClick={() => setCharSelectIndex(ind)}
                 fullWidth
+                variant="outlined"
                 disabled={!!ind && !loadoutData.some((id) => id)}
                 startIcon={<AddIcon />}
+                sx={{
+                  minHeight: 44,
+                  bgcolor: '#172235',
+                  borderColor: '#344259',
+                  borderStyle: 'dashed',
+                }}
               >
                 {t('teamSettings.addCharBtn')}
               </Button>
@@ -357,9 +415,11 @@ function CharSelButton({
 
   return (
     <CardThemed
-      bgt="dark"
       sx={{
         height: '100%',
+        minWidth: 0,
+        bgcolor: '#172235',
+        borderColor: '#344259',
         p: 1,
         display: 'flex',
         flexDirection: 'column',
@@ -377,6 +437,8 @@ function CharSelButton({
             gap: 1,
             px: 0.5,
             textAlign: 'left',
+            flexWrap: 'wrap',
+            overflowWrap: 'anywhere',
           }}
           startIcon={<CharIconSide characterKey={characterKey} />}
         >

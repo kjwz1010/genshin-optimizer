@@ -3,7 +3,7 @@ import { languageCodeList } from '@genshin-optimizer/gi/i18n'
 import { MenuItem } from '@mui/material'
 import { Trans, useTranslation } from 'react-i18next'
 
-const nativeLanguages = {
+const nativeLanguages: Record<string, string | undefined> = {
   chs: '简体中文',
   cht: '繁體中文',
   de: 'Deutsch',
@@ -22,11 +22,21 @@ const nativeLanguages = {
 }
 export default function LanguageCard() {
   const { t, i18n } = useTranslation(['ui', 'settings'])
-  const onSetLanguage = (lang) => () => i18n.changeLanguage(lang)
+  const onSetLanguage = (lang: (typeof languageCodeList)[number]) => () =>
+    i18n.changeLanguage(lang)
   const currentLang = i18n.languages[0]
   return (
     <DropdownButton
       fullWidth
+      variant="outlined"
+      sx={{
+        minHeight: 40,
+        bgcolor: '#172235',
+        borderColor: '#344259',
+        color: '#7DB7FF',
+        justifyContent: 'space-between',
+        textAlign: 'start',
+      }}
       title={t('settings:languageCard.languageFormat', {
         language: t(`languages:${currentLang}`),
       })}
@@ -39,7 +49,9 @@ export default function LanguageCard() {
           onClick={onSetLanguage(lang)}
         >
           <Trans i18nKey={`languages:${lang}`} />
-          {lang !== currentLang ? ` (${nativeLanguages[lang]})` : ''}
+          {lang !== currentLang && nativeLanguages[lang]
+            ? ` (${nativeLanguages[lang]})`
+            : ''}
         </MenuItem>
       ))}
     </DropdownButton>
