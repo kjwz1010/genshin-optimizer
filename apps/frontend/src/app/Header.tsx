@@ -134,7 +134,7 @@ export default function Header({ anchor }: { anchor: string }) {
   )
 }
 
-const maincontent = [
+const navigationTabs = [
   artifacts,
   weapons,
   characters,
@@ -145,6 +145,33 @@ const maincontent = [
   doc,
   setting,
 ] as const
+
+const navigationAccent = '#7DB7FF'
+const navigationTabStyles = {
+  '& .MuiTab-root': {
+    '&:hover': { bgcolor: 'contentDark.main' },
+    '&.Mui-selected': { color: navigationAccent },
+  },
+  '& .MuiTypography-caption': {
+    color: 'neutral300.main',
+    opacity: 1,
+    fontSize: '0.6875rem',
+    fontVariantNumeric: 'tabular-nums',
+  },
+  '& .MuiTabs-indicator': { bgcolor: navigationAccent },
+} as const
+
+const devModeStyles = {
+  flexShrink: 0,
+  px: 0.5,
+  py: 0.25,
+  borderRadius: 1,
+  bgcolor: 'contentDark.main',
+  color: 'neutral300.main',
+  lineHeight: 1.25,
+  whiteSpace: 'nowrap',
+} as const
+
 function HeaderContent({ anchor }: { anchor: string }) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
@@ -178,23 +205,28 @@ function DesktopHeader({
     >
       <Tabs
         value={currentTab}
-        sx={(theme) => ({
+        sx={{
+          ...navigationTabStyles,
           '& .MuiTab-root': {
-            p: 1,
+            ...navigationTabStyles['& .MuiTab-root'],
+            px: 1,
+            py: 0.75,
             minWidth: 'auto',
-            minHeight: 'auto',
+            minHeight: 48,
+            '& > .MuiSvgIcon-root': { fontSize: '1.25rem' },
           },
-          '& .MuiTab-root:hover': {
-            transition: 'background-color 0.5s ease',
-            backgroundColor: 'rgba(255,255,255,0.1)',
+          '& .MuiTabs-indicator': {
+            bgcolor: 'transparent',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              insetBlock: 0,
+              insetInline: 8,
+              borderRadius: '1px',
+              bgcolor: navigationAccent,
+            },
           },
-          '& .Mui-selected': {
-            backgroundImage: `linear-gradient(to top, ${theme.palette.brand500.main}, ${theme.palette.neutral700.main})`,
-            color: `${theme.palette.neutral100.main} !important`,
-            textShadow:
-              '0.25px 0 0 currentColor, -0.25px 0 0 currentColor, 0 0.25px 0 currentColor, 0 -0.25px 0',
-          },
-        })}
+        }}
       >
         <Tab
           value=""
@@ -206,27 +238,26 @@ function DesktopHeader({
               sx={{
                 display: 'flex',
                 alignItems: 'center',
+                gap: 0.75,
               }}
             >
               <Avatar
                 src={silly ? silly_icon : go_icon}
                 variant="rounded"
-                sx={(theme) => ({
-                  height: '24px',
-                  width: '24px',
-                  boxShadow: `0 0 10px 1px ${theme.palette.brand500.main}`,
-                })}
+                sx={{ height: 24, width: 24 }}
               />
-              <Typography variant="h6" sx={{ px: 1, fontWeight: 'Normal' }}>
+              <Typography variant="body1" noWrap sx={{ fontWeight: 600 }}>
                 {t(silly ? 'sillyPageTitle' : 'pageTitle')}
               </Typography>
               {shouldShowDevComponents && (
-                <Typography variant="body1">{t('devMode')}</Typography>
+                <Typography variant="caption" sx={devModeStyles}>
+                  {t('devMode')}
+                </Typography>
               )}
             </Box>
           }
         />
-        {maincontent.map(({ i18Key, value, to, icon, textSuffix }) => {
+        {navigationTabs.map(({ i18Key, value, to, icon, textSuffix }) => {
           const tooltipIcon = isXL ? (
             icon
           ) : (
@@ -241,6 +272,7 @@ function DesktopHeader({
               component={RouterLink}
               nativeButton={false}
               to={to}
+              aria-label={isXL ? undefined : t(i18Key)}
               icon={tooltipIcon as ReactElement}
               iconPosition="start"
               label={
@@ -257,7 +289,12 @@ function DesktopHeader({
                   </Box>
                 ) : undefined
               }
-              sx={{ ml: value === 'setting' ? 'auto' : undefined }}
+              sx={{
+                ...(value === archive.value && {
+                  marginInlineStart: { md: 1, xl: 2 },
+                }),
+                ...(value === setting.value && { marginInlineStart: 'auto' }),
+              }}
             />
           )
         })}
@@ -266,17 +303,6 @@ function DesktopHeader({
   )
 }
 
-const mobileContent = [
-  artifacts,
-  weapons,
-  characters,
-  teams,
-  archive,
-  tools,
-  scanner,
-  doc,
-  setting,
-] as const
 function MobileHeader({
   anchor,
   currentTab,
@@ -309,10 +335,7 @@ function MobileHeader({
           }}
           slotProps={{
             paper: {
-              sx: (theme) => ({
-                // backgroundColor: 'neutral700.main',
-                backgroundImage: `linear-gradient(to right, ${theme.palette.neutral700.main}, ${theme.palette.neutral700.main})`,
-              }),
+              sx: { bgcolor: 'neutral800.main' },
             },
           }}
         >
@@ -321,19 +344,12 @@ function MobileHeader({
             orientation="vertical"
             variant="scrollable"
             scrollButtons={false}
-            sx={(theme) => ({
-              '& .Mui-selected': {
-                backgroundImage: `linear-gradient(to right, ${theme.palette.brand500.main}, ${theme.palette.neutral700.main})`,
-                color: `${theme.palette.neutral100.main} !important`,
-                textShadow:
-                  '0.1px 0 0 currentColor, -0.1px 0 0 currentColor, 0 0.1px 0 currentColor, 0 -0.1px 0',
-              },
-            })}
+            sx={navigationTabStyles}
             slotProps={{
               indicator: {
                 sx: {
                   left: 0,
-                  width: '4px',
+                  width: 2,
                 },
               },
             }}
@@ -348,11 +364,7 @@ function MobileHeader({
                 <Avatar
                   src={silly ? silly_icon : go_icon}
                   variant="rounded"
-                  sx={(theme) => ({
-                    height: '24px',
-                    width: '24px',
-                    boxShadow: `0 0 10px 1px ${theme.palette.brand500.main}`,
-                  })}
+                  sx={{ height: 24, width: 24 }}
                 />
               }
               iconPosition="start"
@@ -362,7 +374,7 @@ function MobileHeader({
                 </Typography>
               }
             />
-            {mobileContent.map(({ i18Key, value, to, icon, textSuffix }) => (
+            {navigationTabs.map(({ i18Key, value, to, icon, textSuffix }) => (
               <Tab
                 key={value}
                 value={value}
@@ -384,7 +396,10 @@ function MobileHeader({
                     {textSuffix}
                   </Box>
                 }
-                sx={{ justifyContent: 'flex-start' }}
+                sx={{
+                  justifyContent: 'flex-start',
+                  mt: value === archive.value ? 1 : undefined,
+                }}
               />
             ))}
           </Tabs>
@@ -392,9 +407,12 @@ function MobileHeader({
         <Toolbar>
           <Button
             variant="text"
-            sx={(theme) => ({
-              color: `${theme.palette.neutral200.main} !important`,
-            })}
+            sx={{
+              color: 'neutral200.main',
+              minWidth: 0,
+              gap: 0.75,
+              '& .MuiButton-startIcon': { mr: 0 },
+            }}
             component={RouterLink}
             nativeButton={false}
             to="/"
@@ -402,19 +420,17 @@ function MobileHeader({
               <Avatar
                 src={silly ? silly_icon : go_icon}
                 variant="rounded"
-                sx={(theme) => ({
-                  height: '24px',
-                  width: '24px',
-                  boxShadow: `0 0 10px 1px ${theme.palette.brand500.main}`,
-                })}
+                sx={{ height: 24, width: 24 }}
               />
             }
           >
-            <Typography variant="h6" noWrap component="div" sx={{ px: 1 }}>
+            <Typography variant="body1" noWrap sx={{ fontWeight: 600 }}>
               {silly ? t('sillyPageTitle') : t('pageTitle')}
             </Typography>
             {shouldShowDevComponents ? (
-              <Typography variant="body1">{t('devMode')}</Typography>
+              <Typography variant="caption" sx={devModeStyles}>
+                {t('devMode')}
+              </Typography>
             ) : undefined}
           </Button>
           <Box

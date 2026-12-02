@@ -1,21 +1,15 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
-import DescriptionIcon from '@mui/icons-material/Description'
 import {
   Box,
   CardContent,
-  CardHeader,
-  Divider,
   Grid,
   Link,
   Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
 import ReactGA from 'react-ga4'
 import { Trans, useTranslation } from 'react-i18next'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import InventoryCard from './InventoryCard'
 import QuickLinksCard from './QuickLinksCard'
 import ResinCard from './ResinCard'
@@ -53,7 +47,6 @@ const homeStyles = {
 
 const columnStyles = { display: 'grid', minWidth: 0, gap: 1.5 } as const
 
-declare const __VERSION__: string
 export default function PageHome() {
   const theme = useTheme()
   const lg = useMediaQuery(theme.breakpoints.up('lg'))
@@ -71,7 +64,6 @@ export default function PageHome() {
           <IntroCard />
           <InventoryCard />
           <VidGuideCard />
-          <PatchNotesCard />
         </Grid>
         <Grid
           sx={columnStyles}
@@ -92,7 +84,6 @@ export default function PageHome() {
       <QuickLinksCard />
       <ResinCard />
       <VidGuideCard />
-      <PatchNotesCard />
     </Box>
   )
 }
@@ -118,66 +109,6 @@ function IntroCard() {
             with what you have.
           </Trans>
         </Typography>
-      </CardContent>
-    </CardThemed>
-  )
-}
-function PatchNotesCard() {
-  const { t } = useTranslation(['page_home', 'ui'])
-  const [text, setText] = useState<string | null>(null)
-  useEffect(() => {
-    const endpoint = process.env['NX_URL_GITHUB_API_GO_RELEASES']
-    if (!endpoint || endpoint.includes('/repos///')) {
-      setText('')
-      return
-    }
-    const version = __VERSION__.replace(/^(\d+\.\d+)\.\d+$/, '$1.0')
-    const controller = new AbortController()
-    fetch(endpoint + version, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return ''
-        const release = await response.json()
-        return typeof release.body === 'string' ? release.body.trim() : ''
-      })
-      .then((body) => {
-        if (!controller.signal.aborted) setText(body)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setText('')
-      })
-    return () => controller.abort()
-  }, [])
-  return (
-    <CardThemed className="home-section">
-      <CardHeader
-        title={
-          <Typography variant="h6" component="h2">
-            {t('quickLinksCard.buttons.patchNotes.title')}
-          </Typography>
-        }
-        avatar={<DescriptionIcon />}
-      />
-      <Divider />
-      <CardContent
-        sx={{
-          overflowWrap: 'anywhere',
-          '& img': { maxWidth: '100%', height: 'auto' },
-          '& pre': { overflowX: 'auto' },
-          '& table': { display: 'block', maxWidth: '100%', overflowX: 'auto' },
-          '& a': { color: 'var(--home-accent)' },
-        }}
-      >
-        {text ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
-        ) : (
-          <Typography color="var(--home-muted)">
-            {text === null
-              ? t('ui:loading')
-              : t('patchNotesUnavailable', {
-                  defaultValue: 'Release notes are unavailable.',
-                })}
-          </Typography>
-        )}
       </CardContent>
     </CardThemed>
   )

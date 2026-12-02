@@ -370,41 +370,46 @@ export default function EXPCalc() {
       </CardContent>
       <Divider />
       <CardContent sx={{ py: 1 }}>
-        <Grid container spacing={2}>
-          <Grid
-            sx={{
-              flexGrow: 1,
-            }}
-          >
-            {!!invalidText && (
-              <Alert variant="filled" severity="error">
-                {invalidText}
-              </Alert>
-            )}
-          </Grid>
-          <Grid size="auto">
-            <Button
-              disabled={!!invalidText}
-              onClick={() =>
-                setState({
-                  ...state,
-                  level: finalLvl,
-                  curExp: finalExp,
-                  books: objMap(
-                    bookResultObj,
-                    (val, bookKey) => books[bookKey] - val
-                  ) as any,
-                  mora: finalMora,
-                })
-              }
-              variant="contained"
-              startIcon={<CheckIcon />}
-              sx={{ height: '100%' }}
+        <Box
+          sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}
+        >
+          {!!invalidText && (
+            <Alert
+              severity="info"
+              role="status"
+              sx={{
+                flex: '1 1 12rem',
+                p: 0,
+                alignItems: 'center',
+                bgcolor: 'transparent',
+                color: 'var(--tools-muted)',
+                '& .MuiAlert-icon': { color: 'inherit', fontSize: '1.125rem' },
+              }}
             >
-              {t('apply')}
-            </Button>
-          </Grid>
-        </Grid>
+              {invalidText}
+            </Alert>
+          )}
+          <Button
+            disabled={!!invalidText}
+            onClick={() =>
+              setState({
+                ...state,
+                level: finalLvl,
+                curExp: finalExp,
+                books: objMap(
+                  bookResultObj,
+                  (val, bookKey) => books[bookKey] - val
+                ) as any,
+                mora: finalMora,
+              })
+            }
+            variant="contained"
+            startIcon={<CheckIcon />}
+            sx={{ ml: 'auto' }}
+          >
+            {t('apply')}
+          </Button>
+        </Box>
       </CardContent>
     </CardThemed>
   )

@@ -20,7 +20,7 @@ export default function PageTools() {
           xs: 'minmax(0, 1fr)',
           lg: 'minmax(0, 2fr) minmax(0, 3fr)',
         },
-        alignItems: 'start',
+        alignItems: { xs: 'start', lg: 'stretch' },
         gap: 1.5,
         color: 'var(--tools-text)',
         '& .tools-card': {
