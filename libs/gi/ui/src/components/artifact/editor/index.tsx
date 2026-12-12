@@ -32,6 +32,7 @@ import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   getArtifactEfficiency,
+  getArtifactLocations,
   getMainStatDisplayStr,
   randomizeArtifact,
 } from '@genshin-optimizer/gi/util'
@@ -718,9 +719,11 @@ export function ArtifactEditor({
                   </Button>
                 </Box>
                 <LocationAutocomplete
-                  location={artifact?.location ?? ''}
-                  setLocation={(location) => update({ location })}
-                  autoCompleteProps={{ disabled: !artifact }}
+                  locations={artifact ? getArtifactLocations(artifact) : []}
+                  setLocations={(locations) =>
+                    update({ locations, location: locations[0] ?? '' })
+                  }
+                  disabled={!artifact}
                 />
 
                 {/* Current/Max Substats Efficiency */}

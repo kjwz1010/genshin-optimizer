@@ -8,13 +8,13 @@ import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedSubstat } from '@genshin-optimizer/gi/db'
-import { useArtifact, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useArtifact } from '@genshin-optimizer/gi/db-ui'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   artDisplayValue,
+  getArtifactLocations,
   getMainStatDisplayStr,
 } from '@genshin-optimizer/gi/util'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import {
   alpha,
   Box,
@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback } from 'react'
-import { CharIconSide } from '../character'
+import { LocationChip } from '../character'
 import { StatColoredWithUnit } from '../StatDisplay'
 import { ArtifactTooltip } from './ArtifactTooltip'
 import { artifactLevelVariant } from './util'
@@ -46,7 +46,6 @@ export function ArtifactCardNano({
   onClick,
 }: Data) {
   const art = useArtifact(artifactId)
-  const database = useDatabase()
   const actionWrapperFunc = useCallback(
     (children: ReactNode) => (
       <CardActionArea onClick={onClick} sx={{ height: '100%' }}>
@@ -75,15 +74,9 @@ export function ArtifactCardNano({
       </Box>
     )
 
-  const {
-    slotKey,
-    rarity,
-    level,
-    mainStatKey,
-    substats,
-    location,
-    unactivatedSubstats,
-  } = art
+  const { slotKey, rarity, level, mainStatKey, substats, unactivatedSubstats } =
+    art
+  const locations = getArtifactLocations(art)
   const mainStatLevel = Math.max(
     Math.min(mainStatAssumptionLevel, rarity * 4),
     level
@@ -137,29 +130,7 @@ export function ArtifactCardNano({
               label={<strong>{` +${level}`}</strong>}
               color={artifactLevelVariant(level)}
             />
-            {showLocation && (
-              <Chip
-                size="small"
-                label={
-                  location ? (
-                    <CharIconSide
-                      characterKey={database.chars.LocationToCharacterKey(
-                        location
-                      )}
-                    />
-                  ) : (
-                    <BusinessCenterIcon />
-                  )
-                }
-                color={'secondary'}
-                sx={{
-                  overflow: 'visible',
-                  '.MuiChip-label': {
-                    overflow: 'visible',
-                  },
-                }}
-              />
-            )}
+            {showLocation && <LocationChip locations={locations} />}
           </Box>
           {/* mainstats */}
           <Chip

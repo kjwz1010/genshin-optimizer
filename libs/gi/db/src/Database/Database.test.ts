@@ -135,7 +135,7 @@ describe('Database', () => {
     unfollow()
   })
 
-  test('Equip swap', () => {
+  test('Equip shared artifact', () => {
     database.chars.set('Albedo', initialCharacter('Albedo'))
     database.weapons.new({
       ...defaultInitialWeapon('sword'),
@@ -167,12 +167,12 @@ describe('Database', () => {
 
     database.arts.set(art2id, { location: 'Amber' })
     expect(database.chars.get('Albedo')!.equippedArtifacts.circlet).toEqual(
-      art1id
+      art2id
     )
     expect(database.chars.get('Amber')!.equippedArtifacts.circlet).toEqual(
       art2id
     )
-    expect(database.arts.get(art1id)!.location).toEqual('Albedo')
+    expect(database.arts.get(art1id)!.location).toEqual('')
   })
 
   test('cannot remove equipped weapon', () => {

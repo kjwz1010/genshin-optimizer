@@ -1,6 +1,7 @@
 import { clamp } from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
+  LocationCharacterKey,
   MainStatKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
@@ -8,19 +9,19 @@ import {
   artMaxLevel,
   artSlotMainKeys,
   artSubstatRollData,
-  charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, IGOOD, ISubstat } from '@genshin-optimizer/gi/good'
 import { parseArtifact, substatSchema } from '@genshin-optimizer/gi/good'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  getArtifactLocations,
   getMainStatDisplayValue,
   getSubstatRange,
   getSubstatRolls,
   getSubstatValue,
 } from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
-import { DataManager } from '../DataManager'
+import { EquipmentDataManager } from './EquipmentDataManager'
 import type { IGO, ImportResult } from '../exim'
 
 export interface ICachedArtifact extends IArtifact {
@@ -50,12 +51,10 @@ const statMap = {
   heal_: 'Healing Bonus',
 } as const
 
-export class ArtifactDataManager extends DataManager<
-  string,
+export class ArtifactDataManager extends EquipmentDataManager<
   'artifacts',
-  ICachedArtifact,
   IArtifact,
-  ArtCharDatabase
+  ICachedArtifact
 > {
   constructor(database: ArtCharDatabase) {
     super(database, 'artifacts')
@@ -66,6 +65,14 @@ export class ArtifactDataManager extends DataManager<
   override validate(obj: unknown): IArtifact | undefined {
     return validateArtifact(obj)
   }
+  unequip(id: string, location: LocationCharacterKey) {
+    const artifact = this.get(id)
+    if (!artifact) return
+    const locations = getArtifactLocations(artifact)
+    if (locations.includes(location))
+      this.set(id, { locations: locations.filter((key) => key !== location) })
+  }
+
   override toCache(
     storageObj: IArtifact,
     id: string
@@ -73,47 +80,27 @@ export class ArtifactDataManager extends DataManager<
     // Generate cache fields
     const newArt = cachedArtifact(storageObj, id).artifact
 
-    // Check relations and update equipment
     const oldArt = super.get(id)
-    if (newArt.location !== oldArt?.location) {
-      const slotKey = newArt.slotKey
-      const prevChar = oldArt?.location
-        ? this.database.chars.getWithInitWeapon(
-            this.database.chars.LocationToCharacterKey(oldArt.location)
-          )
-        : undefined
-      const newChar = newArt.location
-        ? this.database.chars.getWithInitWeapon(
-            this.database.chars.LocationToCharacterKey(newArt.location)
-          )
-        : undefined
+    const chars = this.database.chars
+    const locations = getArtifactLocations(newArt)
+    if (oldArt)
+      for (const location of getArtifactLocations(oldArt)) {
+        if (oldArt.slotKey !== newArt.slotKey || !locations.includes(location))
+          chars.setEquippedArtifact(location, oldArt.slotKey, '')
+      }
 
-      // previously equipped art at new location
-      const prevArt = super.get(newChar?.equippedArtifacts[slotKey])
-
-      //current prevArt <-> newChar  && newArt <-> prevChar
-      //swap to prevArt <-> prevChar && newArt <-> newChar(outside of this if)
-
-      if (prevArt)
-        super.setCached(prevArt.id, {
-          ...prevArt,
-          location: prevChar?.key ? charKeyToLocCharKey(prevChar.key) : '',
-        })
-      if (newChar)
-        this.database.chars.setEquippedArtifact(
-          charKeyToLocCharKey(newChar.key),
-          slotKey,
-          newArt.id
-        )
-      if (prevChar)
-        this.database.chars.setEquippedArtifact(
-          charKeyToLocCharKey(prevChar.key),
-          slotKey,
-          prevArt?.id ?? ''
-        )
-    } else
-      newArt.location &&
-        this.database.chars.triggerCharacter(newArt.location, 'update')
+    for (const location of locations) {
+      const character = chars.getWithInitWeapon(
+        chars.LocationToCharacterKey(location)
+      )
+      const previousId = character.equippedArtifacts[newArt.slotKey]
+      if (previousId === id) {
+        chars.triggerCharacter(location, 'update')
+        continue
+      }
+      if (previousId) this.unequip(previousId, location)
+      chars.setEquippedArtifact(location, newArt.slotKey, id)
+    }
     return newArt
   }
   override deCache(artifact: ICachedArtifact): IArtifact {
@@ -146,6 +133,7 @@ export class ArtifactDataManager extends DataManager<
       astralMark,
       elixirCrafted,
       location,
+      locations: artifact.locations,
       lock,
       unactivatedSubstats: unactivatedSubstats?.map((substat) => ({
         key: substat.key,
@@ -163,8 +151,8 @@ export class ArtifactDataManager extends DataManager<
   override remove(key: string, notify?: boolean): ICachedArtifact | undefined {
     const art = super.remove(key, notify)
     if (art)
-      art.location &&
-        this.database.chars.setEquippedArtifact(art.location, art.slotKey, '')
+      for (const location of getArtifactLocations(art))
+        this.database.chars.setEquippedArtifact(location, art.slotKey, '')
     return art
   }
   override clear(): void {
@@ -236,6 +224,7 @@ export class ArtifactDataManager extends DataManager<
           importArt = {
             ...art,
             location: hasEquipment ? art.location : match.location,
+            locations: hasEquipment ? art.locations : match.locations,
             // Preserve existing lock state for artifacts reported as unlocked or when the scanner doesn't detect locks ("lock": false JSON)
             lock: hasLock ? art.lock : match.lock,
           }
@@ -378,6 +367,7 @@ export function cachedArtifact(
     id,
     setKey,
     location,
+    locations: flex.locations,
     slotKey,
     lock,
     mainStatKey,
@@ -606,9 +596,9 @@ export function validateArtifact(
     totalRolls,
     astralMark,
     elixirCrafted,
-    location,
     lock,
   } = parsed
+  const locations = [...new Set(getArtifactLocations(parsed))]
   let { mainStatKey } = parsed
 
   // set/slot/rarity compatibility (needs allStats)
@@ -661,7 +651,8 @@ export function validateArtifact(
     totalRolls,
     astralMark,
     elixirCrafted,
-    location,
+    location: locations[0] ?? '',
+    locations,
     lock,
     unactivatedSubstats: finalUnactivated,
   }

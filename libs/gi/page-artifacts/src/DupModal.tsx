@@ -96,8 +96,8 @@ function DupContent({
               <Box key={dup} sx={{ minWidth: 300 }}>
                 <ArtifactCard
                   artifactId={dup}
-                  setLocation={(location) =>
-                    database.arts.set(dup, { location })
+                  setLocations={(locations) =>
+                    database.arts.set(dup, { locations })
                   }
                   onLockToggle={() =>
                     database.arts.set(dup, ({ lock }) => ({ lock: !lock }))

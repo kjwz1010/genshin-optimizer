@@ -6,7 +6,7 @@ import type {
   FilterOption,
   IArtifact,
 } from '@genshin-optimizer/gi/schema'
-import { getArtifactEfficiency } from './artifact'
+import { getArtifactEfficiency, getArtifactLocations } from './artifact'
 
 export function artifactSortConfigs(
   effFilterSet: Set<SubstatKey>
@@ -36,7 +36,9 @@ export function artifactFilterConfigs({
     },
     locations: (art, filter, filters) =>
       art.location && !filters['showEquipped']
-        ? filter.includes(art.location)
+        ? getArtifactLocations(art).some((location) =>
+            filter.includes(location)
+          )
         : true,
     showEquipped: () => true,
     showInventory: (art, filter) => (!art.location ? filter : true),

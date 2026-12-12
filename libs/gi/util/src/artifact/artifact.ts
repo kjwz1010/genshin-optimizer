@@ -22,6 +22,8 @@ import type { IArtifact } from '@genshin-optimizer/gi/schema'
 import { allStats, getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { getArtifactMeta } from './artifactMeta'
 
+export { getEquipmentLocations as getArtifactLocations } from '@genshin-optimizer/gi/schema'
+
 export function artDisplayValue(value: number, unit: Unit): string {
   switch (unit) {
     case '%':

@@ -18,6 +18,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDisplayArtifact } from '@genshin-optimizer/gi/db-ui'
 import type { FilterOption } from '@genshin-optimizer/gi/schema'
+import { getArtifactLocations } from '@genshin-optimizer/gi/util'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
@@ -121,7 +122,7 @@ export function ArtifactFilterDisplay({
       setTotal: allArtifactSetKeys,
       mainStatTotal: allMainStatKeys,
       subStatTotal: allSubstatKeys,
-      locationTotal: [...allLocationCharacterKeys, ''],
+      locationTotal: allLocationCharacterKeys,
       excludedTotal: ['excluded', 'included'],
     } as const
     return bulkCatTotal(catKeys, (ctMap) =>
@@ -130,6 +131,7 @@ export function ArtifactFilterDisplay({
         const lock = art.lock ? 'locked' : 'unlocked'
         const lns = art.substats.filter((s) => s.value).length
         const equipped = location ? 'equipped' : 'unequipped'
+        const equippedLocations = getArtifactLocations(art)
         const excluded = excludedIds.includes(id) ? 'excluded' : 'included'
         // The slot filter is disabled during artifact swapping, in which case our artifact total displayed by
         // the filter should reflect only the slot being swapped.
@@ -147,7 +149,8 @@ export function ArtifactFilterDisplay({
             ctMap['subStatTotal'][subKey].total++
             if (filteredIdMap[id]) ctMap['subStatTotal'][subKey].current++
           })
-          ctMap['locationTotal'][location].total++
+          for (const owner of equippedLocations)
+            ctMap['locationTotal'][owner].total++
           ctMap['excludedTotal'][excluded].total++
         }
 
@@ -161,7 +164,8 @@ export function ArtifactFilterDisplay({
           ctMap['mainStatTotal'][mainStatKey].current++
           // substats handled above
           // substats handled above
-          ctMap['locationTotal'][location].current++
+          for (const owner of equippedLocations)
+            ctMap['locationTotal'][owner].current++
           ctMap['excludedTotal'][excluded].current++
         }
       })

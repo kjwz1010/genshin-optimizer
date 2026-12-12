@@ -5,17 +5,14 @@ import {
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type {
-  CharacterKey,
-  LocationCharacterKey,
-  WeaponTypeKey,
-} from '@genshin-optimizer/gi/consts'
+import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
 import { ascensionMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
-import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Lock, LockOpen } from '@mui/icons-material'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
@@ -63,13 +60,6 @@ export function WeaponCardObj({
   const weaponKey = weapon?.key
   const weaponSheet = weaponKey && getWeaponSheet(weaponKey)
 
-  const filter = useCallback(
-    (ck: CharacterKey) =>
-      weaponKey &&
-      getWeaponStat(weaponKey).weaponType === getCharStat(ck).weaponType,
-    [weaponKey]
-  )
-
   const wrapperFunc = useCallback(
     (children: ReactNode) => (
       <CardActionArea onClick={() => onClick?.(weapon.id)}>
@@ -82,12 +72,6 @@ export function WeaponCardObj({
     (children: ReactNode) => <Box>{children}</Box>,
     []
   )
-  const setLocation = useCallback(
-    (k: LocationCharacterKey | '') =>
-      weapon.id && database.weapons.set(weapon.id, { location: k }),
-    [database, weapon.id]
-  )
-
   const UIData = useMemo(
     () =>
       weaponSheet &&
@@ -97,7 +81,8 @@ export function WeaponCardObj({
   )
 
   if (!weapon || !weaponSheet || !UIData) return null
-  const { level, ascension, refinement, id, location = '', lock } = weapon
+  const { level, ascension, refinement, id, lock } = weapon
+  const locations = getWeaponLocations(weapon)
   const weaponTypeKey = UIData.get(input.weapon.type).value! as WeaponTypeKey
   const stats = [input.weapon.main, input.weapon.sub, input.weapon.sub2].map(
     (x) => UIData.get(x)
@@ -221,19 +206,21 @@ export function WeaponCardObj({
             alignItems: 'center',
           }}
         >
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             {canEquip ? (
               <LocationAutocomplete
-                location={location}
-                setLocation={setLocation}
-                filter={filter}
-                autoCompleteProps={{
-                  getOptionDisabled: (t) => !t.key,
-                  disableClearable: true,
-                }}
+                locations={locations}
+                setLocations={(locations) =>
+                  id && database.weapons.set(id, { locations })
+                }
+                weaponType={weaponStat.weaponType}
               />
+            ) : locations.length ? (
+              locations.map((location) => (
+                <LocationName key={location} location={location} />
+              ))
             ) : (
-              <LocationName location={location} />
+              <LocationName location="" />
             )}
           </Box>
           <Box
@@ -261,7 +248,7 @@ export function WeaponCardObj({
                 color="error"
                 size="small"
                 onClick={() => onDelete(id)}
-                disabled={!!location || lock}
+                disabled={!!locations.length || lock}
               >
                 <DeleteForeverIcon />
               </Button>

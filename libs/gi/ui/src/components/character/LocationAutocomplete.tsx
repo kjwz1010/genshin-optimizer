@@ -1,10 +1,9 @@
 import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
 import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
-import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
+import { GeneralAutocompleteMulti } from '@genshin-optimizer/common/ui'
 import type {
-  CharacterKey,
   LocationCharacterKey,
-  LocationKey,
+  WeaponTypeKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allLocationCharacterKeys,
@@ -13,35 +12,26 @@ import {
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { Variant } from '@genshin-optimizer/gi/wr'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
-import type { AutocompleteProps } from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check'
 import { Box, Skeleton } from '@mui/material'
 import { Suspense, useCallback, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SillyContext } from '../../context'
 import { CharIconSide } from './CharIconSideElement'
 
-type LocationAutocompleteProps = {
-  location: LocationKey
-  setLocation: (v: LocationKey) => void
-  filter?: (v: CharacterKey) => void
-  autoCompleteProps?: Omit<
-    AutocompleteProps<
-      GeneralAutocompleteOption<LocationKey>,
-      false,
-      boolean,
-      false
-    >,
-    'renderInput' | 'onChange' | 'options'
-  >
-}
 export function LocationAutocomplete({
-  location,
-  setLocation,
-  filter = () => true,
-  autoCompleteProps = {},
-}: LocationAutocompleteProps) {
+  locations,
+  setLocations,
+  disabled,
+  weaponType,
+}: {
+  locations: LocationCharacterKey[]
+  setLocations: (locations: LocationCharacterKey[]) => void
+  disabled?: boolean
+  weaponType?: WeaponTypeKey
+}) {
   const { t } = useTranslation([
     'ui',
     'artifact',
@@ -72,43 +62,37 @@ export function LocationAutocomplete({
   )
 
   const toImg = useCallback(
-    (key: LocationKey) =>
-      key === '' ? (
-        <BusinessCenterIcon />
-      ) : (
-        <Box sx={{ opacity: charInDb.includes(key) ? undefined : 0.7 }}>
-          <CharIconSide
-            characterKey={database.chars.LocationToCharacterKey(key)}
-          />
-        </Box>
-      ),
+    (key: LocationCharacterKey) => (
+      <Box sx={{ opacity: charInDb.includes(key) ? undefined : 0.7 }}>
+        <CharIconSide
+          characterKey={database.chars.LocationToCharacterKey(key)}
+        />
+      </Box>
+    ),
     [database, charInDb]
   )
   const isFavorite = useCallback(
     (key: LocationCharacterKey) =>
       key === 'Traveler'
         ? allTravelerKeys.some((key) => database.charMeta.get(key).favorite)
-        : key
-          ? database.charMeta.get(key).favorite
-          : false,
+        : database.charMeta.get(key).favorite,
     [database]
   )
 
-  const values: GeneralAutocompleteOption<LocationKey>[] = useMemo(
-    () => [
-      {
-        key: '',
-        label: t('artifact:filterLocation.inventory'),
-      },
-      ...Array.from(
+  const options = useMemo(
+    () =>
+      Array.from(
         new Set(
-          allLocationCharacterKeys.filter((k) =>
-            filter(database.chars.LocationToCharacterKey(k))
+          allLocationCharacterKeys.filter(
+            (key) =>
+              !weaponType ||
+              getCharStat(database.chars.LocationToCharacterKey(key))
+                .weaponType === weaponType
           )
         )
       )
         .map(
-          (v): GeneralAutocompleteOption<LocationKey> => ({
+          (v): GeneralAutocompleteOption<LocationCharacterKey> => ({
             key: v,
             label: toText(silly)(v),
             favorite: isFavorite(v),
@@ -123,18 +107,32 @@ export function LocationAutocomplete({
           if (a.color && !b.color) return 1
           return a.label.localeCompare(b.label)
         }),
-    ],
-    [t, database, charInDb, filter, toText, silly, isFavorite]
+    [database, charInDb, weaponType, toText, silly, isFavorite]
   )
   return (
     <Suspense fallback={<Skeleton variant="text" width={100} />}>
-      <GeneralAutocomplete
+      <GeneralAutocompleteMulti<LocationCharacterKey>
         size="small"
-        options={values}
-        valueKey={location}
-        onChange={(k) => setLocation(k ?? '')}
+        options={options}
+        valueKeys={locations}
+        onChange={setLocations}
         toImg={toImg}
-        {...autoCompleteProps}
+        toExItemLabel={(key) =>
+          locations.includes(key) && <CheckIcon fontSize="small" />
+        }
+        label={
+          locations.length ? undefined : t('artifact:filterLocation.inventory')
+        }
+        disabled={disabled}
+        limitTags={2}
+        sx={{
+          // Keep the search field focusable without reserving a row below long tags.
+          '&:not(.Mui-focused) .MuiAutocomplete-inputRoot .MuiAutocomplete-input':
+            locations.length
+              ? { position: 'absolute', width: 0, minWidth: 0, padding: 0 }
+              : {},
+        }}
+        chipProps={{ variant: 'outlined', size: 'small' }}
       />
     </Suspense>
   )

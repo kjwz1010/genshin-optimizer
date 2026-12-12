@@ -79,7 +79,7 @@ export default function BuildReal({
       else {
         const oldAid = char.equippedArtifacts[slotKey]
         if (oldAid && database.arts.get(oldAid))
-          database.arts.set(oldAid, { location: '' })
+          database.arts.unequip(oldAid, charKeyToLocCharKey(characterKey))
       }
     })
     if (weaponId)

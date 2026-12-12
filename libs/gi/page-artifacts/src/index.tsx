@@ -257,8 +257,8 @@ export default function PageArtifact() {
                 effFilter={effFilterSet}
                 onDelete={() => database.arts.remove(artId)}
                 onEdit={() => setArtifactIdToEdit(artId)}
-                setLocation={(location) =>
-                  database.arts.set(artId, { location })
+                setLocations={(locations) =>
+                  database.arts.set(artId, { locations })
                 }
                 onLockToggle={() =>
                   database.arts.set(artId, ({ lock }) => ({ lock: !lock }))

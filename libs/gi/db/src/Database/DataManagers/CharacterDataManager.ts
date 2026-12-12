@@ -4,7 +4,6 @@ import type {
   ArtifactSlotKey,
   CharacterKey,
   LocationCharacterKey,
-  TravelerKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
@@ -16,6 +15,10 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICharacter, IGOOD } from '@genshin-optimizer/gi/good'
 import { parseCharacter } from '@genshin-optimizer/gi/good'
+import {
+  getArtifactLocations,
+  getWeaponLocations,
+} from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 
 export interface ICachedCharacter extends ICharacter {
@@ -57,13 +60,14 @@ export class CharacterDataManager extends DataManager<
             (sk) =>
               Object.values(this.database.arts?.data ?? {}).find(
                 (a) =>
-                  a?.location === charKeyToLocCharKey(id) && a.slotKey === sk
+                  a?.slotKey === sk &&
+                  getArtifactLocations(a).includes(charKeyToLocCharKey(id))
               )?.id ?? ''
           ),
       equippedWeapon: oldChar
         ? oldChar.equippedWeapon
         : (Object.values(this.database.weapons?.data ?? {}).find(
-            (w) => w?.location === charKeyToLocCharKey(id)
+            (w) => w && getWeaponLocations(w).includes(charKeyToLocCharKey(id))
           )?.id ?? ''),
       ...storageObj,
     }
@@ -101,31 +105,15 @@ export class CharacterDataManager extends DataManager<
   override remove(key: CharacterKey): ICachedCharacter | undefined {
     const char = this.get(key)
     if (!char) return undefined
-    for (const artKey of Object.values(char.equippedArtifacts)) {
-      const art = this.database.arts.get(artKey)
-      // Only unequip from artifact from traveler if there are no more "Travelers" in the database
-      if (
-        art &&
-        (art.location === key ||
-          (art.location === 'Traveler' &&
-            allTravelerKeys.includes(key as TravelerKey) &&
-            !allTravelerKeys.find((t) => t !== key && this.keys.includes(t))))
-      )
-        this.database.arts.setCached(artKey, { ...art, location: '' })
-    }
-    const weapon = this.database.weapons.get(char.equippedWeapon)
-    // Only unequip from weapon from traveler if there are no more "Travelers" in the database
+    const location = charKeyToLocCharKey(key)
     if (
-      weapon &&
-      (weapon.location === key ||
-        (weapon.location === 'Traveler' &&
-          allTravelerKeys.includes(key as TravelerKey) &&
-          !allTravelerKeys.find((t) => t !== key && this.keys.includes(t))))
-    )
-      this.database.weapons.setCached(char.equippedWeapon, {
-        ...weapon,
-        location: '',
-      })
+      location !== 'Traveler' ||
+      !allTravelerKeys.some((t) => t !== key && this.keys.includes(t))
+    ) {
+      for (const artKey of Object.values(char.equippedArtifacts))
+        this.database.arts.unequip(artKey, location)
+      this.database.weapons.detach(char.equippedWeapon, location)
+    }
 
     this.database.teamChars.entries.forEach(([teamCharId, teamChar]) => {
       if (teamChar.key !== key) return

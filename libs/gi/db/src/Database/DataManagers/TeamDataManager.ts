@@ -7,12 +7,14 @@ import {
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
+  CharacterKey,
   MainStatKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   allElementWithPhyKeys,
   charKeyToLocCharKey,
+  isCharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
@@ -64,12 +66,15 @@ export type TeamDpsConfig = {
   roundTime: number
   duration: number
   rotationText: string
+  parsedRotationText?: string
+  actionPresetIds?: Partial<Record<CharacterKey, string>>
 }
 export const defTeamDpsConfig = (): TeamDpsConfig => ({
   rotation: [],
   roundTime: 20,
   duration: 120,
   rotationText: '',
+  actionPresetIds: {},
 })
 export type LoadoutExportSetting = {
   convertEquipped: boolean
@@ -250,7 +255,17 @@ export class TeamDataManager extends DataManager<
               step.hits > 0
           )
         : []
+      const actionPresetIds: TeamDpsConfig['actionPresetIds'] = {}
+      for (const [key, id] of Object.entries(dps.actionPresetIds ?? {})) {
+        if (isCharacterKey(key) && typeof id === 'string' && id)
+          actionPresetIds[key] = id
+      }
       dps = {
+        actionPresetIds,
+        parsedRotationText:
+          typeof dps.parsedRotationText === 'string'
+            ? dps.parsedRotationText
+            : undefined,
         rotation: rotation.map((step) => ({
           teamCharId: step.teamCharId,
           target: step.target,

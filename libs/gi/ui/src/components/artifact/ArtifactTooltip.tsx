@@ -8,7 +8,10 @@ import { clamp } from '@genshin-optimizer/common/util'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
-import { getMainStatDisplayStr } from '@genshin-optimizer/gi/util'
+import {
+  getArtifactLocations,
+  getMainStatDisplayStr,
+} from '@genshin-optimizer/gi/util'
 import { Box, Skeleton, Typography } from '@mui/material'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -54,6 +57,7 @@ function ArtifactData({ art }: { art: ICachedArtifact }) {
     substats,
     unactivatedSubstats,
   } = art
+  const locations = getArtifactLocations(art)
   const mainVariant = KeyMap.getVariant(mainStatKey)
   return (
     <Box
@@ -118,7 +122,13 @@ function ArtifactData({ art }: { art: ICachedArtifact }) {
       >
         <ArtifactSetName setKey={setKey} />
       </Typography>
-      <LocationName color="secondary" location={art.location} />
+      {locations.length ? (
+        locations.map((location) => (
+          <LocationName key={location} color="secondary" location={location} />
+        ))
+      ) : (
+        <LocationName color="secondary" location="" />
+      )}
     </Box>
   )
 }

@@ -23,8 +23,8 @@
     "global": "跟随全局"
   },
   "tabEquip": {
-    "swapWeapon": "交换武器",
-    "swapArt": "交换圣遗物",
+    "swapWeapon": "更换武器",
+    "swapArt": "更换圣遗物",
     "compare": "与当前搭配对比",
     "unequipArts": "卸下所有圣遗物",
     "unequipBuildConfirm": "要卸下此配装中的所有圣遗物吗？",

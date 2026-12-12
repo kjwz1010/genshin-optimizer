@@ -29,8 +29,9 @@ import {
   PyroIcon,
 } from '@genshin-optimizer/gi/svgicons'
 import { infusionNode, uiInput as input } from '@genshin-optimizer/gi/wr'
+import CheckIcon from '@mui/icons-material/Check'
 import type { ToggleButtonGroupProps } from '@mui/material'
-import { MenuItem, ToggleButton } from '@mui/material'
+import { alpha, MenuItem, styled, ToggleButton } from '@mui/material'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../context'
@@ -122,6 +123,17 @@ export function InfusionAuraDropdown(props: InfusionAuraDropdownProps) {
   )
 }
 
+const ModeToggleGroup = styled(SolidToggleButtonGroup)(({ theme }) => ({
+  '& .MuiToggleButtonGroup-grouped.Mui-selected:not(.Mui-disabled)': {
+    backgroundColor: alpha(theme.palette.common.white, 0.04),
+    color: theme.palette.common.white,
+    borderColor: alpha(theme.palette.common.white, 0.08),
+    fontWeight: 600,
+    gap: theme.spacing(0.5),
+    '&:hover': { backgroundColor: alpha(theme.palette.common.white, 0.08) },
+  },
+}))
+
 type ReactionToggleProps = Omit<ToggleButtonGroupProps, 'color'>
 export function ReactionToggle(props: ReactionToggleProps) {
   const { t } = useTranslation('page_character')
@@ -142,21 +154,23 @@ export function ReactionToggle(props: ReactionToggleProps) {
     ]),
   ]
   return (
-    <SolidToggleButtonGroup
+    <ModeToggleGroup
       exclusive
       baseColor="secondary"
       value={reaction || ''}
-      onChange={(_, reaction) =>
-        database.teamChars.set(teamCharId, { reaction })
-      }
+      onChange={(_, reaction) => {
+        if (reaction !== null) database.teamChars.set(teamCharId, { reaction })
+      }}
       disabled={!teamCharId}
       {...props}
     >
-      <ToggleButton value="" disabled={!reaction}>
+      <ToggleButton value="">
+        {!reaction && <CheckIcon fontSize="inherit" />}
         {t('noReaction')}
       </ToggleButton>
       {reactions.map((rm) => (
-        <ToggleButton key={rm} value={rm} disabled={reaction === rm}>
+        <ToggleButton key={rm} value={rm}>
+          {reaction === rm && <CheckIcon fontSize="inherit" />}
           {([...allAmpReactionKeys] as string[]).includes(rm) ? (
             <AmpReactionModeText reaction={rm as AmpReactionKey} />
           ) : (
@@ -164,7 +178,7 @@ export function ReactionToggle(props: ReactionToggleProps) {
           )}
         </ToggleButton>
       ))}
-    </SolidToggleButtonGroup>
+    </ModeToggleGroup>
   )
 }
 type HitModeToggleProps = Omit<ToggleButtonGroupProps, 'color'>
@@ -176,19 +190,22 @@ export function HitModeToggle(props: HitModeToggleProps) {
   } = useContext(TeamCharacterContext)
   const database = useDatabase()
   return (
-    <SolidToggleButtonGroup
+    <ModeToggleGroup
       exclusive
       baseColor="secondary"
       value={hitMode}
-      onChange={(_, hitMode) => database.teamChars.set(teamCharId, { hitMode })}
+      onChange={(_, hitMode) => {
+        if (hitMode !== null) database.teamChars.set(teamCharId, { hitMode })
+      }}
       disabled={!teamCharId}
       {...props}
     >
       {allHitModeKeys.map((hm) => (
-        <ToggleButton key={hm} value={hm} disabled={hitMode === hm}>
+        <ToggleButton key={hm} value={hm}>
+          {hitMode === hm && <CheckIcon fontSize="inherit" />}
           {t(`hitmode.${hm}`)}
         </ToggleButton>
       ))}
-    </SolidToggleButtonGroup>
+    </ModeToggleGroup>
   )
 }

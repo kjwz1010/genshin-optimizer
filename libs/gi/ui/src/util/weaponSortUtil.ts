@@ -3,6 +3,7 @@ import type { WeaponSortKey } from '@genshin-optimizer/gi/db'
 import type { IWeapon } from '@genshin-optimizer/gi/good'
 import { i18n } from '@genshin-optimizer/gi/i18n'
 import { allStats } from '@genshin-optimizer/gi/stats'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 
 export function weaponSortConfigs(): SortConfigs<WeaponSortKey, IWeapon> {
   return {
@@ -40,7 +41,7 @@ export function weaponFilterConfigs(): FilterConfigs<
     showInventory: (wp, filter) => (!wp.location ? filter : true),
     locations: (wp, filter, filters) =>
       wp.location && !filters['showEquipped']
-        ? filter.includes(wp.location)
+        ? getWeaponLocations(wp).some((owner) => filter.includes(owner))
         : true,
   }
 }

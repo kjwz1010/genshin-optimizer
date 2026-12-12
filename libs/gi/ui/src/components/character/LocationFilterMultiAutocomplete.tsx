@@ -1,9 +1,10 @@
+import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
 import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
 import { GeneralAutocompleteMulti } from '@genshin-optimizer/common/ui'
 import type { LocationCharacterKey } from '@genshin-optimizer/gi/consts'
 import {
-  allLocationCharacterKeys,
   allTravelerKeys,
+  charKeyToLocCharKey,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -31,6 +32,7 @@ export function LocationFilterMultiAutocomplete({
     'charNames_gen',
   ])
   const database = useDatabase()
+  const characterKeys = useDataManagerKeys(database.chars)
   const { gender } = useDBMeta()
   const { silly } = useContext(SillyContext)
   const namesCB = useCallback(
@@ -80,10 +82,7 @@ export function LocationFilterMultiAutocomplete({
 
   const values = useMemo(
     () =>
-      allLocationCharacterKeys
-        .filter((lck) =>
-          database.chars.get(database.chars.LocationToCharacterKey(lck))
-        )
+      Array.from(new Set(characterKeys.map(charKeyToLocCharKey)))
         .map(
           (v): GeneralAutocompleteOption<LocationCharacterKey> => ({
             key: v,
@@ -98,7 +97,7 @@ export function LocationFilterMultiAutocomplete({
           if (!a.favorite && b.favorite) return 1
           return a.label.localeCompare(b.label)
         }),
-    [database.chars, isFavorite, toVariant, silly, namesCB]
+    [characterKeys, isFavorite, toVariant, silly, namesCB]
   )
 
   return (

@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { IDisplayToolEntry, TeamDpsConfig } from '@genshin-optimizer/gi/db'
 
 export type TeamDpsRuleEntry = {
   section: string
@@ -188,37 +189,20 @@ export const recommendedTeamDpsRules: Partial<
   },
 }
 
-export type ActionRulesStore = Record<string, TeamDpsCharacterRules>
-
-export function savedCharacterRules(
-  store: ActionRulesStore | undefined,
+// Keep the original character rules as the default for existing teams and backups.
+export function selectedActionPreset(
+  displayTool: IDisplayToolEntry,
+  dps: TeamDpsConfig,
   key: CharacterKey
-): TeamDpsCharacterRules | undefined {
-  return store?.[key]
-}
-
-export function effectiveCharacterRules(
-  store: ActionRulesStore | undefined,
-  key: CharacterKey
-): TeamDpsCharacterRules | undefined {
-  const saved = store?.[key]
-  if (saved) return saved
-  const recommended = recommendedTeamDpsRules[key]
-  return recommended
-    ? (JSON.parse(JSON.stringify(recommended)) as TeamDpsCharacterRules)
-    : undefined
-}
-
-export function nextActionRulesStore(
-  store: ActionRulesStore | undefined,
-  key: CharacterKey,
-  rules: TeamDpsCharacterRules
-): ActionRulesStore {
-  const next: ActionRulesStore = { ...(store ?? {}) }
-  const empty = teamDpsKinds.every((k) => !segmentsOf(rules, k).length)
-  if (empty) delete next[key]
-  else next[key] = rules
-  return next
+) {
+  const id = dps.actionPresetIds?.[key]
+  return (
+    displayTool.actionPresets[key]?.find((preset) => preset.id === id) ?? {
+      id: '',
+      name: displayTool.defaultActionPresetNames[key] ?? '',
+      rules: displayTool.actionRules[key] ?? recommendedTeamDpsRules[key],
+    }
+  )
 }
 
 /** Parse a rotation token like `A1`, `Z2`, `E3`, `Q1`; bare aliases map to segment 1. */

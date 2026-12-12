@@ -22,8 +22,8 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ActionRulesStore } from './actionRules'
-import { effectiveCharacterRules, parseActionToken } from './actionRules'
+import type { TeamDpsCharacterRules } from './actionRules'
+import { parseActionToken, selectedActionPreset } from './actionRules'
 
 export default function TeamDps({
   teamId,
@@ -53,12 +53,10 @@ export default function TeamDps({
   const fmt = (n: number) => (Number.isFinite(n) ? numberFormat.format(n) : '—')
   const database = useDatabase()
   const displayTool = useDataEntryBase(database.displayTool)
-  const actionRulesStore = (displayTool.actionRules ?? {}) as ActionRulesStore
   const { gender } = useDBMeta()
   const team = useTeam(teamId)!
   const dps = team.dps ?? defTeamDpsConfig()
   const [parseText, setParseText] = useState(dps.rotationText ?? '')
-  const [parseSkipped, setParseSkipped] = useState<string[]>([])
 
   const members = useMemo(
     () =>
@@ -92,83 +90,44 @@ export default function TeamDps({
       team.dps = config
     })
 
+  const memberByName = useMemo(() => {
+    const aliases = new Map<string, RotationMember>()
+    for (const member of members) {
+      const { rules } = selectedActionPreset(displayTool, dps, member.key)
+      const name = i18n.t(`charNames_gen:${member.key}`)
+      const entry = { ...member, name, rules }
+      aliases.set(member.teamCharId, entry)
+      aliases.set(member.key, entry)
+      aliases.set(name, entry)
+    }
+    return aliases
+  }, [members, displayTool, dps, i18n, i18n.language])
+
+  // Older teams stored a draft and expanded hits without a separate committed script.
+  const committedText =
+    dps.parsedRotationText ??
+    (dps.rotation.length && dps.rotationText ? dps.rotationText : undefined)
+  const parsed = useMemo(
+    () =>
+      committedText === undefined
+        ? undefined
+        : parseRotation(committedText, memberByName),
+    [committedText, memberByName]
+  )
+  // Keep legacy hits if no actions can be identified (e.g. another locale).
+  // A recognized action missing from the selected preset must contribute zero.
+  const rotation = parsed?.recognized ? parsed.rotation : dps.rotation
+  const parseSkipped =
+    parsed && !parsed.skipped.length && !rotation.length
+      ? [t('teamDps.parseEmpty')]
+      : (parsed?.skipped ?? [])
+
   const handleParseRotation = () => {
-    const nameMap = new Map<string, (typeof members)[number]>()
-    for (const m of members) {
-      nameMap.set(m.teamCharId, m)
-      nameMap.set(m.key, m)
-      nameMap.set(i18n.t(`charNames_gen:${m.key}`), m)
-    }
-    const expanded: TeamDpsConfig['rotation'] = []
-    const skipped: string[] = []
-    const fullRe =
-      /^(.+?)\s*[:：\s]\s*([A-Za-z]+[0-9]{0,2}|重击|普攻)\s*(?:[×xX*]\s*(\d+))?$/
-    const actionRe = /^([A-Za-z]+[0-9]{0,2}|重击|普攻)\s*(?:[×xX*]\s*(\d+))?$/
-    for (const line of parseText.split(/\n/)) {
-      // A comma-separated run inherits the character name from the segment before it
-      let lineName: string | undefined
-      for (const raw of line.split(/[，,;；、]+/)) {
-        const item = raw.trim()
-        if (!item) continue
-        const full = item.match(fullRe)
-        let name = lineName
-        let action: string
-        let countStr: string | undefined
-        if (full) {
-          name = full[1].trim()
-          action = full[2]
-          countStr = full[3]
-          if (nameMap.has(name)) lineName = name
-        } else {
-          const bare = item.match(actionRe)
-          if (!bare) {
-            skipped.push(item)
-            continue
-          }
-          action = bare[1]
-          countStr = bare[2]
-        }
-        const member = name ? nameMap.get(name) : undefined
-        if (!member) {
-          skipped.push(item)
-          continue
-        }
-        const count = Math.max(1, Number(countStr ?? 1))
-        const target = parseActionToken(action)
-        const rules = effectiveCharacterRules(actionRulesStore, member.key)
-        const entries =
-          target && rules ? rules[target.kind]?.[target.segment] : undefined
-        if (!entries?.length) {
-          skipped.push(`${name}:${action}`)
-          continue
-        }
-        for (let i = 0; i < count; i++)
-          for (const entry of entries)
-            expanded.push({
-              teamCharId: member.teamCharId,
-              target: [entry.section, entry.key],
-              hits: entry.hits,
-            })
-      }
-    }
-    if (!expanded.length) {
-      setParseSkipped(skipped.length ? skipped : [t('teamDps.parseEmpty')])
-      updateDps((config) => {
-        config.rotationText = parseText
-      })
-      return
-    }
-    const merged = new Map<string, TeamDpsConfig['rotation'][number]>()
-    for (const step of expanded) {
-      const mergeKey = `${step.teamCharId}|${step.target.join('/')}`
-      const cur = merged.get(mergeKey)
-      if (cur) cur.hits += step.hits
-      else merged.set(mergeKey, { ...step, target: [...step.target] })
-    }
-    setParseSkipped(skipped)
+    const result = parseRotation(parseText, memberByName)
     updateDps((config) => {
-      config.rotation = [...merged.values()]
+      config.rotation = result.rotation
       config.rotationText = parseText
+      config.parsedRotationText = result.normalizedText
     })
   }
 
@@ -177,7 +136,7 @@ export default function TeamDps({
     return (node?.value ?? 0) * step.hits
   }
 
-  const perRound = dps.rotation.reduce(
+  const perRound = rotation.reduce(
     (sum, step) =>
       sum + (Number.isFinite(stepDamage(step)) ? stepDamage(step) : 0),
     0
@@ -188,7 +147,7 @@ export default function TeamDps({
   const totalDamage = dpsValue * duration
 
   const perMemberMap = new Map<CharacterKey, number>()
-  for (const step of dps.rotation) {
+  for (const step of rotation) {
     const key = memberKey(step.teamCharId)
     if (!key) continue
     perMemberMap.set(key, (perMemberMap.get(key) ?? 0) + stepDamage(step))
@@ -371,6 +330,8 @@ export default function TeamDps({
             onBlur={() => {
               if (parseText === (dps.rotationText ?? '')) return
               updateDps((config) => {
+                if (config.rotation.length)
+                  config.parsedRotationText ??= parsed?.normalizedText ?? ''
                 config.rotationText = parseText
               })
             }}
@@ -420,10 +381,10 @@ export default function TeamDps({
           slotProps={{ title: { variant: 'h6' } }}
         />
         <CardContent>
-          {!dps.rotation.length && (
+          {!rotation.length && (
             <Typography color="textSecondary">{t('teamDps.empty')}</Typography>
           )}
-          {dps.rotation.map((step, index) => {
+          {rotation.map((step, index) => {
             const key = memberKey(step.teamCharId)
             const node = stepNode(step)
             return (
@@ -436,7 +397,7 @@ export default function TeamDps({
                   py: 0.75,
                   flexWrap: 'wrap',
                   borderBottom:
-                    index < dps.rotation.length - 1
+                    index < rotation.length - 1
                       ? '1px solid rgba(255,255,255,0.05)'
                       : 'none',
                 }}
@@ -483,4 +444,74 @@ export default function TeamDps({
       </CardThemed>
     </Box>
   )
+}
+
+type RotationMember = {
+  teamCharId: string
+  key: CharacterKey
+  name: string
+  rules?: TeamDpsCharacterRules
+}
+
+function parseRotation(
+  text: string,
+  memberByName: Map<string, RotationMember>
+) {
+  const merged = new Map<string, TeamDpsConfig['rotation'][number]>()
+  const skipped: string[] = []
+  const normalized: string[] = []
+  let recognized = false
+  const fullRe =
+    /^(.+?)\s*[:：\s]\s*([A-Za-z]+[0-9]{0,2}|重击|普攻)\s*(?:[×xX*]\s*(\d+))?$/
+  const actionRe = /^([A-Za-z]+[0-9]{0,2}|重击|普攻)\s*(?:[×xX*]\s*(\d+))?$/
+  for (const line of text.split(/\n/)) {
+    let lineName: string | undefined
+    for (const raw of line.split(/[，,;；、]+/)) {
+      const item = raw.trim()
+      if (!item) continue
+      const full = item.match(fullRe)
+      const name = full ? full[1].trim() : lineName
+      if (full && name && memberByName.has(name)) lineName = name
+      const member = name ? memberByName.get(name) : undefined
+      const bare = full ? undefined : item.match(actionRe)
+      const action = full ? full[2] : bare?.[1]
+      const countText = full ? full[3] : bare?.[2]
+      if (!member || !action) {
+        skipped.push(item)
+        normalized.push(item)
+        continue
+      }
+      const count = Math.max(1, Number(countText ?? 1))
+      // Commit stable character keys so changing language or cloning the team
+      // does not invalidate the chosen actions.
+      normalized.push(
+        `${member.key}:${action}${countText ? `×${countText}` : ''}`
+      )
+      const target = parseActionToken(action)
+      if (target) recognized = true
+      const entries = target && member.rules?.[target.kind]?.[target.segment]
+      if (!entries?.length || !Number.isSafeInteger(count)) {
+        skipped.push(`${member.name}:${action}`)
+        continue
+      }
+      for (const entry of entries) {
+        const mergeKey = `${member.teamCharId}|${entry.section}/${entry.key}`
+        const hits = entry.hits * count
+        const current = merged.get(mergeKey)
+        if (current) current.hits += hits
+        else
+          merged.set(mergeKey, {
+            teamCharId: member.teamCharId,
+            target: [entry.section, entry.key],
+            hits,
+          })
+      }
+    }
+  }
+  return {
+    rotation: [...merged.values()],
+    skipped,
+    recognized,
+    normalizedText: normalized.join('\n'),
+  }
 }

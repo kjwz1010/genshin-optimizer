@@ -12,23 +12,20 @@ import {
 import type { IGOOD, IWeapon } from '@genshin-optimizer/gi/good'
 import { parseWeapon } from '@genshin-optimizer/gi/good'
 import { allStats } from '@genshin-optimizer/gi/stats'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
-import type { ICachedCharacter } from './CharacterDataManager'
+import type { IGO, ImportResult } from '../exim'
+import { initialCharacter } from './CharacterDataManager'
+import { EquipmentDataManager } from './EquipmentDataManager'
 
 export interface ICachedWeapon extends IWeapon {
   id: string
 }
 
-import { DataManager } from '../DataManager'
-import type { IGO, ImportResult } from '../exim'
-import { initialCharacter } from './CharacterDataManager'
-
-export class WeaponDataManager extends DataManager<
-  string,
+export class WeaponDataManager extends EquipmentDataManager<
   'weapons',
-  ICachedWeapon,
   IWeapon,
-  ArtCharDatabase
+  ICachedWeapon
 > {
   constructor(database: ArtCharDatabase) {
     super(database, 'weapons')
@@ -63,65 +60,58 @@ export class WeaponDataManager extends DataManager<
   override validate(obj: unknown): IWeapon | undefined {
     return parseWeapon(obj)
   }
-  override toCache(storageObj: IWeapon, id: string): ICachedWeapon | undefined {
-    const newWeapon = { ...storageObj, id }
-    const oldWeapon = super.get(id)
-    // Disallow unequipping of weapons
-    if (!newWeapon.location && oldWeapon?.location) return undefined
+  // Replacing a weapon or deleting a character does not need a fallback weapon.
+  detach(id: string, location: LocationCharacterKey) {
+    const weapon = this.get(id)
+    if (!weapon) return
+    const locations = getWeaponLocations(weapon).filter(
+      (key) => key !== location
+    )
+    this.setCached(id, { ...weapon, location: locations[0] ?? '', locations })
+  }
 
-    // During initialization of the database, if you import weapons with location without a corresponding character, the char will be generated here.
-    const getWithInit = (lk: LocationCharacterKey): ICachedCharacter => {
-      const cKey = this.database.chars.LocationToCharacterKey(lk)
-      if (!this.database.chars.keys.includes(cKey))
-        this.database.chars.set(cKey, initialCharacter(cKey))
-      return this.database.chars.get(cKey) as ICachedCharacter
+  override toCache(storageObj: IWeapon, id: string): ICachedWeapon {
+    const chars = this.database.chars
+    const oldWeapon = this.get(id)
+    const locations = getWeaponLocations(storageObj)
+    if (oldWeapon) {
+      for (const location of getWeaponLocations(oldWeapon)) {
+        if (locations.includes(location)) continue
+        // One-star weapons are capped below the global default level.
+        const fallback = this.validate(
+          defaultInitialWeapon(allStats.char.data[location].weaponType)
+        )!
+        const spare = this.values.find(
+          (weapon) =>
+            !weapon.location &&
+            weapon.key === fallback.key &&
+            weapon.level === fallback.level &&
+            weapon.ascension === fallback.ascension &&
+            weapon.refinement === fallback.refinement &&
+            !weapon.lock
+        )
+        if (spare) this.set(spare.id, { location })
+        else this.new({ ...fallback, location })
+      }
     }
-    if (newWeapon.location !== oldWeapon?.location) {
-      const prevChar = oldWeapon?.location
-        ? getWithInit(oldWeapon.location)
-        : undefined
-      const newChar = newWeapon.location
-        ? getWithInit(newWeapon.location)
-        : undefined
 
-      // previously equipped art at new location
-      let prevWeapon = super.get(newChar?.equippedWeapon)
-
-      //current prevWeapon <-> newChar  && newWeapon <-> prevChar
-      //swap to prevWeapon <-> prevChar && newWeapon <-> newChar(outside of this if)
-
-      if (prevWeapon)
-        super.setCached(prevWeapon.id, {
-          ...prevWeapon,
-          location: prevChar?.key ? charKeyToLocCharKey(prevChar.key) : '',
-        })
-      else if (prevChar?.key)
-        prevWeapon = this.get(
-          this.new(
-            defaultInitialWeapon(
-              allStats.char.data[charKeyToLocCharKey(prevChar.key)].weaponType
-            )
-          )
-        )
-
-      if (newChar)
-        this.database.chars.setEquippedWeapon(
-          charKeyToLocCharKey(newChar.key),
-          newWeapon.id
-        )
-      if (prevChar && prevWeapon)
-        this.database.chars.setEquippedWeapon(
-          charKeyToLocCharKey(prevChar.key),
-          prevWeapon.id
-        )
-    } else
-      newWeapon.location &&
-        this.database.chars.triggerCharacter(newWeapon.location, 'update')
-    return newWeapon
+    for (const location of locations) {
+      const characterKey = chars.LocationToCharacterKey(location)
+      if (!chars.get(characterKey))
+        chars.set(characterKey, initialCharacter(characterKey))
+      const previousId = chars.get(characterKey)?.equippedWeapon
+      if (previousId === id) {
+        chars.triggerCharacter(location, 'update')
+        continue
+      }
+      if (previousId) this.detach(previousId, location)
+      chars.setEquippedWeapon(location, id)
+    }
+    return { ...storageObj, id }
   }
   override deCache(weapon: ICachedWeapon): IWeapon {
-    const { key, level, ascension, refinement, location, lock } = weapon
-    return { key, level, ascension, refinement, location, lock }
+    const { id, ...stored } = weapon
+    return stored
   }
 
   new(value: IWeapon): string {
@@ -198,11 +188,14 @@ export class WeaponDataManager extends DataManager<
           idsToRemove.delete(match.id)
 
           //Imported weapon will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
+          for (const location of getWeaponLocations(match))
+            this.database.chars.setEquippedWeapon(location, '')
           super.remove(match.id, false) // Do not notify, since this is a "replacement". Also use super to bypass the equipment check
           if (!importId) importId = match.id // always resolve some id
           importWeapon = {
             ...weapon,
             location: hasEquipment ? weapon.location : match.location,
+            locations: hasEquipment ? weapon.locations : match.locations,
           }
         }
       }
@@ -219,7 +212,6 @@ export class WeaponDataManager extends DataManager<
             }
           }
         }
-        this.set(importId, importWeapon, !foundDupOrUpgrade)
       } else {
         importId = this.generateKey(takenIds)
         takenIds.add(importId)

@@ -123,7 +123,10 @@ export default function EquipmentSection() {
                         location: charKeyToLocCharKey(characterKey),
                       })
                     : artifactIds[slotKey] &&
-                      database.arts.set(artifactIds[slotKey], { location: '' })
+                      database.arts.unequip(
+                        artifactIds[slotKey],
+                        charKeyToLocCharKey(characterKey)
+                      )
               }}
             />
           </BuildEditContext.Provider>
@@ -169,7 +172,7 @@ function ArtifactSectionCard() {
   const { t } = useTranslation(['page_character', 'artifact'])
   const database = useDatabase()
   const {
-    character: { equippedArtifacts },
+    character: { key: characterKey, equippedArtifacts },
   } = useContext(CharacterContext)
   const {
     loadoutDatum: { buildType, buildId },
@@ -190,7 +193,7 @@ function ArtifactSectionCard() {
       })
     else
       Object.values(equippedArtifacts).forEach((aid) =>
-        database.arts.set(aid, { location: '' })
+        database.arts.unequip(aid, charKeyToLocCharKey(characterKey))
       )
   }
 

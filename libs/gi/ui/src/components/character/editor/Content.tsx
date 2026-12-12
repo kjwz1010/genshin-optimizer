@@ -224,7 +224,10 @@ function EquipmentSection() {
           }}
           setArtifact={(slotKey, id) => {
             if (!id)
-              database.arts.set(equippedArtifacts[slotKey], { location: '' })
+              database.arts.unequip(
+                equippedArtifacts[slotKey],
+                charKeyToLocCharKey(characterKey)
+              )
             else
               database.arts.set(id, {
                 location: charKeyToLocCharKey(characterKey),

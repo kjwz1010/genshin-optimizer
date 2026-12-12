@@ -63,6 +63,7 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import { getArtifactLocations } from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
 import {
@@ -220,10 +221,10 @@ export default function TabBuild() {
 
         const locKey = charKeyToLocCharKey(characterKey)
 
+        const locations = getArtifactLocations(art)
         if (
-          art.location &&
-          art.location !== locKey &&
-          excludedLocations.includes(art.location)
+          !locations.includes(locKey) &&
+          locations.some((location) => excludedLocations.includes(location))
         )
           return false
 
@@ -256,7 +257,7 @@ export default function TabBuild() {
       } as const
       return bulkCatTotal(catKeys, (ctMap) =>
         artEntries.forEach(([id, art]) => {
-          const { level, location } = art
+          const { level } = art
           const { levelLow, levelHigh, excludedLocations, artExclusion } =
             deferredBuildSetting
           if (level >= levelLow && level <= levelHigh) {
@@ -264,10 +265,11 @@ export default function TabBuild() {
             if (filteredArtIdMap[id]) ctMap['levelTotal']['in'].current++
           }
           const locKey = charKeyToLocCharKey(characterKey)
+          const locations = getArtifactLocations(art)
           if (
-            location &&
-            location !== locKey &&
-            !excludedLocations.includes(location)
+            locations.length &&
+            !locations.includes(locKey) &&
+            !locations.some((location) => excludedLocations.includes(location))
           ) {
             ctMap['allowListTotal']['in'].total++
             if (filteredArtIdMap[id]) ctMap['allowListTotal']['in'].current++

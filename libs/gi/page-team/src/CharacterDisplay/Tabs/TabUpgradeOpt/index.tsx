@@ -59,7 +59,10 @@ import {
   useTeamData,
 } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
+import {
+  artifactFilterConfigs,
+  getArtifactLocations,
+} from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
@@ -193,10 +196,10 @@ export default function TabUpopt() {
             return false
           if (!useExcludedArts && artExclusion.includes(art.id)) return false
           const locKey = charKeyToLocCharKey(characterKey)
+          const locations = getArtifactLocations(art)
           if (
-            art.location &&
-            art.location !== locKey &&
-            excludedLocations.includes(art.location)
+            !locations.includes(locKey) &&
+            locations.some((location) => excludedLocations.includes(location))
           )
             return false
           if (!reshapeCandidate) {

@@ -11,6 +11,7 @@ import {
   imgAssets,
   weaponAsset,
 } from '@genshin-optimizer/gi/assets'
+import { charCard } from '@genshin-optimizer/gi/char-cards'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   getCharLevelString,
@@ -281,6 +282,7 @@ function CharacterArea({
     [data, teamData]
   )
   const banner = characterAsset(characterKey, 'banner', gender)
+  const useCardPortrait = characterKey === 'AnastasiaBeta' && !silly
   const element = getCharEle(characterKey)
   if (!characterContextObj || !dataContextObj) return null
   return (
@@ -398,11 +400,21 @@ function CharacterArea({
 
             <Box
               component="img"
-              src={iconAsset(characterKey, gender, silly)}
+              src={
+                useCardPortrait
+                  ? charCard(characterKey, gender)
+                  : iconAsset(characterKey, gender, silly)
+              }
               sx={{
                 height: 120,
                 width: 120,
                 zIndex: zVals.characterIcon,
+                ...(useCardPortrait && {
+                  flexShrink: 0,
+                  objectFit: 'cover',
+                  objectPosition: 'center top',
+                  maskImage: 'linear-gradient(to right, black 76%, transparent)',
+                }),
               }}
             />
             {/* Right */}

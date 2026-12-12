@@ -20,6 +20,7 @@ import {
 import { createOptimizeConfig } from '@genshin-optimizer/gi/pando-solver'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { useNumWorkers } from '@genshin-optimizer/gi/ui'
+import { getArtifactLocations } from '@genshin-optimizer/gi/util'
 import CloseIcon from '@mui/icons-material/Close'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
@@ -84,7 +85,11 @@ function OptimizeWrapper() {
         const { slotKey, mainStatKey, level, location } = art
         if (level < optConfig.levelLow || level > optConfig.levelHigh)
           return artsBySlot
-        if (location && !optConfig.useEquipped && location !== locKey)
+        if (
+          location &&
+          !optConfig.useEquipped &&
+          !getArtifactLocations(art).includes(locKey)
+        )
           return artsBySlot
         if (
           isFilteredSlot(slotKey) &&
@@ -114,7 +119,11 @@ function OptimizeWrapper() {
 
       if (level < optConfig.wlevelLow || level > optConfig.wlevelHigh)
         return false
-      if (location && !optConfig.useEquippedWeapon && location !== locKey)
+      if (
+        location &&
+        !optConfig.useEquippedWeapon &&
+        id !== character.equippedWeapon
+      )
         return false
 
       if (getWeaponStat(key).weaponType !== charWeaponType) return false
@@ -122,7 +131,6 @@ function OptimizeWrapper() {
     })
   }, [
     character.equippedWeapon,
-    locKey,
     weapons,
     optConfig.wlevelLow,
     optConfig.wlevelHigh,

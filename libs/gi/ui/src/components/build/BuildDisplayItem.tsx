@@ -29,6 +29,7 @@ import {
   useEquippedInTeam,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
+import { getArtifactLocations } from '@genshin-optimizer/gi/util'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Checkroom, ChevronRight } from '@mui/icons-material'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
@@ -155,7 +156,7 @@ export const BuildDisplayItem = memo(function BuildDisplayItem({
       else {
         const oldAid = char.equippedArtifacts[s]
         if (oldAid && database.arts.get(oldAid))
-          database.arts.set(oldAid, { location: '' })
+          database.arts.unequip(oldAid, charKeyToLocCharKey(characterKey))
       }
     })
     const weapon = data.get(input.weapon.id).value
@@ -575,8 +576,8 @@ function CompareArtifactModal({
     character: { key: characterKey },
   } = useContext(CharacterContext)
 
-  const newLoc = database.arts.get(newId)?.location ?? ''
   const newArtifact = useArtifact(newId)
+  const newLocations = newArtifact ? getArtifactLocations(newArtifact) : []
   const oldArtifact = useArtifact(oldId)
 
   const [fixedSlotKey, setFixedSlotKey] = useState<
@@ -717,8 +718,14 @@ function CompareArtifactModal({
             {!compareFromCharEditor && (
               <>
                 {newArtifact && <ArtInclusionButton id={newId} />}
-                {newLoc && newLoc !== charKeyToLocCharKey(characterKey) && (
-                  <ExcludeEquipButton locationKey={newLoc} />
+                {newLocations.map(
+                  (location) =>
+                    location !== charKeyToLocCharKey(characterKey) && (
+                      <ExcludeEquipButton
+                        key={location}
+                        locationKey={location}
+                      />
+                    )
                 )}
                 {newArtifact &&
                   allArtifactSetExclusionKeys.includes(

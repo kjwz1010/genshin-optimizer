@@ -6,19 +6,19 @@ import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
 import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
-import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
+import { useWeapon } from '@genshin-optimizer/gi/db-ui'
 import type { WeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 import { dataObjForWeapon, input } from '@genshin-optimizer/gi/wr'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import { Box, CardActionArea, Chip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
 import { GetCalcDisplay, resolveInfo } from '../../util'
-import { CharIconSide } from '../character'
+import { LocationChip } from '../character'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
 type Data = {
@@ -76,8 +76,8 @@ export function WeaponCardNanoObj({
   onClick?: () => void
   showLocation?: boolean
 }) {
-  const database = useDatabase()
-  const { refinement, location } = weapon
+  const { refinement } = weapon
+  const locations = getWeaponLocations(weapon)
   const actionWrapperFunc = useCallback(
     (children: ReactNode) => (
       <CardActionArea sx={{ height: '100%' }} onClick={onClick}>
@@ -142,29 +142,7 @@ export function WeaponCardNanoObj({
               }
               color="primary"
             />
-            {showLocation && (
-              <Chip
-                size="small"
-                label={
-                  location ? (
-                    <CharIconSide
-                      characterKey={database.chars.LocationToCharacterKey(
-                        location
-                      )}
-                    />
-                  ) : (
-                    <BusinessCenterIcon />
-                  )
-                }
-                color={'secondary'}
-                sx={{
-                  overflow: 'visible',
-                  '.MuiChip-label': {
-                    overflow: 'visible',
-                  },
-                }}
-              />
-            )}
+            {showLocation && <LocationChip locations={locations} />}
           </Box>
           <Box
             sx={{

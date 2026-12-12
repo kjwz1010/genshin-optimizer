@@ -63,5 +63,15 @@ export function CharIconSide({
 
   if (silly && sillyAsset)
     return <SillyCharIconSideWrapper src={sillyAsset} sideMargin={sideMargin} />
+  // The beta side icon lacks the transparent padding of the other side icons.
+  if (characterKey === 'AnastasiaBeta')
+    return (
+      <CharIconSideWrapper
+        src={characterAsset(characterKey, 'icon', gender)}
+        size={1.8}
+        sideMargin
+        sx={{ borderRadius: '50%' }}
+      />
+    )
   return <CharIconSideWrapper src={genshinAsset} sideMargin={sideMargin} />
 }

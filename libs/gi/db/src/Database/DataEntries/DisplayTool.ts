@@ -28,6 +28,19 @@ export type ActionRulesByCharacter = Record<
   Record<string, Record<string, ActionRuleEntry[]>>
 >
 
+const actionSegments = z.record(z.string(), z.array(actionRuleEntrySchema))
+const characterRules = z.object({
+  A: actionSegments.default({}),
+  Z: actionSegments.default({}),
+  E: actionSegments.default({}),
+  Q: actionSegments.default({}),
+})
+const actionPreset = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1),
+  rules: characterRules,
+})
+
 const displayToolSchema = z.object({
   resin: z
     .number()
@@ -41,12 +54,11 @@ const displayToolSchema = z.object({
     .catch(() => Date.now()),
   timeZoneKey: zodEnumWithDefault(timeZoneKeys, timeZoneKeys[0]),
   tcMode: zodBoolean().optional(),
-  actionRules: z
-    .record(
-      z.string(),
-      z.record(z.string(), z.record(z.string(), z.array(actionRuleEntrySchema)))
-    )
+  actionRules: z.record(z.string(), characterRules).default({}),
+  defaultActionPresetNames: z
+    .record(z.string(), z.string().trim().min(1))
     .default({}),
+  actionPresets: z.record(z.string(), z.array(actionPreset)).default({}),
 })
 export type IDisplayToolEntry = z.infer<typeof displayToolSchema>
 

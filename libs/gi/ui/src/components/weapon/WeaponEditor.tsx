@@ -6,8 +6,6 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
 import {
-  type CharacterKey,
-  type LocationCharacterKey,
   maxLevel,
   maxLevelLow,
   weaponMaxAscension,
@@ -19,12 +17,9 @@ import {
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
-import {
-  getCharStat,
-  getWeaponStat,
-  weaponHasRefinement,
-} from '@genshin-optimizer/gi/stats'
+import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Lock, LockOpen } from '@mui/icons-material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -81,7 +76,6 @@ export function WeaponEditor({
     refinement = 1,
     ascension = 0,
     lock,
-    location = '',
     id,
   } = weapon ?? {}
   const weaponSheet = key && getWeaponSheet(key)
@@ -92,16 +86,6 @@ export function WeaponEditor({
       database.weapons.set(propWeaponId, newWeapon)
     },
     [propWeaponId, database]
-  )
-
-  const setLocation = useCallback(
-    (k: LocationCharacterKey | '') =>
-      id && database.weapons.set(id, { location: k }),
-    [database, id]
-  )
-  const filter = useCallback(
-    (ck: CharacterKey) => weaponType === getCharStat(ck).weaponType,
-    [weaponType]
   )
 
   const [showModal, onShowModal, onHideModal] = useBoolState()
@@ -316,7 +300,7 @@ export function WeaponEditor({
             </Grid>
           )}
         </CardContent>
-        {footer && id && (
+        {footer && weapon && id && (
           <CardContent sx={{ py: 1 }}>
             <Grid container spacing={1}>
               <Grid
@@ -325,13 +309,9 @@ export function WeaponEditor({
                 }}
               >
                 <LocationAutocomplete
-                  location={location}
-                  setLocation={setLocation}
-                  filter={filter}
-                  autoCompleteProps={{
-                    getOptionDisabled: (t) => !t.key,
-                    disableClearable: true,
-                  }}
+                  locations={getWeaponLocations(weapon)}
+                  setLocations={(locations) => weaponDispatch({ locations })}
+                  weaponType={weaponType}
                 />
               </Grid>
             </Grid>

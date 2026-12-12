@@ -22,3 +22,4 @@ export type {
   WeaponSortKey,
 }
 export { characterSortKeys, RESIN_MAX, teamSortKeys, timeZones }
+export type { IDisplayToolEntry } from './DisplayTool'

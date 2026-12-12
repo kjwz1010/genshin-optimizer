@@ -59,7 +59,7 @@ export function EquippedGrid() {
   const setArtifact = (slotKey: ArtifactSlotKey, id: string | null) => {
     if (!id) {
       const prev = equippedArtifacts[slotKey]
-      if (prev) database.arts.set(prev, { location: '' })
+      if (prev) database.arts.unequip(prev, charKeyToLocCharKey(characterKey))
     } else {
       database.arts.set(id, {
         location: charKeyToLocCharKey(characterKey),

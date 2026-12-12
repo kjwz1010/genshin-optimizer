@@ -22,6 +22,7 @@ import {
   WeaponRarityToggle,
   WeaponToggle,
 } from '@genshin-optimizer/gi/ui'
+import { getWeaponLocations } from '@genshin-optimizer/gi/util'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import LockIcon from '@mui/icons-material/Lock'
@@ -105,20 +106,22 @@ function WeaponFilter({
     const catKeys = {
       lockedTotal: ['locked', 'unlocked'],
       equippedTotal: ['equipped', 'unequipped'],
-      locationTotal: [...allLocationCharacterKeys, ''],
+      locationTotal: allLocationCharacterKeys,
     } as const
     return bulkCatTotal(catKeys, (ctMap) =>
       database.weapons.entries.forEach(([id, weapon]) => {
-        const location = weapon.location
+        const equippedLocations = getWeaponLocations(weapon)
         const lock = weapon.lock ? 'locked' : 'unlocked'
-        const equipped = location ? 'equipped' : 'unequipped'
+        const equipped = equippedLocations.length ? 'equipped' : 'unequipped'
         ctMap['lockedTotal'][lock].total++
         ctMap['equippedTotal'][equipped].total++
-        ctMap['locationTotal'][location].total++
+        for (const owner of equippedLocations)
+          ctMap['locationTotal'][owner].total++
         if (weaponIds.includes(id)) {
           ctMap['lockedTotal'][lock].current++
           ctMap['equippedTotal'][equipped].current++
-          ctMap['locationTotal'][location].current++
+          for (const owner of equippedLocations)
+            ctMap['locationTotal'][owner].current++
         }
       })
     )

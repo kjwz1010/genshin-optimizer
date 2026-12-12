@@ -3,6 +3,7 @@ import {
   zodBoolean,
   zodClampedNumber,
   zodEnumWithDefault,
+  zodFilteredArray,
   zodNumericLiteralWithDefault,
 } from '@genshin-optimizer/common/database'
 import type { ArtifactRarity } from '@genshin-optimizer/gi/consts'
@@ -32,6 +33,7 @@ export const artifactSchema = z.object({
   ) as z.ZodType<ArtifactRarity>,
   mainStatKey: zodEnumWithDefault(allMainStatKeys, 'hp'),
   location: zodEnumWithDefault([...allLocationCharacterKeys, ''] as const, ''),
+  locations: zodFilteredArray(allLocationCharacterKeys, []).optional(),
   lock: zodBoolean(),
   substats: zodArray(substatSchema),
   totalRolls: z.number().int().min(0).max(9).optional(),

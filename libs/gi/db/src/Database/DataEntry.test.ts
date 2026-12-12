@@ -14,7 +14,7 @@ describe('Database', () => {
     expect(database.dbMeta.get().gender).toEqual('F')
   })
   test('DataEntry.set', () => {
-    expect(database.dbMeta.get().name).toEqual('Database 1')
+    expect(database.dbMeta.get().name).toEqual('数据库 1')
 
     database.dbMeta.set({ name: 'test' })
     expect(database.dbMeta.get().name).toEqual('test')

@@ -4,6 +4,7 @@ import {
   zodClampedNumber,
   zodEnum,
   zodEnumWithDefault,
+  zodFilteredArray,
 } from '@genshin-optimizer/common/database'
 import {
   type AscensionKey,
@@ -15,6 +16,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { z } from 'zod'
+import { getEquipmentLocations } from '../equipment'
 
 const weaponBaseSchema = z
   .object({
@@ -26,6 +28,7 @@ const weaponBaseSchema = z
       [...allLocationCharacterKeys, ''] as const,
       ''
     ),
+    locations: zodFilteredArray(allLocationCharacterKeys, []).optional(),
     lock: zodBoolean(),
   })
   .passthrough()
@@ -36,12 +39,11 @@ export const weaponSchema = weaponBaseSchema
   })
   .refine(
     (data) => {
-      if (!data.location) return true
       const weaponData = allStats.weapon.data[data.key]
-      if (!weaponData) return false
-      const charData = allStats.char.data[data.location]
-      if (!charData) return true
-      return charData.weaponType === weaponData.weaponType
+      return getEquipmentLocations(data).every(
+        (location) =>
+          allStats.char.data[location]?.weaponType === weaponData?.weaponType
+      )
     },
     { message: 'Weapon type does not match character' }
   )
@@ -54,12 +56,14 @@ export const weaponSchema = weaponBaseSchema
       rarity
     )
 
+    const locations = [...new Set(getEquipmentLocations(data))]
     return {
       key: data.key as WeaponKey,
       level,
       ascension,
       refinement: data.refinement,
-      location: data.location,
+      location: locations.length ? locations[0] : ('' as const),
+      ...(locations.length > 1 ? { locations } : {}),
       lock: data.lock,
     }
   })

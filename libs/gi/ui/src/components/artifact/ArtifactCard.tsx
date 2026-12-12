@@ -19,7 +19,7 @@ import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactRarity,
   CharacterKey,
-  LocationKey,
+  LocationCharacterKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import {
@@ -36,6 +36,7 @@ import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   artDisplayValue,
   getArtifactEfficiency,
+  getArtifactLocations,
   getMainStatDisplayStr,
   getSubstatValue,
   getSubstatValuesPercent,
@@ -65,9 +66,9 @@ import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseIcon, ExcludeIcon } from '../../consts'
 import {
+  LocationAutocomplete,
   CharacterName,
   CharIconSide,
-  LocationAutocomplete,
   LocationName,
 } from '../character'
 import { PercentBadge } from '../PercentBadge'
@@ -85,7 +86,7 @@ type Data = {
   onDelete?: () => void
   onEdit?: () => void
   onLockToggle?: () => void
-  setLocation?: (lk: LocationKey) => void
+  setLocations?: (locations: LocationCharacterKey[]) => void
   mainStatAssumptionLevel?: number
   effFilter?: Set<SubstatKey>
   extraButtons?: JSX.Element
@@ -107,7 +108,7 @@ export function ArtifactCardObj({
   onClick,
   onDelete,
   onLockToggle,
-  setLocation,
+  setLocations,
   onEdit,
   mainStatAssumptionLevel = 0,
   effFilter = allSubstatFilter,
@@ -172,9 +173,9 @@ export function ArtifactCardObj({
     level,
     mainStatKey,
     substats,
-    location = '',
     unactivatedSubstats,
   } = artifact
+  const locations = getArtifactLocations(artifact)
   const mainStatLevel = Math.max(
     Math.min(mainStatAssumptionLevel, rarity * 4),
     level
@@ -462,15 +463,19 @@ export function ArtifactCardObj({
             alignItems: 'center',
           }}
         >
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             {!hideLocation &&
-              (setLocation ? (
+              (setLocations ? (
                 <LocationAutocomplete
-                  location={location}
-                  setLocation={setLocation}
+                  locations={locations}
+                  setLocations={setLocations}
                 />
+              ) : locations.length ? (
+                locations.map((location) => (
+                  <LocationName key={location} location={location} />
+                ))
               ) : (
-                <LocationName location={location} />
+                <LocationName location="" />
               ))}
           </Box>
           <Box

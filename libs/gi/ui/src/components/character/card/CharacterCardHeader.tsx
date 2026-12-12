@@ -4,6 +4,7 @@ import {
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
 import { characterAsset } from '@genshin-optimizer/gi/assets'
+import { charCard } from '@genshin-optimizer/gi/char-cards'
 import type {
   AscensionKey,
   CharacterKey,
@@ -46,6 +47,8 @@ export function CharacterCardHeader({
     [onClick]
   )
   const banner = characterAsset(characterKey, 'banner', gender)
+  // Anastasia's beta icon is a face crop. The top of her card includes her shoulders.
+  const useCardPortrait = characterKey === 'AnastasiaBeta' && !silly
 
   return (
     <ConditionalWrapper condition={!!onClick} wrapper={actionWrapperFunc}>
@@ -66,14 +69,18 @@ export function CharacterCardHeader({
             height: '100%',
             opacity: 0.5,
             backgroundImage: `url(${banner})`,
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
+            backgroundPosition: useCardPortrait ? 'right center' : 'center',
+            backgroundSize: useCardPortrait ? '185% auto' : 'cover',
           },
         }}
       >
         <Box
           component="img"
-          src={iconAsset(characterKey, gender, silly)}
+          src={
+            useCardPortrait
+              ? charCard(characterKey, gender)
+              : iconAsset(characterKey, gender, silly)
+          }
           sx={{
             flexShrink: 1,
             alignSelf: 'flex-end',
@@ -81,6 +88,13 @@ export function CharacterCardHeader({
             flexDirection: 'column',
             zIndex: 1,
             maxWidth: '40%',
+            ...(useCardPortrait && {
+              width: '40%',
+              aspectRatio: '1 / 1',
+              objectFit: 'cover',
+              objectPosition: 'center top',
+              maskImage: 'linear-gradient(to right, black 76%, transparent)',
+            }),
           }}
         />
         <Box
