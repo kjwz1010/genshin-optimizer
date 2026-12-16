@@ -13,6 +13,7 @@ import {
   percent,
   sum,
   tally,
+  threshold,
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { Box } from '@mui/material'
@@ -32,6 +33,14 @@ const condPolestarStacksPath = ['reaction', 'polestarStacks']
 const condPolestarStacks = condReadNode(condPolestarStacksPath)
 
 const polestarStacksArr = range(0, stellarconductMultipliers.length - 1)
+function polestarBonus(values: number[], stack: number) {
+  return threshold(
+    tally.polestarBonusStacks,
+    1,
+    percent(values[Math.min(stack + 1, values.length - 1)]),
+    percent(values[stack])
+  )
+}
 const [
   polestarStacks_stellarconduct_mult_disp,
   polestarStacks_stellarconduct_mult_,
@@ -43,7 +52,7 @@ const [
     lookup(
       condPolestarStacks,
       objKeyMap(polestarStacksArr, (stack) =>
-        percent(stellarconductMultipliers[stack])
+        polestarBonus(stellarconductMultipliers, stack)
       ),
       naught
     )
@@ -58,7 +67,7 @@ const [polestarStacks_cryo_dmg_disp, polestarStacks_cryo_dmg_] = activeCharBuff(
     lookup(
       condPolestarStacks,
       objKeyMap(polestarStacksArr, (stack) =>
-        percent(cryo_electro_dmg_arr[stack])
+        polestarBonus(cryo_electro_dmg_arr, stack)
       ),
       naught
     )
@@ -74,7 +83,7 @@ const [polestarStacks_electro_dmg_disp, polestarStacks_electro_dmg_] =
       lookup(
         condPolestarStacks,
         objKeyMap(polestarStacksArr, (stack) =>
-          percent(cryo_electro_dmg_arr[stack])
+          polestarBonus(cryo_electro_dmg_arr, stack)
         ),
         naught
       )

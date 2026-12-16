@@ -1,6 +1,11 @@
 {
+  "polestarBonus": "极星辉域额外层数（最多 12 层）",
   "gloryCondName": "按「荣耀」加护结算",
-  "gloryCondDesc": "开启后，普通攻击、永夜将明、苍星圣敕·裁灭按2命「荣耀」的130%伤害计算。",
-  "c6TriumphDmg": "6命慈爱·追加凯旋",
-  "c6Decree3Dmg": "6命荣耀·追加裁灭第三段"
+  "gloryCondDesc": "开启后按荣耀结算，关闭时按慈爱结算。两种加护的元素爆发与命座加成分别计算。",
+  "c6TriumphDmg": "6命慈爱·追加凯旋（星扩散）",
+  "c6Decree3Dmg": "6命荣耀·追加裁灭第三段（星扩散）",
+  "sealName": "封存期间及解封后 8 秒内均分荣勋",
+  "sealDesc": "慈爱封存安娜，荣耀封存其他队员。按当前队伍人数分配荣勋。",
+  "c6TriumphStellarconductDmg": "6命慈爱·追加凯旋（星超导）",
+  "c6Decree3StellarconductDmg": "6命荣耀·追加裁灭第三段（星超导）"
 }

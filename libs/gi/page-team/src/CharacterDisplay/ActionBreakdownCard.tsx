@@ -4,7 +4,6 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { arrayMove, objPathValue } from '@genshin-optimizer/common/util'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
   TeamCharacterContext,
@@ -44,7 +43,7 @@ import type {
 import {
   selectedActionPreset,
   emptyCharacterRules,
-  recommendedTeamDpsRules,
+  recommendedActionRules,
   segmentsOf,
   teamDpsKinds,
 } from '../TeamDps/actionRules'
@@ -71,7 +70,7 @@ function entryNode(data: { getDisplay: () => any }, entry: TeamDpsRuleEntry) {
 export default function ActionBreakdownCard() {
   const { t } = useTranslation('page_team')
   const { character } = useContext(CharacterContext)
-  const { data } = useContext(DataContext)
+  const { data, teamData } = useContext(DataContext)
   const database = useDatabase()
   const displayTool = useDataEntryBase(database.displayTool)
   const { teamId } = useContext(TeamCharacterContext)
@@ -79,7 +78,7 @@ export default function ActionBreakdownCard() {
   const teams = useDataManagerEntries(database.teams)
   const key = character.key
   const presets = displayTool.actionPresets[key] ?? []
-  const selected = selectedActionPreset(displayTool, team.dps, key)
+  const selected = selectedActionPreset(displayTool, team.dps, key, teamData)
   const rules = selected.rules
   const defaultName =
     displayTool.defaultActionPresetNames[key] ??
@@ -259,7 +258,7 @@ export default function ActionBreakdownCard() {
       </CardContent>
       {editor && (
         <ActionRulesModal
-          characterKey={key}
+          recommendedRules={recommendedActionRules(key, teamData)}
           rules={editor === 'create' ? undefined : rules}
           initialName={editor === 'edit' ? selected.name || defaultName : ''}
           takenNames={[
@@ -308,7 +307,7 @@ export default function ActionBreakdownCard() {
 }
 
 function ActionRulesModal({
-  characterKey,
+  recommendedRules,
   rules,
   initialName,
   takenNames,
@@ -316,7 +315,7 @@ function ActionRulesModal({
   onClose,
   onSave,
 }: {
-  characterKey: CharacterKey
+  recommendedRules?: TeamDpsCharacterRules
   initialName: string
   takenNames: string[]
   sharedCount: number
@@ -549,12 +548,12 @@ function ActionRulesModal({
 
             <Divider />
             <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-              {!!recommendedTeamDpsRules[characterKey] && (
+              {!!recommendedRules && (
                 <Button
                   onClick={() =>
                     setDraft(
                       JSON.parse(
-                        JSON.stringify(recommendedTeamDpsRules[characterKey])
+                        JSON.stringify(recommendedRules)
                       ) as TeamDpsCharacterRules
                     )
                   }

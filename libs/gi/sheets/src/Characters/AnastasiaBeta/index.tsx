@@ -1,16 +1,26 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  allElementKeys,
+  allStellarReactionKeys,
+  type CharacterKey,
+} from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  type NumNode,
+  compareEq,
   equal,
+  frac,
   greaterEq,
   infoMut,
   input,
+  max,
   min,
   percent,
   prod,
   subscript,
   sum,
+  tally,
   target,
+  threshold,
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, stg } from '../../SheetUtil'
@@ -77,7 +87,7 @@ const dm = {
   },
   burst: {
     burstDmg: skillParam_gen.burst[b++],
-    stellarswirl_dmg_: skillParam_gen.burst[b++],
+    stellar_dmg_: skillParam_gen.burst[b++],
     coronaExtraStellarconductDmg: skillParam_gen.burst[b++],
     coronaExtraStellarswirlDmg: skillParam_gen.burst[b++],
     triumphStellarconductDmg: skillParam_gen.burst[b++],
@@ -110,18 +120,19 @@ const dm = {
   constellation1: {
     cryoAtk_: skillParam_gen.constellation1[0],
     eleMas: skillParam_gen.constellation1[1],
+    sharedHonorMult: skillParam_gen.constellation1[2],
   },
   constellation2: {
-    stellarswirl_critDMG_: skillParam_gen.constellation2[0],
+    stellar_critDMG_: skillParam_gen.constellation2[0],
     gloryDmgMult: skillParam_gen.constellation2[2],
-    stellarswirl_specialDmg_: skillParam_gen.constellation2[4],
+    stellar_specialDmg_: skillParam_gen.constellation2[4],
   },
   constellation4: {
     honorMult: skillParam_gen.constellation4[0],
   },
   constellation6: {
-    team_stellarswirl_specialDmg_: skillParam_gen.constellation6[3],
-    self_stellarswirl_specialDmg_: skillParam_gen.constellation6[5],
+    team_stellar_specialDmg_: skillParam_gen.constellation6[3],
+    self_stellar_specialDmg_: skillParam_gen.constellation6[5],
     triumphMult: skillParam_gen.constellation6[2],
     decree3Mult: skillParam_gen.constellation6[4],
   },
@@ -129,61 +140,115 @@ const dm = {
 
 const [condGloryPath, condGlory] = cond(key, 'gloryMode')
 
-const honorMult = sum(
+const [sealPath, sealed] = cond(key, 'sealed')
+const partySize = sum(...allElementKeys.map((element) => tally[element]))
+const otherMembers = sum(partySize, -1)
+const otherCryo = sum(tally.cryo, -1)
+const nonCryo = sum(partySize, prod(-1, tally.cryo))
+const honorMult = greaterEq(
+  input.asc,
   1,
-  greaterEq(input.constellation, 4, dm.constellation4.honorMult)
+  sum(1, greaterEq(input.constellation, 4, dm.constellation4.honorMult))
 )
-
-const a1Team_critDMG_ = prod(percent(dm.passive1.critDMG_), honorMult)
-const a2Team_stellarswirl_mult_ = percent(dm.passive2.baseReactionInc)
+// Mercy shares Anastasia's Cryo Honor. Glory transfers each ally's
+// original bonus, so a non-Cryo ally grants EM even to Anastasia.
+const mercyShare = prod(
+  threshold(input.constellation, 1, dm.constellation1.sharedHonorMult, 1),
+  frac(1, max(0, sum(otherMembers, -1)))
+)
+const isSealed = greaterEq(partySize, 2, equal(sealed, 'on', 1))
+const keepsOwnHonor = threshold(
+  input.constellation,
+  1,
+  1,
+  compareEq(
+    isSealed,
+    1,
+    compareEq(
+      condGlory,
+      'on',
+      equal(target.charKey, key, 1),
+      unequal(target.charKey, key, 1)
+    ),
+    1
+  )
+)
+const receivesFromTeam = prod(
+  isSealed,
+  equal(condGlory, 'on', 1),
+  equal(target.charKey, key, 1)
+)
+const receivesFromAnna = prod(
+  isSealed,
+  unequal(condGlory, 'on', 1),
+  unequal(target.charKey, key, mercyShare)
+)
+const a1Team_critDMG_ = prod(
+  percent(dm.passive1.critDMG_),
+  honorMult,
+  sum(keepsOwnHonor, receivesFromAnna, prod(receivesFromTeam, otherMembers))
+)
+const polestarBonusStacks = greaterEq(input.asc, 4, 1)
+const a2Team_stellarswirl_mult_ = greaterEq(
+  input.asc,
+  4,
+  percent(dm.passive2.baseReactionInc)
+)
 const a3Team_baseDmg_ = min(
   prod(input.total.atk, dm.passive3.atkPer100 / 100),
   dm.passive3.maxBaseDmgInc
 )
-
-const c1Cryo_atk_ = equal(
-  target.charEle,
-  'cryo',
-  greaterEq(input.constellation, 1, prod(percent(dm.constellation1.cryoAtk_), honorMult))
-)
-const c1Other_eleMas = unequal(
-  target.charEle,
-  'cryo',
-  greaterEq(input.constellation, 1, prod(dm.constellation1.eleMas, honorMult))
-)
-
-const c2Team_stellarswirl_critDMG_ = greaterEq(
+const honorAtk = greaterEq(
   input.constellation,
-  2,
-  unequal(
-    condGlory,
-    'on',
-    percent(dm.constellation2.stellarswirl_critDMG_)
+  1,
+  prod(percent(dm.constellation1.cryoAtk_), honorMult)
+)
+const honorEM = greaterEq(
+  input.constellation,
+  1,
+  prod(dm.constellation1.eleMas, honorMult)
+)
+const c1Cryo_atk_ = prod(
+  honorAtk,
+  sum(
+    equal(target.charEle, 'cryo', 1),
+    receivesFromAnna,
+    prod(receivesFromTeam, otherCryo)
   )
 )
-const c2Team_stellarswirl_specialDmg_ = greaterEq(
+const c1Other_eleMas = prod(
+  honorEM,
+  sum(unequal(target.charEle, 'cryo', 1), prod(receivesFromTeam, nonCryo))
+)
+
+const c2Team_stellar_critDMG_ = greaterEq(
   input.constellation,
   2,
-  percent(dm.constellation2.stellarswirl_specialDmg_)
+  unequal(condGlory, 'on', percent(dm.constellation2.stellar_critDMG_))
 )
-const c6Team_stellarswirl_specialDmg_ = greaterEq(
+const c2Team_stellar_specialDmg_ = greaterEq(
+  input.constellation,
+  2,
+  percent(dm.constellation2.stellar_specialDmg_)
+)
+const c6Team_stellar_specialDmg_ = greaterEq(
   input.constellation,
   6,
-  percent(dm.constellation6.team_stellarswirl_specialDmg_)
+  unequal(condGlory, 'on', percent(dm.constellation6.team_stellar_specialDmg_))
 )
-const c6Self_stellarswirl_specialDmg_ = greaterEq(
+const c6Self_stellar_specialDmg_ = greaterEq(
   input.constellation,
   6,
-  percent(dm.constellation6.self_stellarswirl_specialDmg_)
+  equal(condGlory, 'on', percent(dm.constellation6.self_stellar_specialDmg_))
 )
-const teamStellarswirl_specialDmg_ = sum(
-  c2Team_stellarswirl_specialDmg_,
-  c6Team_stellarswirl_specialDmg_
+const teamStellar_specialDmg_ = sum(
+  c2Team_stellar_specialDmg_,
+  c6Team_stellar_specialDmg_
 )
-const burstTeam_stellarswirl_dmg_ = subscript(
-  input.total.burstIndex,
-  dm.burst.stellarswirl_dmg_,
-  { unit: '%' }
+const burstTeam_stellar_dmg_ = unequal(
+  condGlory,
+  'on',
+  subscript(input.total.burstIndex, dm.burst.stellar_dmg_, { unit: '%' })
 )
 
 const c2GloryMult = sum(
@@ -196,16 +261,48 @@ const c2GloryMult = sum(
 )
 const c6TriumphMult = prod(
   dm.constellation6.triumphMult,
-  greaterEq(input.constellation, 6, 1)
+  greaterEq(input.constellation, 6, unequal(condGlory, 'on', 1))
 )
 const c6Decree3Mult = prod(
   dm.constellation6.decree3Mult,
-  greaterEq(input.constellation, 6, 1),
+  greaterEq(input.constellation, 6, equal(condGlory, 'on', 1)),
   c2GloryMult
 )
 
+// The extra Judgment borrows all Honors even before Glory seals the team.
+const c6ExtraHonor = unequal(sealed, 'on', 1)
+const c6JudgmentBonus = {
+  premod: {
+    atk_: prod(c6ExtraHonor, otherCryo, honorAtk),
+    eleMas: prod(c6ExtraHonor, nonCryo, honorEM),
+    critDMG_: prod(
+      c6ExtraHonor,
+      otherMembers,
+      honorMult,
+      percent(dm.passive1.critDMG_)
+    ),
+  },
+}
+
 const normalHit = (arr: number[]) =>
   dmgNode('atk', arr, 'normal', undefined, c2GloryMult)
+
+function spearHit(
+  multiplier: number[],
+  reaction?: 'stellarconduct' | 'stellarswirl'
+) {
+  return reaction
+    ? stellarTalentDmgNode(
+        'atk',
+        multiplier,
+        'skill',
+        reaction,
+        'cryo',
+        undefined,
+        c2GloryMult
+      )
+    : dmgNode('atk', multiplier, 'skill', undefined, c2GloryMult)
+}
 
 const dmgFormulas = {
   normal: {
@@ -241,80 +338,50 @@ const dmgFormulas = {
       'stellarswirl',
       'cryo'
     ),
-    spear1Dmg: dmgNode('atk', dm.skill.spear1Dmg, 'skill'),
-    spear2Dmg: dmgNode('atk', dm.skill.spear2Dmg, 'skill'),
-    spear3Dmg: dmgNode('atk', dm.skill.spear3Dmg, 'skill'),
-    spear4Dmg: dmgNode('atk', dm.skill.spear4Dmg, 'skill'),
-    spear5Dmg: dmgNode('atk', dm.skill.spear5Dmg, 'skill'),
-    spear1StellarconductDmg: stellarTalentDmgNode(
-      'atk',
+    spear1Dmg: spearHit(dm.skill.spear1Dmg),
+    spear2Dmg: spearHit(dm.skill.spear2Dmg),
+    spear3Dmg: spearHit(dm.skill.spear3Dmg),
+    spear4Dmg: spearHit(dm.skill.spear4Dmg),
+    spear5Dmg: spearHit(dm.skill.spear5Dmg),
+    spear1StellarconductDmg: spearHit(
       dm.skill.spear1StellarconductDmg,
-      'skill',
-      'stellarconduct',
-      'cryo'
+      'stellarconduct'
     ),
-    spear1StellarswirlDmg: stellarTalentDmgNode(
-      'atk',
+    spear1StellarswirlDmg: spearHit(
       dm.skill.spear1StellarswirlDmg,
-      'skill',
-      'stellarswirl',
-      'cryo'
+      'stellarswirl'
     ),
-    spear2StellarconductDmg: stellarTalentDmgNode(
-      'atk',
+    spear2StellarconductDmg: spearHit(
       dm.skill.spear2StellarconductDmg,
-      'skill',
-      'stellarconduct',
-      'cryo'
+      'stellarconduct'
     ),
-    spear2StellarswirlDmg: stellarTalentDmgNode(
-      'atk',
+    spear2StellarswirlDmg: spearHit(
       dm.skill.spear2StellarswirlDmg,
-      'skill',
-      'stellarswirl',
-      'cryo'
+      'stellarswirl'
     ),
-    spear3StellarconductDmg: stellarTalentDmgNode(
-      'atk',
+    spear3StellarconductDmg: spearHit(
       dm.skill.spear3StellarconductDmg,
-      'skill',
-      'stellarconduct',
-      'cryo'
+      'stellarconduct'
     ),
-    spear3StellarswirlDmg: stellarTalentDmgNode(
-      'atk',
+    spear3StellarswirlDmg: spearHit(
       dm.skill.spear3StellarswirlDmg,
-      'skill',
-      'stellarswirl',
-      'cryo'
+      'stellarswirl'
     ),
-    spear4StellarconductDmg: stellarTalentDmgNode(
-      'atk',
+    spear4StellarconductDmg: spearHit(
       dm.skill.spear4StellarconductDmg,
-      'skill',
-      'stellarconduct',
-      'cryo'
+      'stellarconduct'
     ),
-    spear4StellarswirlDmg: stellarTalentDmgNode(
-      'atk',
+    spear4StellarswirlDmg: spearHit(
       dm.skill.spear4StellarswirlDmg,
-      'skill',
-      'stellarswirl',
-      'cryo'
+      'stellarswirl'
     ),
-    spear5StellarconductDmg: stellarTalentDmgNode(
-      'atk',
+    spear5StellarconductDmg: spearHit(
       dm.skill.spear5StellarconductDmg,
-      'skill',
-      'stellarconduct',
-      'cryo'
+      'stellarconduct'
     ),
-    spear5StellarswirlDmg: stellarTalentDmgNode(
-      'atk',
+    spear5StellarswirlDmg: spearHit(
       dm.skill.spear5StellarswirlDmg,
-      'skill',
-      'stellarswirl',
-      'cryo'
+      'stellarswirl'
     ),
   },
   burst: {
@@ -426,6 +493,24 @@ const dmgFormulas = {
       undefined,
       c2GloryMult
     ),
+    c6TriumphStellarconductDmg: stellarTalentDmgNode(
+      'atk',
+      dm.burst.triumphStellarconductDmg,
+      'burst',
+      'stellarconduct',
+      'cryo',
+      undefined,
+      c6TriumphMult
+    ),
+    c6Decree3StellarconductDmg: stellarTalentDmgNode(
+      'atk',
+      dm.burst.decree3StellarconductDmg,
+      'burst',
+      'stellarconduct',
+      'cryo',
+      c6JudgmentBonus,
+      c6Decree3Mult
+    ),
     c6TriumphDmg: stellarTalentDmgNode(
       'atk',
       dm.burst.triumphStellarswirlDmg,
@@ -441,7 +526,7 @@ const dmgFormulas = {
       'burst',
       'stellarswirl',
       'cryo',
-      undefined,
+      c6JudgmentBonus,
       c6Decree3Mult
     ),
   },
@@ -453,22 +538,44 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC5,
     burstBoost: burstC3,
-    stellarswirl_specialDmg_: c6Self_stellarswirl_specialDmg_,
+    stellarconduct_specialDmg_: { ...c6Self_stellar_specialDmg_ },
+    stellarswirl_specialDmg_: c6Self_stellar_specialDmg_,
   },
   teamBuff: {
+    tally: { polestarBonusStacks },
     premod: {
       critDMG_: a1Team_critDMG_,
       atk_: c1Cryo_atk_,
       eleMas: c1Other_eleMas,
       stellarswirl_mult_: a2Team_stellarswirl_mult_,
-      stellarconduct_baseDmg_: a3Team_baseDmg_,
+      stellarconduct_baseDmg_: { ...a3Team_baseDmg_ },
       stellarswirl_baseDmg_: a3Team_baseDmg_,
-      stellarswirl_critDMG_: c2Team_stellarswirl_critDMG_,
-      stellarswirl_specialDmg_: teamStellarswirl_specialDmg_,
-      stellarswirl_dmg_: burstTeam_stellarswirl_dmg_,
+      stellarconduct_critDMG_: { ...c2Team_stellar_critDMG_ },
+      stellarswirl_critDMG_: c2Team_stellar_critDMG_,
+      stellarconduct_specialDmg_: { ...teamStellar_specialDmg_ },
+      stellarswirl_specialDmg_: teamStellar_specialDmg_,
+      stellarconduct_dmg_: { ...burstTeam_stellar_dmg_ },
+      stellarswirl_dmg_: burstTeam_stellar_dmg_,
     },
   },
 })
+
+function stellarFields(
+  node: NumNode,
+  stat: 'dmg_' | 'baseDmg_' | 'critDMG_' | 'specialDmg_',
+  isTeamBuff = true
+) {
+  return allStellarReactionKeys.map((reaction) => ({
+    node: {
+      ...node,
+      info: {
+        ...input.premod[`${reaction}_${stat}`].info,
+        prefix: undefined,
+        isTeamBuff,
+      },
+    },
+  }))
+}
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -500,8 +607,16 @@ const sheet: TalentSheet = {
     { text: ct.chg('auto.fields.plunging') },
     {
       fields: [
-        { node: infoMut(dmgFormulas.plunging.dmg, { name: stg('plunging.dmg') }) },
-        { node: infoMut(dmgFormulas.plunging.low, { name: stg('plunging.low') }) },
+        {
+          node: infoMut(dmgFormulas.plunging.dmg, {
+            name: stg('plunging.dmg'),
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.plunging.low, {
+            name: stg('plunging.low'),
+          }),
+        },
         {
           node: infoMut(dmgFormulas.plunging.high, {
             name: stg('plunging.high'),
@@ -643,6 +758,16 @@ const sheet: TalentSheet = {
           ),
         })),
         {
+          node: infoMut(dmgFormulas.burst.c6TriumphStellarconductDmg, {
+            name: ct.ch('c6TriumphStellarconductDmg'),
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.burst.c6Decree3StellarconductDmg, {
+            name: ct.ch('c6Decree3StellarconductDmg'),
+          }),
+        },
+        {
           node: infoMut(dmgFormulas.burst.c6TriumphDmg, {
             name: ct.ch('c6TriumphDmg'),
           }),
@@ -658,11 +783,18 @@ const sheet: TalentSheet = {
     },
     ct.headerTem('burst', {
       teamBuff: true,
-      fields: [{ node: burstTeam_stellarswirl_dmg_ }],
+      fields: stellarFields(burstTeam_stellar_dmg_, 'dmg_'),
     }),
   ]),
 
   passive1: ct.talentTem('passive1', [
+    ct.condTem('passive1', {
+      path: sealPath,
+      value: sealed,
+      name: ct.ch('sealName'),
+      canShow: greaterEq(partySize, 2, 1),
+      states: { on: { fields: [{ text: ct.ch('sealDesc') }] } },
+    }),
     ct.headerTem('passive1', {
       teamBuff: true,
       fields: [{ node: a1Team_critDMG_ }],
@@ -671,13 +803,16 @@ const sheet: TalentSheet = {
   passive2: ct.talentTem('passive2', [
     ct.headerTem('passive2', {
       teamBuff: true,
-      fields: [{ node: a2Team_stellarswirl_mult_ }],
+      fields: [
+        { text: ct.ch('polestarBonus'), value: 1 },
+        { node: a2Team_stellarswirl_mult_ },
+      ],
     }),
   ]),
   passive3: ct.talentTem('passive3', [
     ct.headerTem('passive3', {
       teamBuff: true,
-      fields: [{ node: a3Team_baseDmg_ }],
+      fields: stellarFields(a3Team_baseDmg_, 'baseDmg_'),
     }),
   ]),
   passive: ct.talentTem('passive'),
@@ -691,8 +826,8 @@ const sheet: TalentSheet = {
     ct.headerTem('constellation2', {
       teamBuff: true,
       fields: [
-        { node: c2Team_stellarswirl_critDMG_ },
-        { node: c2Team_stellarswirl_specialDmg_ },
+        ...stellarFields(c2Team_stellar_critDMG_, 'critDMG_'),
+        ...stellarFields(c2Team_stellar_specialDmg_, 'specialDmg_'),
       ],
     }),
   ]),
@@ -704,9 +839,10 @@ const sheet: TalentSheet = {
     { fields: [{ node: skillC5 }] },
   ]),
   constellation6: ct.talentTem('constellation6', [
+    { fields: stellarFields(c6Self_stellar_specialDmg_, 'specialDmg_', false) },
     ct.headerTem('constellation6', {
       teamBuff: true,
-      fields: [{ node: c6Team_stellarswirl_specialDmg_ }],
+      fields: stellarFields(c6Team_stellar_specialDmg_, 'specialDmg_'),
     }),
   ]),
 }

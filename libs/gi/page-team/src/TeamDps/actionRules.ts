@@ -1,5 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { IDisplayToolEntry, TeamDpsConfig } from '@genshin-optimizer/gi/db'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { uiInput } from '@genshin-optimizer/gi/wr'
 
 export type TeamDpsRuleEntry = {
   section: string
@@ -24,9 +26,42 @@ export function emptyCharacterRules(): TeamDpsCharacterRules {
   return { A: {}, Z: {}, E: {}, Q: {} }
 }
 
-export const recommendedTeamDpsRules: Partial<
+function anastasiaRules(
+  reaction: 'Stellarconduct' | 'Stellarswirl'
+): TeamDpsCharacterRules {
+  return {
+    A: {
+      '1': [{ section: 'normal', key: '0', hits: 1 }],
+    },
+    Z: {
+      '1': [{ section: 'charged', key: 'aimedCharged', hits: 1 }],
+    },
+    E: {
+      '1': [
+        { section: 'skill', key: 'skillDmg', hits: 1 },
+        { section: 'skill', key: 'coronaDmg', hits: 10 },
+      ],
+      '2': [{ section: 'burst', key: `triumph${reaction}Dmg`, hits: 1 }],
+    },
+    Q: {
+      '1': [
+        { section: 'burst', key: 'burstDmg', hits: 1 },
+        { section: 'skill', key: `corona${reaction}Dmg`, hits: 10 },
+        {
+          section: 'burst',
+          key: `coronaExtra${reaction}Dmg`,
+          hits: 10,
+        },
+      ],
+    },
+  }
+}
+
+const anastasiaConductRules = anastasiaRules('Stellarconduct')
+const recommendedTeamDpsRules: Partial<
   Record<CharacterKey, TeamDpsCharacterRules>
 > = {
+  AnastasiaBeta: anastasiaRules('Stellarswirl'),
   Vesna: {
     A: {
       '1': [
@@ -62,32 +97,6 @@ export const recommendedTeamDpsRules: Partial<
     },
     Q: {
       '1': [{ section: 'burst', key: 'spiritStellarswirlDmg', hits: 1 }],
-    },
-  },
-  AnastasiaBeta: {
-    A: {
-      '1': [{ section: 'normal', key: '0', hits: 1 }],
-    },
-    Z: {
-      '1': [{ section: 'charged', key: 'aimedCharged', hits: 1 }],
-    },
-    E: {
-      '1': [
-        { section: 'skill', key: 'skillDmg', hits: 1 },
-        { section: 'skill', key: 'coronaDmg', hits: 10 },
-      ],
-      '2': [{ section: 'burst', key: 'triumphStellarswirlDmg', hits: 1 }],
-    },
-    Q: {
-      '1': [
-        { section: 'burst', key: 'burstDmg', hits: 1 },
-        { section: 'skill', key: 'coronaStellarswirlDmg', hits: 10 },
-        {
-          section: 'burst',
-          key: 'coronaExtraStellarswirlDmg',
-          hits: 10,
-        },
-      ],
     },
   },
   Odette: {
@@ -189,18 +198,41 @@ export const recommendedTeamDpsRules: Partial<
   },
 }
 
+export function recommendedActionRules(key: CharacterKey, teamData?: TeamData) {
+  if (key !== 'AnastasiaBeta' || !teamData) return recommendedTeamDpsRules[key]
+
+  const members = Object.values(teamData)
+  const elements = members.map(
+    ({ target }) => target.get(uiInput.charEle).value
+  )
+  const hasElectro = elements.includes('electro')
+  const hasAnemo = elements.includes('anemo')
+  // 辉映可能由队伍自动勾选。仅在阵容无法区分时用一致的辉映状态判断。
+  if (hasElectro !== hasAnemo)
+    return hasElectro ? anastasiaConductRules : recommendedTeamDpsRules[key]
+
+  const radiance = members.map(
+    ({ target }) => target.get(uiInput.flags.radiance).value
+  )
+  return radiance.includes('sc') && !radiance.includes('ss')
+    ? anastasiaConductRules
+    : recommendedTeamDpsRules[key]
+}
+
 // Keep the original character rules as the default for existing teams and backups.
 export function selectedActionPreset(
   displayTool: IDisplayToolEntry,
   dps: TeamDpsConfig,
-  key: CharacterKey
+  key: CharacterKey,
+  teamData?: TeamData
 ) {
   const id = dps.actionPresetIds?.[key]
   return (
     displayTool.actionPresets[key]?.find((preset) => preset.id === id) ?? {
       id: '',
       name: displayTool.defaultActionPresetNames[key] ?? '',
-      rules: displayTool.actionRules[key] ?? recommendedTeamDpsRules[key],
+      rules:
+        displayTool.actionRules[key] ?? recommendedActionRules(key, teamData),
     }
   )
 }

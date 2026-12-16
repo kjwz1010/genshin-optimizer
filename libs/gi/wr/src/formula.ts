@@ -235,6 +235,7 @@ const inputBase = {
     maxEleMas: read('max'),
     moonsign: read('add'),
     hexerei: read('add'),
+    polestarBonusStacks: read('max'),
   },
 }
 const input = setReadNodeKeys(deepNodeClone(inputBase))

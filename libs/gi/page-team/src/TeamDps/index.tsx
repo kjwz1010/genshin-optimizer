@@ -93,7 +93,12 @@ export default function TeamDps({
   const memberByName = useMemo(() => {
     const aliases = new Map<string, RotationMember>()
     for (const member of members) {
-      const { rules } = selectedActionPreset(displayTool, dps, member.key)
+      const { rules } = selectedActionPreset(
+        displayTool,
+        dps,
+        member.key,
+        teamData
+      )
       const name = i18n.t(`charNames_gen:${member.key}`)
       const entry = { ...member, name, rules }
       aliases.set(member.teamCharId, entry)
@@ -101,7 +106,7 @@ export default function TeamDps({
       aliases.set(name, entry)
     }
     return aliases
-  }, [members, displayTool, dps, i18n, i18n.language])
+  }, [members, displayTool, dps, teamData, i18n, i18n.language])
 
   // Older teams stored a draft and expanded hits without a separate committed script.
   const committedText =
